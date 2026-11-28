@@ -91,7 +91,7 @@ upsert_job() {
       --schedule="${schedule}" --time-zone="Etc/UTC" \
       --attempt-deadline="${deadline}" \
       --uri="${uri}" --http-method="POST" \
-      --headers="Content-Type=application/json" --message-body="${body}" \
+      --update-headers="Content-Type=application/json" --message-body="${body}" \
       --oidc-service-account-email="${SA_EMAIL}" --oidc-token-audience="${SERVICE_URL}" \
       --quiet
   else
