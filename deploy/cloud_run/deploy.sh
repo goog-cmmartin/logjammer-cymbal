@@ -32,10 +32,15 @@ if ! gcloud iam service-accounts describe "${SA_EMAIL}" --project="${PROJECT_ID}
     --display-name="Cymbal Demoverse 2026 Cloud Run Runner"
 fi
 
-echo "=== 2. Granting least-privilege roles (Chronicle + GCS + Cloud Run Invoker) ==="
+echo "=== 2. Granting least-privilege roles (Chronicle + Service Usage + GCS + Cloud Run Invoker) ==="
 gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
   --member="serviceAccount:${SA_EMAIL}" \
   --role="roles/chronicle.editor" \
+  --condition=None \
+  --quiet >/dev/null
+gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+  --member="serviceAccount:${SA_EMAIL}" \
+  --role="roles/serviceusage.serviceUsageConsumer" \
   --condition=None \
   --quiet >/dev/null
 gcloud storage buckets add-iam-policy-binding "gs://${BUCKET_NAME}" \
