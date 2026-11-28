@@ -1,0 +1,38 @@
+{
+  "use_case": "INSIDER_DEPARTING_EMPLOYEE_DATA_THEFT",
+  "cycle": "cycle_02",
+  "salt": "FE2BA8",
+  "business_unit": "cymbal-fintech",
+  "soar_environment": "Cymbal Fintech",
+  "siem_namespace": "cymbal-fintech",
+  "scenario_start_utc": "2026-11-15T17:00:00Z",
+  "insider": {
+    "uid": "bola.f",
+    "email": "bola.f@cymbal.dev",
+    "title": "Staff ML & GenAI Engineer",
+    "github_handle": "bola-f-cymbal",
+    "workstation": "CYM-FIN-MBP-007",
+    "workday_employee_id": "E67959",
+    "termination_date": "2026-11-29"
+  },
+  "manager": "taylor.j",
+  "personal_gmail": "cloudysanfrancisco@gmail.com",
+  "drive_files_downloaded": 120,
+  "drive_files_shared_externally": 30,
+  "repositories_cloned": 40,
+  "benign_lookalikes": {
+    "same_volume_no_termination_date": "charlie.g",
+    "good_leaver_with_termination_date": "cruz.h",
+    "new_laptop_repo_clones": "dana.j",
+    "manager_compensation_review": "taylor.j"
+  },
+  "counts": {
+    "WORKDAY_USER_ACTIVITY": 68,
+    "WORKDAY_AUDIT": 26,
+    "WORKSPACE_ACTIVITY": 338,
+    "GITHUB": 92,
+    "CHROME_MANAGEMENT": 27,
+    "WORKDAY": 24,
+    "rules": 3
+  }
+}

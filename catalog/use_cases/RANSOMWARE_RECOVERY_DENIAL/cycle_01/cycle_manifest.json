@@ -1,0 +1,49 @@
+{
+  "use_case": "RANSOMWARE_RECOVERY_DENIAL",
+  "cycle": "cycle_01",
+  "salt": "CFE6A3",
+  "business_unit": "cymbal-hq",
+  "soar_environment": "Cymbal Group HQ",
+  "siem_namespace": "cymbal-hq",
+  "gcp_project_id": "cymbal-hq-corp",
+  "gcp_project_number": "740192837465",
+  "compromised_admin": {
+    "uid": "dani.h",
+    "email": "dani.h@cymbalgroup.com",
+    "workstation": "CYM-HQ-ADM-003",
+    "ip": "10.100.10.17"
+  },
+  "target_tier0_dc": {
+    "hostname": "CYM-HQ-DC01",
+    "fqdn": "cym-hq-dc01.corp.cymbalgroup.com",
+    "ip": "10.100.20.10"
+  },
+  "target_hypervisor_bridge": {
+    "hostname": "CYM-IT-JUMP01",
+    "fqdn": "cym-it-jump01.corp.cymbalgroup.com",
+    "ip": "10.100.99.10"
+  },
+  "deleted_backup_vault": "projects/cymbal-hq-corp/locations/us-central1/backupVaults/cymbal-hq-tier0-dr-vault-cfe6a3",
+  "deleted_snapshots": [
+    "projects/cymbal-hq-corp/global/snapshots/cym-hq-dc01-daily-snap-01-cfe6a3",
+    "projects/cymbal-hq-corp/global/snapshots/cym-hq-dc01-daily-snap-02-cfe6a3"
+  ],
+  "counts": {
+    "AUDITD": 150,
+    "WINDOWS_SYSMON": 160,
+    "GCP_CLOUDAUDIT": 120,
+    "GCP_SECURITYCENTER_THREAT": 1,
+    "GCP_COMPUTE_CONTEXT": 2,
+    "WORKSPACE_USERS": 4,
+    "WINDOWS_AD": 10,
+    "UDM_ENTITY_CONTEXT": 10,
+    "rules": 3
+  },
+  "event_counts": {
+    "AUDITD": 150,
+    "WINDOWS_SYSMON": 160,
+    "GCP_CLOUDAUDIT": 120,
+    "GCP_SECURITYCENTER_THREAT": 1
+  },
+  "total_events": 431
+}

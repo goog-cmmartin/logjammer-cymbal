@@ -1,0 +1,2 @@
+<13> dhcp01.cymbal.dev Nov 10 14:08:33 dhcp01.cymbal.dev dhcpd[32270]: DHCPREQUEST for 10.120.10.24 from 02:42:4e:8f:ea:4c (cym-fin-mbp-015.cymbal.dev) via 10.120.10.1 TransID 00000000 uid 02:42:4e:8f:ea:4c (RENEW)
+<13> dhcp01.cymbal.dev Nov 10 14:08:33 dhcp01.cymbal.dev dhcpd[32270]: DHCPACK on 10.120.10.24 to 02:42:4e:8f:ea:4c (cym-fin-mbp-015.cymbal.dev) via eth1 relay 10.120.10.1 lease-duration 86400 (RENEW) uid 02:42:4e:8f:ea:4c

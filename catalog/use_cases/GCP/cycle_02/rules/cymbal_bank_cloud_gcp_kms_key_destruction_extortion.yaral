@@ -1,0 +1,44 @@
+rule cymbal_bank_cloud_gcp_kms_key_destruction_extortion {
+  meta:
+    author = "Cymbal Bank Cloud Detection Engineering"
+    description = "Detects Cloud KMS CryptoKeyVersion destruction preceded by API key secret retrieval in cymbal-bank-prod."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0006, TA0040"
+    technique = "T1552.004, T1485, T1490"
+    mitre_attack_tactic = "Credential Access, Impact"
+    mitre_attack_technique = "T1552.004, T1485, T1490"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $key_read.metadata.base_labels.namespaces = "cymbal-bank"
+    $key_read.metadata.vendor_name = "Google Cloud Platform"
+    $key_read.metadata.event_type = "RESOURCE_READ"
+    $key_read.metadata.product_event_type = "google.api.apikeys.v2.ApiKeys.GetKeyString"
+    $key_read.principal.user.email_addresses = $admin_email
+
+    $kms_destroy.metadata.base_labels.namespaces = "cymbal-bank"
+    $kms_destroy.metadata.vendor_name = "Google Cloud Platform"
+    $kms_destroy.metadata.event_type = "USER_UNCATEGORIZED"
+    $kms_destroy.metadata.product_event_type = "DestroyCryptoKeyVersion"
+    $kms_destroy.principal.user.email_addresses = $admin_email
+    $kms_destroy.target.resource.name = $kms_key_version
+
+    $key_read.metadata.event_timestamp.seconds <= $kms_destroy.metadata.event_timestamp.seconds
+
+  match:
+    $admin_email over 1h
+
+  outcome:
+    $risk_score = max(96)
+    $compromised_admin = array_distinct($admin_email)
+    $devshell_ips = array_distinct($key_read.principal.ip)
+    $destroy_ips = array_distinct($kms_destroy.principal.ip)
+    $stolen_api_keys = array_distinct($key_read.target.resource.name)
+    $destroyed_kms_versions = array_distinct($kms_key_version)
+    $destroyed_version_count = count_distinct($kms_key_version)
+
+  condition:
+    $key_read and #kms_key_version >= 2
+}

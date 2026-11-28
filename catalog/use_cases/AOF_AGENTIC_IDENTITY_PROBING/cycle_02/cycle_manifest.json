@@ -1,0 +1,46 @@
+{
+  "use_case": "AOF_AGENTIC_IDENTITY_PROBING",
+  "cycle": "cycle_02",
+  "salt": "283E04",
+  "business_unit": "cymbal-fintech",
+  "soar_environment": "Cymbal Fintech",
+  "siem_namespace": "cymbal-fintech",
+  "scenario_start_utc": "2026-11-19T15:00:00Z",
+  "source": "Wiz Research, ARTEX in the Wild, 22 October 2026",
+  "target_host": "portal.fintech.cymbalgroup.com",
+  "cognito_user_pool": "us-east-1_7a29db942",
+  "attacker_addresses": {
+    "recon": "104.194.150.21",
+    "sso_and_cognito": "144.172.64.60",
+    "isolation_test_and_spray_burst_1": "144.172.64.99",
+    "replacement_after_block": "144.172.64.128",
+    "spray_burst_2_and_cognito_signup": "167.88.172.97"
+  },
+  "disposable_mailbox": "00fb8bbfec@example.net",
+  "outcome": "No successful access. Every sign-in attempt in the spray fails.",
+  "stats": {
+    "internal_route_probes": 84,
+    "sso_route_variants": 62,
+    "reset_token_calls": 40,
+    "cognito_recovery_calls": 90,
+    "okta_spray_attempts": 2400,
+    "spray_user_agents": [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+    ]
+  },
+  "benign_lookalikes": [
+    "sanctioned internal vulnerability scan",
+    "release pipeline using a Python client",
+    "monitoring probe requesting one missing path",
+    "engineer with five failed sign-ins then success",
+    "customer requesting one password reset"
+  ],
+  "counts": {
+    "GCP_LOADBALANCING": 942,
+    "IIS": 930,
+    "OKTA": 2481,
+    "AWS_CLOUDTRAIL": 167,
+    "rules": 3
+  }
+}

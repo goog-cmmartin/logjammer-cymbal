@@ -1,0 +1,46 @@
+rule cymbal_bank_cloud_scc_bigquery_and_cloudsql_exfiltration {
+  meta:
+    author = "Cymbal Bank Cloud Detection Engineering"
+    description = "Detects Security Command Center BigQuery or Cloud SQL treasury data exfiltration findings correlated with Cloud Audit dataset deletion or IAM policy modification in cymbal-bank-prod."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0010, TA0040"
+    technique = "T1567.002, T1485"
+    mitre_attack_tactic = "Exfiltration, Impact"
+    mitre_attack_technique = "T1567.002, T1485"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $exfil.metadata.base_labels.namespaces = "cymbal-bank"
+    $exfil.metadata.vendor_name = "Google"
+    $exfil.metadata.product_name = "Security Command Center"
+    (
+      $exfil.metadata.product_event_type = "Exfiltration: BigQuery Data Extraction" or
+      $exfil.metadata.product_event_type = "Exfiltration: BigQuery Data Exfiltration" or
+      $exfil.metadata.product_event_type = "Exfiltration: CloudSQL Data Exfiltration"
+    )
+    $exfil.principal.user.email_addresses = $sa_email
+
+    $audit.metadata.base_labels.namespaces = "cymbal-bank"
+    $audit.metadata.vendor_name = "Google Cloud Platform"
+    (
+      $audit.metadata.product_event_type = "google.cloud.bigquery.v2.DatasetService.DeleteDataset" or
+      $audit.metadata.product_event_type = "SetIamPolicy"
+    )
+    $audit.principal.user.email_addresses = $sa_email
+
+  match:
+    $sa_email over 1h
+
+  outcome:
+    $risk_score = max(96)
+    $compromised_service_account = array_distinct($sa_email)
+    $exfil_categories = array_distinct($exfil.metadata.product_event_type)
+    $target_resources = array_distinct($exfil.target.resource.name)
+    $audit_methods = array_distinct($audit.metadata.product_event_type)
+    $caller_ips = array_distinct($audit.principal.ip)
+
+  condition:
+    #exfil >= 2 and $audit
+}

@@ -1,0 +1,43 @@
+rule cymbal_fin_endpoint_auditd_suid_recon_and_sudoers_tampering {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Fintech)"
+    description = "Detects Linux auditd local credential policy enumeration (/etc/login.defs) and SUID root binary discovery (find -perm -4000) followed by /etc/sudoers inspection and interactive editing via vim on a Cymbal Fintech Ubuntu 24.04 workstation."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0007, TA0004"
+    technique = "T1087.001, T1548.001, T1548.003"
+    mitre_attack_tactic = "Discovery, Privilege Escalation"
+    mitre_attack_technique = "T1087.001, T1548.001, T1548.003"
+    use_case = "LINUX"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $recon.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-fintech"
+    $recon.metadata.log_type = "AUDITD"
+    $recon.metadata.product_event_type = "EXECVE"
+    $recon.principal.hostname = $host
+    (
+      $recon.target.process.command_line = /\/etc\/login\.defs/ nocase or
+      $recon.target.process.command_line = /find\s+\/.*-perm\s+-4000/ nocase
+    )
+
+    $sudoers.metadata.base_labels.namespaces = $ns
+    $sudoers.metadata.log_type = "AUDITD"
+    $sudoers.metadata.product_event_type = "EXECVE"
+    $sudoers.principal.hostname = $host
+    $sudoers.target.process.command_line = /(cat|vim|vi|nano)\s+\/etc\/sudoers/ nocase
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(85)
+    $affected_hosts = array_distinct($host)
+    $recon_commands = array_distinct($recon.target.process.command_line)
+    $sudoers_commands = array_distinct($sudoers.target.process.command_line)
+
+  condition:
+    $recon and $sudoers
+}

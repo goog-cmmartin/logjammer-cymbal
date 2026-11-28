@@ -1,0 +1,48 @@
+rule cymbal_hq_identity_workspace_admin_role_escalation_and_domain_trust {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Detects a compromised Google Workspace administrator granting _SEED_ADMIN_ROLE or _SERVICE_ADMIN_ROLE privileges alongside adding external trusted domains, modifying SAML2 service providers, or initiating a Workspace data transfer in Cymbal Group HQ."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0003, TA0004, TA0112"
+    technique = "T1098.003, T1484.002"
+    mitre_attack_tactic = "Persistence, Privilege Escalation, Defense Impairment"
+    mitre_attack_technique = "T1098.003, T1484.002"
+    use_case = "WORKSPACE"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $role_grant.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    $role_grant.metadata.log_type = "WORKSPACE_ACTIVITY"
+    (
+      $role_grant.metadata.product_event_type = "ASSIGN_ROLE" or
+      $role_grant.metadata.product_event_type = "CREATE_ROLE" or
+      $role_grant.metadata.product_event_type = "ADD_GROUP_MEMBER" or
+      $role_grant.metadata.product_event_type = "CREATE_USER"
+    )
+    $role_grant.principal.user.email_addresses = $admin_email
+
+    $federation_tamper.metadata.base_labels.namespaces = $ns
+    $federation_tamper.metadata.log_type = "WORKSPACE_ACTIVITY"
+    (
+      $federation_tamper.metadata.product_event_type = "ADD_TRUSTED_DOMAINS" or
+      $federation_tamper.metadata.product_event_type = "CREATE_SAML2_SERVICE_PROVIDER_CONFIG" or
+      $federation_tamper.metadata.product_event_type = "DELETE_SAML2_SERVICE_PROVIDER_CONFIG" or
+      $federation_tamper.metadata.product_event_type = "CREATE_DATA_TRANSFER_REQUEST"
+    )
+    $federation_tamper.principal.user.email_addresses = $admin_email
+
+  match:
+    $ns, $admin_email over 2h
+
+  outcome:
+    $risk_score = max(95)
+    $actor_email = array_distinct($admin_email)
+    $source_ips = array_distinct($role_grant.principal.ip)
+    $admin_actions = array_distinct($federation_tamper.metadata.product_event_type)
+
+  condition:
+    $role_grant and $federation_tamper
+}

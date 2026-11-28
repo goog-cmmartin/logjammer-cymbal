@@ -1,0 +1,51 @@
+rule cymbal_hq_endpoint_edr_tar_archive_staging_and_curl_exfil {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects local sensitive archive creation via tar.exe followed by outbound curl.exe HTTPS exfiltration and anti-forensic file deletion on a Cymbal Group HQ admin workstation."
+    severity = "Critical"
+    priority = "High"
+    tactic = "TA0009, TA0010, TA0005"
+    technique = "T1560.001, T1041, T1070.004"
+    mitre_attack_tactic = "Collection, Exfiltration, Stealth"
+    mitre_attack_technique = "T1560.001, T1041, T1070.004"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $stage.metadata.base_labels.namespaces = "cymbal-hq"
+    $stage.metadata.log_type = /CS_EDR|WINDOWS_SYSMON/
+    $stage.metadata.event_type = "PROCESS_LAUNCH"
+    $stage.principal.hostname = $hostname
+    $stage.principal.user.userid = $userid
+    $stage.target.process.file.full_path = /tar\.exe$/ nocase
+    $stage.target.process.command_line = /\.zip/ nocase
+
+    $exfil.metadata.base_labels.namespaces = "cymbal-hq"
+    $exfil.metadata.log_type = /CS_EDR|WINDOWS_SYSMON/
+    $exfil.metadata.event_type = "NETWORK_CONNECTION"
+    $exfil.principal.hostname = $hostname
+    $exfil.target.ip = "198.51.100.88"
+    $exfil.target.port = 443
+    $exfil.metadata.event_timestamp.seconds >= $stage.metadata.event_timestamp.seconds
+
+    $wipe.metadata.base_labels.namespaces = "cymbal-hq"
+    $wipe.metadata.log_type = /CS_EDR|WINDOWS_SYSMON/
+    $wipe.metadata.event_type = "FILE_DELETION"
+    $wipe.principal.hostname = $hostname
+    $wipe.target.file.full_path = /\.(zip|pdf)$/ nocase
+    $wipe.metadata.event_timestamp.seconds >= $exfil.metadata.event_timestamp.seconds
+
+    $hostname in %cymbal_asset_criticality.hostname
+
+  match:
+    $hostname, $userid over 15m
+
+  outcome:
+    $risk_score = max(95)
+    $staged_commands = array_distinct($stage.target.process.command_line)
+    $exfil_destinations = array_distinct($exfil.target.ip)
+    $deleted_files = array_distinct($wipe.target.file.full_path)
+
+  condition:
+    $stage and $exfil and $wipe
+}

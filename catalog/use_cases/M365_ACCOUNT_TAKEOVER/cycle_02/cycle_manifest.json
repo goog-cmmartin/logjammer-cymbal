@@ -1,0 +1,66 @@
+{
+  "use_case": "M365_ACCOUNT_TAKEOVER",
+  "cycle": "cycle_02",
+  "salt": "8F50BD",
+  "business_unit": "cymbal-hq",
+  "soar_environment": "Cymbal Group HQ",
+  "siem_namespace": "cymbal-hq",
+  "entra_tenant": "cymbalgroup.onmicrosoft.com",
+  "entra_tenant_id": "b88ee5e1-6627-41b0-aa35-d4bf0adca86b",
+  "scenario_start_utc": "2026-11-16T15:00:00Z",
+  "victim": {
+    "uid": "rosario.e",
+    "email": "rosario.e@cymbalgroup.com",
+    "title": "Corporate Counsel & HR Partner",
+    "entra_object_id": "8a724f5d-19eb-4807-ae72-2efb140e0af3",
+    "workstation": "CYM-HQ-LT-017",
+    "ip": "10.100.10.34"
+  },
+  "attacker_ips": {
+    "aitm": {
+      "ip": "193.142.148.42",
+      "log_country": "BG",
+      "log_city": "Sofia"
+    },
+    "replay": {
+      "ip": "193.142.148.44",
+      "log_country": "DE",
+      "log_city": "Stuttgart"
+    },
+    "hop": {
+      "ip": "193.142.148.45",
+      "log_country": "IR",
+      "log_city": "Tehran"
+    },
+    "mfa": {
+      "ip": "193.142.148.48",
+      "log_country": "SG",
+      "log_city": "Singapore"
+    }
+  },
+  "phishing_host": "cymbalgroup-sharepoint-8f50bd.my-own-personal-domain.com",
+  "phishing_host_ip": "203.0.113.72",
+  "stolen_session_id": "4aab5518-fdd9-49a8-a1bf-255f55849b6f",
+  "external_forward_mailbox": "cloudysanfrancisco@gmail.com",
+  "oauth_app_name": "Meridian Docs Sync",
+  "oauth_app_id": "9f5807d0-ad58-479a-a675-99df17570ef2",
+  "oauth_service_principal_id": "c1a3fd30-7997-42e3-a5ba-bacd1f6736fc",
+  "exfil_file_count": 64,
+  "benign_lookalikes": [
+    "travelling colleague sign-in from GB",
+    "sanctioned admin consent by IT",
+    "newsletter inbox rule",
+    "internal forwarding inbox rule",
+    "42-file sync burst"
+  ],
+  "counts": {
+    "OFFICE_365": 258,
+    "AZURE_AD": 47,
+    "AZURE_AD_AUDIT": 13,
+    "OFFICE_365_MESSAGETRACE": 37,
+    "MICROSOFT_DEFENDER_ENDPOINT": 19,
+    "WINDOWS_AD": 18,
+    "UDM_ENTITY_CONTEXT": 18,
+    "rules": 3
+  }
+}

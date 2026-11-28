@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 300px; height: 300px; overflow: hidden; background: transparent; }
+  svg { display: block; width: 300px; height: 300px; }
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <clipPath id="medallion">
+      <circle cx="150" cy="150" r="115"/>
+    </clipPath>
+  </defs>
+  <!-- Electric AI Violet Outer Frame -->
+  <rect width="300" height="300" fill="#63429E"/>
+  <circle cx="150" cy="150" r="117" fill="#8262BC"/>
+  <!-- Dark Medallion Base -->
+  <circle cx="150" cy="150" r="115" fill="#0E131B"/>
+  <g clip-path="url(#medallion)">
+    <!-- 45-Degree Cast Shadow -->
+    <polygon points="86,186 150,74 214,138 310,234 310,310 210,310" fill="#070A0F"/>
+    <!-- AI Circuit Bus Traces & Nodes -->
+    <line x1="78" y1="122" x2="118" y2="122" stroke="#FFF3DC" stroke-width="4"/>
+    <circle cx="74" cy="122" r="6" fill="#FFF3DC"/>
+    <line x1="78" y1="178" x2="118" y2="178" stroke="#F3B67F" stroke-width="4"/>
+    <circle cx="74" cy="178" r="6" fill="#F3B67F"/>
+    <line x1="182" y1="122" x2="222" y2="122" stroke="#C87D4B" stroke-width="4"/>
+    <circle cx="226" cy="122" r="6" fill="#C87D4B"/>
+    <line x1="182" y1="178" x2="222" y2="178" stroke="#8C462B" stroke-width="4"/>
+    <circle cx="226" cy="178" r="6" fill="#8C462B"/>
+    <!-- Central AI Prism / Chip Frame -->
+    <polygon points="150,74 96,150 150,226" fill="#FFF3DC"/>
+    <polygon points="150,74 204,150 150,226" fill="#C87D4B"/>
+    <!-- Inner Dark Core -->
+    <polygon points="150,96 112,150 150,204 188,150" fill="#0E131B"/>
+    <!-- Intersecting Cymbal Sonic Disc & AI Spark inside Core -->
+    <ellipse cx="150" cy="150" rx="52" ry="15" fill="#C87D4B"/>
+    <path d="M98,150 A52,15 0 0,1 150,135 L150,165 A52,15 0 0,1 98,150 Z" fill="#FFF3DC"/>
+    <polygon points="150,114 158,142 184,150 158,158 150,186 142,158 116,150 142,142" fill="#F3B67F"/>
+    <circle cx="150" cy="150" r="6" fill="#0E131B"/>
+  </g>
+</svg>
+</body></html>

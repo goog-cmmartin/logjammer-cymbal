@@ -1,0 +1,40 @@
+rule cymbal_labs_ransomware_sysmon_archive_and_rclone_exfil {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects an archive utility creating an archive, followed within 30 minutes on the same host by an Rclone style copy to a remote from a binary outside Program Files."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0009, TA0010"
+    technique = "T1560.001, T1567.002"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1560.001, T1567.002"
+    soar_environment = "Cymbal Labs"
+    siem_namespace = "cymbal-labs"
+
+  events:
+    $archive.metadata.base_labels.namespaces = "cymbal-labs"
+    $archive.metadata.log_type = "WINDOWS_SYSMON"
+    $archive.metadata.event_type = "PROCESS_LAUNCH"
+    $archive.target.process.command_line = /\b(7z|7za|rar|winrar)(\.exe)?"?\s+a\s/ nocase
+    $archive.principal.hostname = $host
+
+    $upload.metadata.base_labels.namespaces = "cymbal-labs"
+    $upload.metadata.log_type = "WINDOWS_SYSMON"
+    $upload.metadata.event_type = "PROCESS_LAUNCH"
+    $upload.target.process.command_line = /--config\s.+\scopy\s.+:/ nocase
+    not $upload.target.process.file.full_path = /^C:\\Program Files/ nocase
+    $upload.principal.hostname = $host
+    $archive.metadata.event_timestamp.seconds <= $upload.metadata.event_timestamp.seconds
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(85)
+    $archive_commands = array_distinct($archive.target.process.command_line)
+    $upload_binary = array_distinct($upload.target.process.file.full_path)
+    $upload_commands = array_distinct($upload.target.process.command_line)
+
+  condition:
+    $archive and $upload
+}

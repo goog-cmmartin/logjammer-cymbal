@@ -1,0 +1,43 @@
+rule cymbal_bank_identity_workspace_suspicious_login_then_drive_mass_download {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a Google Workspace login flagged as suspicious (is_suspicious=true) followed within 30 minutes by 3 or more Google Drive sensitive document downloads by the same Cymbal Bank user."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0001, TA0003, TA0004, TA0005, TA0009"
+    technique = "T1078.004, T1213.002"
+    mitre_attack_tactic = "Initial Access, Persistence, Privilege Escalation, Stealth, Collection"
+    mitre_attack_technique = "T1078.004, T1213.002"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $login.metadata.base_labels.namespaces = "cymbal-bank"
+    $login.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $login.metadata.event_type = "USER_LOGIN"
+    $login.metadata.product_event_type = "login_success"
+    $login.additional.fields["is_suspicious"] = "true"
+    $login.target.user.email_addresses = $user_email
+    $login.principal.ip = $login_ip
+
+    $drive.metadata.base_labels.namespaces = "cymbal-bank"
+    $drive.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $drive.metadata.event_type = "USER_RESOURCE_ACCESS"
+    $drive.metadata.product_event_type = "download"
+    $drive.principal.user.email_addresses = $user_email
+    $drive.metadata.event_timestamp.seconds >= $login.metadata.event_timestamp.seconds
+
+    $user_email in %cymbal_identity_directory.email
+
+  match:
+    $user_email over 30m
+
+  outcome:
+    $risk_score = max(85)
+    $suspicious_login_ips = array_distinct($login_ip)
+    $downloaded_doc_count = count_distinct($drive.target.resource.product_object_id)
+    $downloaded_doc_titles = array_distinct($drive.target.resource.name)
+
+  condition:
+    $login and #drive >= 3
+}

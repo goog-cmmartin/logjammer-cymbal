@@ -1,0 +1,33 @@
+rule cymbal_fin_ai_modelarmor_sanitization_verdict {
+
+  meta:
+    author = "Sam Eagle"
+    description = "Model Armor Alert"
+    severity = "Low"
+    tactic = "TA0043, TA0002"
+    technique = "T1682, T1674"
+    mitre_attack_tactic = "Reconnaissance, Execution"
+    mitre_attack_technique = "T1682, T1674"
+    siem_namespace = "cymbal-fintech"
+    soar_environment = "Cymbal Fintech"
+
+  events:
+    $e.metadata.base_labels.namespaces = "cymbal-fintech"
+    $e.metadata.log_type = "GCP_CLOUDAUDIT"
+    $e.additional.fields["sanitizationVerdict"] = "MODEL_ARMOR_SANITIZATION_VERDICT_BLOCK"
+    $e.additional.fields["sanitizationVerdictReason"] = /The prompt violated Responsible AI Safety settings/
+    $prompt = $e.additional.fields["sanitizationInput_text"]
+    $sani_reason = $e.additional.fields["sanitizationVerdictReason"]
+    $model_template = $e.additional.fields["template_id"]
+
+  match:
+    $model_template over 30m
+
+  outcome:
+    $input_prompt = array_distinct($prompt)
+    $verdict_reason = array_distinct($sani_reason)
+    $risk_score = 65
+
+  condition:
+    #e > 9
+}

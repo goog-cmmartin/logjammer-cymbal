@@ -1,0 +1,48 @@
+{
+  "use_case": "OKTA",
+  "cycle": "cycle_02",
+  "salt": "273CF6",
+  "soar_environment": "Cymbal Group HQ",
+  "siem_namespace": "cymbal-hq",
+  "primary_domain": "cymbalgroup.com",
+  "primary_victim": {
+    "uid": "izumi.l",
+    "email": "izumi.l@cymbalgroup.com",
+    "okta_id": "00u6097e0917f9cf9cd5",
+    "workstation": "CYM-HQ-ADM-006"
+  },
+  "impossible_travel_victim": {
+    "uid": "jie.m",
+    "email": "jie.m@cymbalgroup.com",
+    "okta_id": "00u7364d7e99c218f6e1",
+    "workstation": "CYM-HQ-ADM-007"
+  },
+  "policy_challenge_actor": {
+    "uid": "kai.n",
+    "email": "kai.n@cymbalgroup.com",
+    "okta_id": "00uccb7813c3d0c4ffbb",
+    "workstation": "CYM-HQ-ADM-008"
+  },
+  "created_user": {
+    "uid": "dana.g",
+    "email": "dana.g@cymbalgroup.com",
+    "okta_id": "00uaf951b5e3f1fcf9f5"
+  },
+  "spray_targets": [
+    "kim.r@cymbalgroup.com",
+    "kiran.s@cymbalgroup.com",
+    "lee.t@cymbalgroup.com",
+    "lucian.v@cymbalgroup.com",
+    "luka.w@cymbalgroup.com",
+    "mahan.z@cymbalgroup.com"
+  ],
+  "counts": {
+    "OKTA": 72,
+    "OKTA_USER_CONTEXT": 13,
+    "WORKSPACE_USERS": 13,
+    "WINDOWS_AD": 26,
+    "UDM_ENTITY_CONTEXT": 26,
+    "rules": 4
+  },
+  "total_events": 72
+}

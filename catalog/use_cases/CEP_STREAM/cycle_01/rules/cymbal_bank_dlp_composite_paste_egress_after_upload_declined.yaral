@@ -1,0 +1,38 @@
+rule cymbal_bank_dlp_composite_paste_egress_after_upload_declined {
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Composite rule detecting users who decline a Chrome DLP file upload warning and subsequently copy-paste the sensitive file content into an external site."
+    severity = "High"
+    tactic = "TA0010"
+    technique = "T1567"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "T1567"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $d1.detection.detection.rule_name = "cymbal_bank_dlp_chrome_warn_shown"
+    $file_bytes = $d1.detection.collection_elements.references.event.target.file.size
+    $userid = $d1.detection.detection.outcomes["dlp_user"]
+    $target_url = $d1.detection.detection.outcomes["dlp_url"]
+
+    $d2.detection.detection.rule_name = "cymbal_bank_dlp_chrome_audit_low_volume_pastes"
+    $paste_bytes = $d2.detection.collection_elements.references.event.target.file.size
+    $userid = $d2.detection.detection.outcomes["dlp_user"]
+
+    $d2.detection.detection_time.seconds > $d1.detection.detection_time.seconds
+
+  match:
+    $userid over 1h
+
+  outcome:
+    $risk_score = 80
+    $initial_egress = max($file_bytes)
+    $lower_bound = sum($file_bytes - ($file_bytes) * .01)
+    $hc_target = max($paste_bytes)
+    $dlp_user = array_distinct($userid)
+    $dlp_url = array_distinct($target_url)
+
+  condition:
+    $d1 and $d2 and (($initial_egress >= $hc_target) and ($hc_target >= $lower_bound))
+}

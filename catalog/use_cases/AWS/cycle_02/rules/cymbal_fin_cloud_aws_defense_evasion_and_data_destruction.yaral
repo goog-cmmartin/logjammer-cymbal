@@ -1,0 +1,62 @@
+rule cymbal_fin_cloud_aws_defense_evasion_and_data_destruction {
+  meta:
+    author = "Cymbal Fintech Cloud Detection Engineering"
+    description = "Detects AWS CloudTrail or VPC Flow Log defense evasion correlated with public S3 or EC2 snapshot exposure and AWS Secrets Manager or KMS key destruction in Cymbal Fintech."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0112, TA0010, TA0040"
+    technique = "T1685.002, T1537, T1485"
+    mitre_attack_tactic = "Defense Impairment, Exfiltration, Impact"
+    mitre_attack_technique = "T1685.002, T1537, T1485, T1562.008"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $evade.metadata.base_labels.namespaces = "cymbal-fintech"
+    $evade.metadata.vendor_name = "AMAZON"
+    $evade.metadata.product_name = "AWS CloudTrail"
+    (
+      $evade.metadata.product_event_type = "StopLogging" or
+      $evade.metadata.product_event_type = "DeleteTrail" or
+      $evade.metadata.product_event_type = "UpdateTrail" or
+      $evade.metadata.product_event_type = "DeleteFlowLogs"
+    )
+    $evade.additional.fields["recipientAccountId"] = $aws_account
+
+    $expose.metadata.base_labels.namespaces = "cymbal-fintech"
+    $expose.metadata.vendor_name = "AMAZON"
+    $expose.metadata.product_name = "AWS CloudTrail"
+    (
+      $expose.metadata.product_event_type = "DeleteAccountPublicAccessBlock" or
+      $expose.metadata.product_event_type = "PutBucketPublicAccessBlock" or
+      $expose.metadata.product_event_type = "ModifySnapshotAttribute" or
+      $expose.metadata.product_event_type = "ModifyImageAttribute"
+    )
+    $expose.additional.fields["recipientAccountId"] = $aws_account
+
+    $destroy.metadata.base_labels.namespaces = "cymbal-fintech"
+    $destroy.metadata.vendor_name = "AMAZON"
+    $destroy.metadata.product_name = "AWS CloudTrail"
+    (
+      $destroy.metadata.product_event_type = "DeleteSecret" or
+      $destroy.metadata.product_event_type = "ScheduleKeyDeletion" or
+      $destroy.metadata.product_event_type = "DisableKey"
+    )
+    $destroy.additional.fields["recipientAccountId"] = $aws_account
+    $destroy.metadata.product_log_id = $destroy_id
+
+  match:
+    $aws_account over 2h
+
+  outcome:
+    $risk_score = max(96)
+    $target_aws_account = array_distinct($aws_account)
+    $evasion_methods = array_distinct($evade.metadata.product_event_type)
+    $exposure_methods = array_distinct($expose.metadata.product_event_type)
+    $destruction_methods = array_distinct($destroy.metadata.product_event_type)
+    $destroyed_resource_count = count_distinct($destroy_id)
+    $source_ips = array_distinct($destroy.principal.ip)
+
+  condition:
+    $evade and $expose and #destroy_id >= 5
+}

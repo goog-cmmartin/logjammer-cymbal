@@ -1,0 +1,46 @@
+rule cymbal_fin_identity_multi_source_same_source_web_recon_and_identity_attack {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects the same external address drawing 10 or more refusals from a web application and 10 or more failed sign-in or account recovery calls at an identity provider within 45 minutes."
+    severity = "Critical"
+    priority = "Critical"
+    tactic = "TA0043, TA0006"
+    technique = "T1595.002, T1110.003"
+    mitre_attack_tactic = "Reconnaissance, Credential Access"
+    mitre_attack_technique = "T1595.002, T1110.003"
+    reference = "Wiz Research, ARTEX in the Wild, 22 October 2026"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $idp.metadata.base_labels.namespaces = "cymbal-fintech"
+    $web.metadata.base_labels.namespaces = "cymbal-fintech"
+    $web.metadata.log_type = "GCP_LOADBALANCING"
+    ($web.network.http.response_code = 400 or $web.network.http.response_code = 401 or $web.network.http.response_code = 403 or $web.network.http.response_code = 404 or $web.network.http.response_code = 429)
+    $web.principal.ip = $ip
+    not net.ip_in_range_cidr($web.principal.ip, "10.0.0.0/8")
+    not net.ip_in_range_cidr($web.principal.ip, "172.16.0.0/12")
+    not net.ip_in_range_cidr($web.principal.ip, "192.168.0.0/16")
+
+    (
+      ($idp.metadata.log_type = "OKTA" and $idp.metadata.product_event_type = "user.session.start") or
+      ($idp.metadata.log_type = "AWS_CLOUDTRAIL" and $idp.target.application = "cognito-idp.amazonaws.com")
+    )
+    $idp.security_result.action = "BLOCK"
+    $idp.principal.ip = $ip
+
+  match:
+    $ip over 45m
+
+  outcome:
+    $risk_score = max(90)
+    $web_refusals = count_distinct($web.metadata.id)
+    $identity_failures = count_distinct($idp.metadata.id)
+    $identity_sources = array_distinct($idp.metadata.log_type)
+    $web_user_agents = array_distinct($web.network.http.user_agent)
+    $identity_user_agents = array_distinct($idp.network.http.user_agent)
+    $source_country = array_distinct($web.principal.ip_geo_artifact.location.country_or_region)
+
+  condition:
+    #web >= 10 and #idp >= 10
+}

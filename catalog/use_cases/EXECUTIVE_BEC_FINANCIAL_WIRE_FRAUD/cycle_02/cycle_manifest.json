@@ -1,0 +1,47 @@
+{
+  "use_case": "EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD",
+  "cycle": "cycle_02",
+  "salt": "392461",
+  "business_unit": "cymbal-bank",
+  "soar_environment": "Cymbal Bank",
+  "siem_namespace": "cymbal-bank",
+  "gcp_project_id": "cymbal-bank-prod",
+  "gcp_project_number": "918273645011",
+  "impersonated_executive": "Alex A. (CEO - Cymbal Group)",
+  "spoofed_sender": "alex.a-ceo-392461@my-own-personal-domain.com",
+  "compromised_treasury_analyst": {
+    "uid": "charlie.f",
+    "email": "charlie.f@bank.cymbalgroup.com",
+    "workstation": "CYM-BNK-WS-004",
+    "ip": "10.110.10.13"
+  },
+  "secondary_analyst": {
+    "uid": "cruz.g",
+    "email": "cruz.g@bank.cymbalgroup.com"
+  },
+  "treasury_vp": "amal.c@bank.cymbalgroup.com",
+  "bec_attacker_ip": "198.51.100.219",
+  "external_forwarding_destination": "wire-settlement-audit-392461@my-own-personal-domain.com",
+  "swift_secret_name": "projects/cymbal-bank-prod/secrets/swift-wire-hsm-signing-key-392461",
+  "bq_wire_table": "projects/cymbal-bank-prod/datasets/treasury_core/tables/swift_wire_settlements_392461",
+  "wire_amount_usd": 14850000.0,
+  "counts": {
+    "GMAIL_LOGS": 2,
+    "WORKSPACE_ACTIVITY": 6,
+    "GCP_CLOUDAUDIT": 3,
+    "GCP_COMPUTE_CONTEXT": 1,
+    "GCP_IAM_CONTEXT": 1,
+    "WORKSPACE_USERS": 4,
+    "WINDOWS_AD": 8,
+    "UDM_ENTITY_CONTEXT": 10,
+    "rules": 3
+  },
+  "event_counts": {
+    "GMAIL_LOGS": 164,
+    "WORKSPACE_ACTIVITY": 182,
+    "GCP_CLOUDAUDIT": 80
+  },
+  "total_events": 426,
+  "attacker_ip": "185.196.220.78",
+  "primary_victim": "charlie.f@bank.cymbalgroup.com"
+}

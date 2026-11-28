@@ -1,0 +1,41 @@
+rule cymbal_bank_edge_auditd_webshell_drop_and_metadata_token_theft {
+  meta:
+    author = "Cymbal Bank Threat Detection Engineering"
+    description = "Detects Linux web server or edge proxy process dropping a base64-encoded PHP webshell followed by GCE instance metadata service token extraction and dormant service account key creation on cym-bank-bq-runner01."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0001, TA0003, TA0006"
+    technique = "T1190, T1505.003, T1552.005"
+    mitre_attack_tactic = "Initial Access, Persistence, Credential Access"
+    mitre_attack_technique = "T1190, T1505.003, T1552.005"
+    use_case = "EDGE_APPLIANCE_FOOTHOLD_REENTRY"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $webshell.metadata.base_labels.namespaces = "cymbal-bank"
+    $webshell.metadata.log_type = "AUDITD"
+    (
+      $webshell.metadata.event_type = "PROCESS_LAUNCH" or
+      $webshell.metadata.event_type = "PROCESS_UNCATEGORIZED"
+    )
+    $webshell.principal.hostname = $host
+    $webshell.target.process.command_line = /echo\s+[A-Za-z0-9+\/]{20,}={0,2}.*base64\s+-d.*portal_health/ nocase
+
+    $meta_theft.metadata.base_labels.namespaces = "cymbal-bank"
+    $meta_theft.metadata.log_type = "AUDITD"
+    $meta_theft.principal.hostname = $host
+    $meta_theft.target.process.command_line = /metadata\.google\.internal\/computeMetadata\/v1\/instance\/service-accounts/ nocase
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(96)
+    $compromised_hosts = array_distinct($host)
+    $webshell_commands = array_distinct($webshell.target.process.command_line)
+    $metadata_commands = array_distinct($meta_theft.target.process.command_line)
+
+  condition:
+    $webshell and $meta_theft
+}

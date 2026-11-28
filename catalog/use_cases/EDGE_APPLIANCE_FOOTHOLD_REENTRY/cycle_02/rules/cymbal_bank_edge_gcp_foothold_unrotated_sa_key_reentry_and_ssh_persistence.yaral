@@ -1,0 +1,42 @@
+rule cymbal_bank_edge_gcp_foothold_unrotated_sa_key_reentry_and_ssh_persistence {
+  meta:
+    author = "Cymbal Bank Threat Detection Engineering"
+    description = "Detects leftover foothold re-entry using an unrotated or leaked service account key (SCC Initial Access: Leaked Service Account Key Used) paired with GCE instance SSH metadata injection and BigQuery ledger table export in cymbal-bank-prod."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0001, TA0003, TA0004, TA0005, TA0009"
+    technique = "T1078.004, T1098.004, T1530"
+    mitre_attack_tactic = "Initial Access, Persistence, Privilege Escalation, Stealth, Collection"
+    mitre_attack_technique = "T1078.004, T1098.004, T1530"
+    use_case = "EDGE_APPLIANCE_FOOTHOLD_REENTRY"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $reentry.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-bank"
+    $reentry.metadata.vendor_name = "Google Cloud Platform"
+    $reentry.principal.user.email_addresses = "sa-bq-treasury-etl@cymbal-bank-prod.iam.gserviceaccount.com"
+    (
+      $reentry.metadata.product_event_type = "v1.compute.instances.setMetadata" or
+      $reentry.metadata.product_event_type = "google.cloud.bigquery.v2.JobService.InsertJob" or
+      $reentry.metadata.product_event_type = "storage.objects.list"
+    )
+
+    $scc_leaked.metadata.base_labels.namespaces = $ns
+    $scc_leaked.metadata.log_type = "GCP_SECURITYCENTER_THREAT"
+    $scc_leaked.metadata.product_name = "Security Command Center"
+    $scc_leaked.metadata.product_event_type = "Initial Access: Leaked Service Account Key Used"
+
+  match:
+    $ns over 1h
+
+  outcome:
+    $risk_score = max(98)
+    $attacker_ips = array_distinct($reentry.principal.ip)
+    $methods = array_distinct($reentry.metadata.product_event_type)
+    $target_resources = array_distinct($reentry.target.resource.name)
+
+  condition:
+    $reentry and $scc_leaked
+}

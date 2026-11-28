@@ -1,0 +1,52 @@
+rule cymbal_fin_code_github_pat_granted_then_mass_private_repo_clones {
+  meta:
+    author = "Google Cloud Security (Demoverse v1 Remapped)"
+    description = "Detects when a Cymbal Fintech developer grants access to a fine-grained GitHub Personal Access Token prior to cloning more than 5 non-public Cymbal Fintech repositories in cymbal-dev within 30 minutes."
+    type = "alert"
+    severity = "High"
+    priority = "High"
+    platform = "GitHub"
+    data_source = "github"
+    tactic = "TA0009, TA0003, TA0006"
+    technique = "T1213.003, T1098.001, T1552.001"
+    mitre_attack_tactic = "Collection, Persistence, Credential Access"
+    mitre_attack_technique = "T1213.003, T1098.001, T1552.001"
+    mitre_attack_url = "https://attack.mitre.org/versions/v14/techniques/T1213/003/"
+    siem_namespace = "cymbal-fintech"
+    soar_environment = "Cymbal Fintech"
+
+  events:
+    $github_pat.metadata.base_labels.namespaces = "cymbal-fintech"
+    $github_pat.metadata.log_type = "GITHUB"
+    $github_pat.metadata.vendor_name = "GitHub" nocase
+    $github_pat.metadata.product_name = "GITHUB" nocase
+    $github_pat.metadata.product_event_type = "personal_access_token.access_granted"
+    $github_pat.principal.user.user_display_name = $gh_actor
+
+    $github_clone.metadata.base_labels.namespaces = "cymbal-fintech"
+    $github_clone.metadata.log_type = "GITHUB"
+    $github_clone.metadata.vendor_name = "GitHub" nocase
+    $github_clone.metadata.product_name = "GITHUB" nocase
+    $github_clone.metadata.product_event_type = "git.clone"
+    $github_clone.principal.user.user_display_name = $gh_actor
+    $github_clone.target.resource.name = $github_repo_name
+
+    $github_pat.metadata.event_timestamp.seconds <= $github_clone.metadata.event_timestamp.seconds
+
+  match:
+    $gh_actor over 30m
+
+  outcome:
+    $risk_score = max(85)
+    $mitre_attack_tactic = "Collection"
+    $mitre_attack_technique = "Data from Information Repositories: Code Repositories"
+    $mitre_attack_technique_id = "T1213.003"
+    $github_repo_name_distinct_count = count_distinct($github_repo_name)
+    $cloned_repositories = array_distinct($github_repo_name)
+    $principal_ip = array_distinct($github_clone.principal.ip)
+    $principal_user_userid = array_distinct($github_clone.principal.user.userid)
+    $github_actor = array_distinct($github_clone.principal.user.user_display_name)
+
+  condition:
+    $github_pat and $github_clone and $github_repo_name_distinct_count > 5
+}

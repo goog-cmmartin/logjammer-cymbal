@@ -1,0 +1,42 @@
+rule cymbal_fin_supply_chain_workspace_oauth_grant_then_drive_exfil {
+  meta:
+    author = "Cymbal Fintech Detection Engineering"
+    description = "Detects a Cymbal Fintech engineer authorizing a third-party SaaS OAuth integration with broad Gmail, Drive, and Cloud Platform scopes followed by automated OAuth client download of CI/CD pipeline configuration from Google Drive."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0001, TA0008, TA0009"
+    technique = "T1199, T1550.001, T1213"
+    mitre_attack_tactic = "Initial Access, Lateral Movement, Collection"
+    mitre_attack_technique = "T1199, T1550.001, T1213"
+    use_case = "OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $oauth_grant.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-fintech"
+    $oauth_grant.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $oauth_grant.metadata.product_name = "token"
+    $oauth_grant.metadata.product_event_type = "authorize"
+    $oauth_grant.principal.user.email_addresses = $user_email
+    $oauth_grant.target.resource.name = /Thunderbird.*CI\/CD|Artifact\s*Sync/ nocase
+
+    $drive_dl.metadata.base_labels.namespaces = $ns
+    $drive_dl.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $drive_dl.metadata.product_name = "drive"
+    $drive_dl.metadata.product_event_type = "download"
+    $drive_dl.principal.user.email_addresses = $user_email
+
+  match:
+    $ns, $user_email over 30m
+
+  outcome:
+    $risk_score = max(92)
+    $compromised_engineers = array_distinct($user_email)
+    $oauth_apps = array_distinct($oauth_grant.target.resource.name)
+    $exfiltrated_docs = array_distinct($drive_dl.target.resource.name)
+    $vendor_ips = array_distinct($drive_dl.principal.ip)
+
+  condition:
+    $oauth_grant and $drive_dl
+}

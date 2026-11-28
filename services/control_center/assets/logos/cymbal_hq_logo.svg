@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <clipPath id="medallion">
+      <circle cx="150" cy="150" r="115"/>
+    </clipPath>
+  </defs>
+  <!-- Royal Cobalt Outer Frame -->
+  <rect width="300" height="300" fill="#2B5B84"/>
+  <!-- Outer Subtle Rim -->
+  <circle cx="150" cy="150" r="117" fill="#4678A3"/>
+  <!-- Dark Medallion Base -->
+  <circle cx="150" cy="150" r="115" fill="#0E131B"/>
+  <g clip-path="url(#medallion)">
+    <!-- 45-Degree Cast Shadow -->
+    <polygon points="92,195 150,72 208,195 310,297 194,315" fill="#070A0F"/>
+    <!-- Left & Right Executive Wings -->
+    <rect x="86" y="136" width="30" height="62" rx="2" fill="#FFF3DC"/>
+    <rect x="184" y="136" width="30" height="62" rx="2" fill="#C87D4B"/>
+    <!-- Wing Window Slots -->
+    <rect x="94" y="146" width="6" height="38" fill="#0E131B"/>
+    <rect x="104" y="146" width="6" height="38" fill="#0E131B"/>
+    <rect x="190" y="146" width="6" height="38" fill="#0E131B"/>
+    <rect x="200" y="146" width="6" height="38" fill="#0E131B"/>
+    <!-- Central Tier-0 HQ Tower (Split Lit Left / Shaded Right) -->
+    <polygon points="122,102 150,86 150,198 122,198" fill="#FFF3DC"/>
+    <polygon points="150,86 178,102 178,198 150,198" fill="#D48954"/>
+    <!-- Cymbal Crown Disc at Spire Top -->
+    <ellipse cx="150" cy="82" rx="44" ry="11" fill="#D48954"/>
+    <path d="M106,82 A44,11 0 0,1 150,71 L150,93 A44,11 0 0,1 106,82 Z" fill="#FFF3DC"/>
+    <ellipse cx="150" cy="79" rx="14" ry="5" fill="#F3B67F"/>
+    <rect x="148" y="64" width="4" height="11" rx="2" fill="#FFF3DC"/>
+    <!-- Central Security Shield Emblem on Tower -->
+    <path d="M132,122 L150,114 L150,168 C138,162 132,150 132,136 Z" fill="#F3B67F"/>
+    <path d="M150,114 L168,122 L168,136 C168,150 162,162 150,168 Z" fill="#8C462B"/>
+    <circle cx="150" cy="139" r="7" fill="#0E131B"/>
+    <!-- Pedestal Plinth -->
+    <rect x="76" y="198" width="74" height="10" rx="2" fill="#FFF3DC"/>
+    <rect x="150" y="198" width="74" height="10" rx="2" fill="#C87D4B"/>
+    <rect x="96" y="214" width="54" height="6" rx="2" fill="#F3B67F"/>
+    <rect x="150" y="214" width="54" height="6" rx="2" fill="#8C462B"/>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+rule cymbal_hq_ransomware_gcp_backupdr_vault_and_snapshot_destruction {
+  meta:
+    author = "Cymbal Group HQ Detection Engineering"
+    description = "Correlates GCP Backup and DR BackupVault deletion and Compute Engine disk snapshot deletion in cymbal-hq-corp with Security Command Center Inhibit System Recovery: Deleted Google Cloud Backup and DR Vault findings."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0040"
+    technique = "T1490, T1485"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1490, T1485"
+    use_case = "RANSOMWARE_RECOVERY_DENIAL"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $vault_del.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    $vault_del.metadata.vendor_name = "Google Cloud Platform"
+    $vault_del.metadata.product_event_type = "google.cloud.backupdr.v1.BackupDR.DeleteBackupVault"
+
+    $snap_del.metadata.base_labels.namespaces = $ns
+    $snap_del.metadata.vendor_name = "Google Cloud Platform"
+    $snap_del.metadata.product_event_type = "v1.compute.snapshots.delete"
+
+    $scc.metadata.base_labels.namespaces = $ns
+    $scc.metadata.log_type = "GCP_SECURITYCENTER_THREAT"
+    $scc.metadata.product_name = "Security Command Center"
+    $scc.metadata.product_event_type = "Inhibit System Recovery: Deleted Google Cloud Backup and DR Vault"
+
+  match:
+    $ns over 1h
+
+  outcome:
+    $risk_score = max(99)
+    $compromised_admins = array_distinct($vault_del.principal.user.email_addresses)
+    $deleted_vaults = array_distinct($vault_del.target.resource.name)
+    $deleted_snapshots = array_distinct($snap_del.target.resource.name)
+
+  condition:
+    $vault_del and $snap_del and $scc
+}

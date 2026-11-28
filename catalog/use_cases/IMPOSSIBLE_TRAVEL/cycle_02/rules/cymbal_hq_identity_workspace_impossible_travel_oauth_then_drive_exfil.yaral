@@ -1,0 +1,53 @@
+rule cymbal_hq_identity_workspace_impossible_travel_oauth_then_drive_exfil {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a Google Workspace SAML SSO login followed within 1 hour by a third-party OAuth token authorization and bulk Google Drive sensitive document downloads by the same Cymbal Group HQ user."
+    severity = "Critical"
+    priority = "High"
+    tactic = "TA0001, TA0003, TA0004, TA0005, TA0006, TA0009"
+    technique = "T1078.004, T1528, T1213.002"
+    mitre_attack_tactic = "Initial Access, Persistence, Privilege Escalation, Stealth, Credential Access, Collection"
+    mitre_attack_technique = "T1078.004, T1528, T1213.002"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $saml.metadata.base_labels.namespaces = "cymbal-hq"
+    $saml.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $saml.metadata.event_type = "USER_LOGIN"
+    $saml.metadata.product_name = "saml"
+    $saml.metadata.product_event_type = "login_success"
+    $saml.target.user.email_addresses = $user
+
+    $oauth.metadata.base_labels.namespaces = "cymbal-hq"
+    $oauth.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $oauth.metadata.event_type = "USER_RESOURCE_ACCESS"
+    $oauth.metadata.product_name = "token"
+    $oauth.metadata.product_event_type = "authorize"
+    $oauth.principal.user.email_addresses = $user
+    $oauth.metadata.event_timestamp.seconds >= $saml.metadata.event_timestamp.seconds
+
+    $drive.metadata.base_labels.namespaces = "cymbal-hq"
+    $drive.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $drive.metadata.event_type = "USER_RESOURCE_ACCESS"
+    $drive.metadata.product_name = "drive"
+    $drive.metadata.product_event_type = "download"
+    $drive.principal.user.email_addresses = $user
+    $drive.metadata.event_timestamp.seconds >= $oauth.metadata.event_timestamp.seconds
+
+    $user in %cymbal_identity_directory.email
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(90)
+    $oauth_app_names = array_distinct($oauth.target.application)
+    $oauth_client_ids = array_distinct($oauth.target.resource.product_object_id)
+    $drive_download_count = count_distinct($drive.target.resource.product_object_id)
+    $downloaded_files = array_distinct($drive.target.resource.name)
+    $source_ips = array_distinct($drive.principal.ip)
+
+  condition:
+    $saml and $oauth and #drive >= 3
+}

@@ -1,0 +1,55 @@
+rule cymbal_hq_dlp_workspace_drive_label_removal_and_external_exfil {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Correlates Google Drive Sensitive classification label removal or external sharing with mass Drive document copy/download/deletion or Chrome Enterprise dangerous download bypass in Cymbal Group HQ."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0010, TA0040"
+    technique = "T1567.002, T1485"
+    mitre_attack_tactic = "Exfiltration, Impact"
+    mitre_attack_technique = "T1567.002, T1485"
+    use_case = "WORKSPACE"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $exposure.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    (
+      (
+        $exposure.metadata.log_type = "WORKSPACE_ACTIVITY" and
+        (
+          $exposure.metadata.product_event_type = "label_removed" or
+          $exposure.metadata.product_event_type = "change_user_access" or
+          $exposure.metadata.product_event_type = "change_document_visibility" or
+          $exposure.metadata.product_event_type = "change_document_access_scope"
+        )
+      ) or
+      (
+        $exposure.metadata.log_type = "CHROME_MANAGEMENT" and
+        $exposure.metadata.product_event_type = "dangerousDownloadEvent"
+      )
+    )
+
+    $exfil_or_delete.metadata.base_labels.namespaces = $ns
+    $exfil_or_delete.metadata.log_type = "WORKSPACE_ACTIVITY"
+    (
+      $exfil_or_delete.metadata.product_event_type = "download" or
+      $exfil_or_delete.metadata.product_event_type = "source_copy" or
+      $exfil_or_delete.metadata.product_event_type = "email_as_attachment" or
+      $exfil_or_delete.metadata.product_event_type = "delete" or
+      $exfil_or_delete.metadata.product_event_type = "attachment_download"
+    )
+
+  match:
+    $ns over 2h
+
+  outcome:
+    $risk_score = max(85)
+    $actors = array_distinct($exfil_or_delete.principal.user.email_addresses)
+    $target_files = array_distinct($exfil_or_delete.target.resource.name)
+    $exfil_actions = array_distinct($exfil_or_delete.metadata.product_event_type)
+
+  condition:
+    $exposure and $exfil_or_delete
+}

@@ -1,0 +1,39 @@
+rule cymbal_fin_cloud_scc_vmtd_cryptocurrency_mining {
+  meta:
+    author = "Google Cloud Security (Cymbal Fintech Remap)"
+    description = "Detects Google Cloud Security Command Center Virtual Machine Threat Detection (VMTD) cryptocurrency mining YARA rule findings on Cymbal Fintech GCE instances."
+    type = "alert"
+    data_source = "GCP Security Command Center"
+    tactic = "TA0040"
+    technique = "T1496"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1496"
+    mitre_attack_url = "https://attack.mitre.org/techniques/T1496/"
+    mitre_attack_version = "v15.1"
+    severity = "High"
+    priority = "High"
+    siem_namespace = "cymbal-fintech"
+    soar_environment = "Cymbal Fintech"
+
+  events:
+    $scc.metadata.base_labels.namespaces = "cymbal-fintech"
+    $scc.metadata.log_type = "GCP_SECURITYCENTER_THREAT"
+    $scc.metadata.event_type = "GENERIC_EVENT"
+    $scc.metadata.product_name = "Security Command Center"
+    $scc.metadata.product_event_type = "Execution: Cryptocurrency Mining YARA Rule"
+    $scc.principal.asset.product_object_id = $vm_name
+    $vm_name in %cymbal_asset_criticality.hostname
+
+  match:
+    $vm_name over 30m
+
+  outcome:
+    $risk_score = max(85)
+    $event_count = count_distinct($scc.metadata.id)
+    $target_resource = array_distinct($scc.target.resource.name)
+    $finding_description = array_distinct($scc.metadata.description)
+    $severity = array_distinct($scc.security_result.severity)
+
+  condition:
+    $scc
+}

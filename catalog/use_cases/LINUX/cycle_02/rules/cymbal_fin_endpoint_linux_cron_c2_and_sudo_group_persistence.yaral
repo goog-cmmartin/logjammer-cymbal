@@ -1,0 +1,42 @@
+rule cymbal_fin_endpoint_linux_cron_c2_and_sudo_group_persistence {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Fintech)"
+    description = "Correlates Linux root CRON execution downloading an external payload via curl from manygoodnews.com with root CRON usermod -aG sudo privilege persistence on a Cymbal Fintech workstation."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0002, TA0003, TA0004, TA0011"
+    technique = "T1053.003, T1105, T1098"
+    mitre_attack_tactic = "Execution, Persistence, Privilege Escalation, Command and Control"
+    mitre_attack_technique = "T1053.003, T1105, T1098"
+    use_case = "LINUX"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $cron_curl.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-fintech"
+    $cron_curl.metadata.log_type = "NIX_SYSTEM"
+    $cron_curl.metadata.product_event_type = "CRON"
+    $cron_curl.principal.hostname = $host
+    $cron_curl.target.user.userid = "root"
+    $cron_curl.target.process.command_line = /\/usr\/bin\/curl\s+-L\s+https:\/\/www\.manygoodnews\.com\/download/ nocase
+
+    $cron_sudo.metadata.base_labels.namespaces = $ns
+    $cron_sudo.metadata.log_type = "NIX_SYSTEM"
+    $cron_sudo.metadata.product_event_type = "CRON"
+    $cron_sudo.principal.hostname = $host
+    $cron_sudo.target.user.userid = "root"
+    $cron_sudo.target.process.command_line = /\/usr\/bin\/sudo\s+usermod\s+-aG\s+sudo/ nocase
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $affected_hosts = array_distinct($host)
+    $curl_commands = array_distinct($cron_curl.target.process.command_line)
+    $sudo_commands = array_distinct($cron_sudo.target.process.command_line)
+
+  condition:
+    $cron_curl and $cron_sudo
+}

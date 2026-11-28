@@ -1,0 +1,43 @@
+rule cymbal_bank_cloud_gcp_bigquery_cloudsql_export_then_deletion {
+  meta:
+    author = "Google Cloud Security (Demoverse)"
+    description = "Detects Security Command Center BigQuery data extraction, cross-project BigQuery table exfiltration, and Cloud SQL export to a public GCS bucket followed by destructive Cloud SQL instance deletion in Cymbal Bank."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0010, TA0040"
+    technique = "T1567.002, T1485"
+    mitre_attack_tactic = "Exfiltration, Impact"
+    mitre_attack_technique = "T1567.002, T1485"
+    scenario = "EXFILTRATION"
+    business_unit = "cymbal-bank"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $exfil.metadata.base_labels.namespaces = "cymbal-bank"
+    $exfil.metadata.log_type = "GCP_SECURITYCENTER_THREAT"
+    $exfil.principal.user.email_addresses = $sa_email
+    (
+      $exfil.metadata.product_event_type = "Exfiltration: BigQuery Data Extraction" or
+      $exfil.metadata.product_event_type = "Exfiltration: BigQuery Data Exfiltration" or
+      $exfil.metadata.product_event_type = "Exfiltration: CloudSQL Data Exfiltration"
+    )
+
+    $destroy.metadata.base_labels.namespaces = "cymbal-bank"
+    $destroy.metadata.log_type = "GCP_CLOUDAUDIT"
+    $destroy.metadata.product_event_type = "cloudsql.instances.delete"
+    $destroy.principal.user.email_addresses = $sa_email
+
+  match:
+    $sa_email over 2h
+
+  outcome:
+    $risk_score = max(95)
+    $exfil_categories = array_distinct($exfil.metadata.product_event_type)
+    $target_resources = array_distinct($exfil.target.resource.name)
+    $deleted_sql_instance = array_distinct($destroy.target.resource.name)
+    $attacker_ips = array_distinct($exfil.principal.ip)
+
+  condition:
+    $exfil and $destroy
+}

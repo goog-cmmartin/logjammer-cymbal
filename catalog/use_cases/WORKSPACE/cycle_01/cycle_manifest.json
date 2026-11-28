@@ -1,0 +1,49 @@
+{
+  "use_case": "WORKSPACE",
+  "cycle": "cycle_01",
+  "salt": "FF7802",
+  "business_unit": "cymbal-hq",
+  "soar_environment": "Cymbal Group HQ",
+  "siem_namespace": "cymbal-hq",
+  "primary_domain": "cymbalgroup.com",
+  "customer_id": "C08cymbalhq",
+  "gcp_org_id": "65929162616",
+  "compromised_super_admin": {
+    "uid": "izumi.l",
+    "email": "izumi.l@cymbalgroup.com",
+    "workstation": "CYM-HQ-ADM-006",
+    "workstation_ip": "10.100.10.20",
+    "profile_id": "108111065929162616"
+  },
+  "secondary_delegated_admin": {
+    "uid": "jie.m",
+    "email": "jie.m@cymbalgroup.com",
+    "workstation": "CYM-HQ-ADM-007",
+    "workstation_ip": "10.100.10.21",
+    "profile_id": "108111165929162616"
+  },
+  "targeted_legal_director": {
+    "uid": "raha.d",
+    "email": "raha.d@cymbalgroup.com",
+    "workstation": "CYM-HQ-LT-016",
+    "profile_id": "108112365929162616"
+  },
+  "targeted_corporate_counsel": {
+    "uid": "rosario.e",
+    "email": "rosario.e@cymbalgroup.com",
+    "workstation": "CYM-HQ-LT-017",
+    "profile_id": "108112465929162616"
+  },
+  "external_exfil_account": "exfil-operator-ff7802@my-own-personal-domain.com",
+  "external_forwarding_account": "drop-collector-ff7802@myownpersonaldomain.com",
+  "phishing_sender": "auth-verify@my-own-personal-domain.com",
+  "chrome_bypassed_payload": "cymbal_payroll_bonus_update_ff7802.hta",
+  "exfiltrated_drive_docs": [
+    "Cymbal_Board_Audit_Committee_Deck_Q4_FF7802.pptx",
+    "Project_Northstar_MA_Target_Valuation_FF7802.xlsx",
+    "Cymbal_HQ_Executive_Compensation_Ledger_2026_FF7802.xlsx",
+    "Cymbal_Merger_Regulatory_Filing_Draft_FF7802_v1.docx",
+    "Cymbal_Merger_Regulatory_Filing_Draft_FF7802_v2.docx",
+    "Cymbal_Merger_Regulatory_Filing_Draft_FF7802_v3.docx"
+  ]
+}

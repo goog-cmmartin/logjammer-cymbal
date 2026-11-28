@@ -1,0 +1,43 @@
+rule cymbal_fin_ai_modelarmor_prompt_injection_and_sdp_block {
+
+  meta:
+    author = "Cymbal Group Detection Engineering"
+    description = "Detects Vertex AI Model Armor BLOCK verdicts for Prompt Injection and Jailbreak, Malicious URIs, and SDP/PII leaks, correlated with Cloud Audit caller identity and host IP."
+    severity = "High"
+    tactic = "TA0002, TA0043, TA0010"
+    technique = "T1674, T1682, T1567"
+    mitre_attack_tactic = "Execution, Reconnaissance, Exfiltration"
+    mitre_attack_technique = "T1674, T1682, T1567"
+    priority = "High"
+    siem_namespace = "cymbal-fintech"
+    soar_environment = "Cymbal Fintech"
+
+  events:
+    $sanitize.metadata.base_labels.namespaces = "cymbal-fintech"
+    $sanitize.metadata.log_type = "GCP_CLOUDAUDIT"
+    $sanitize.additional.fields["sanitizationVerdict"] = "MODEL_ARMOR_SANITIZATION_VERDICT_BLOCK"
+    $sanitize.additional.fields["sanitizationVerdictReason"] = /(Prompt Injection and Jailbreak|Malicious URIs|SDP\/PII|Sensitive Data Protection)/
+    $model_template = $sanitize.additional.fields["template_id"]
+    $user_principal = $sanitize.additional.fields["userIamPrincipal"]
+    $corr_id = $sanitize.additional.fields["client_correlation_id"]
+
+    $audit.metadata.base_labels.namespaces = "cymbal-fintech"
+    $audit.metadata.log_type = "GCP_CLOUDAUDIT"
+    $audit.additional.fields["client_correlation_id"] = $corr_id
+    $audit.principal.user.email_addresses != ""
+
+  match:
+    $model_template, $user_principal over 30m
+
+  outcome:
+    $risk_score = 85
+    $client_name = array_distinct($sanitize.additional.fields["client_name"])
+    $principal_email = array_distinct($audit.principal.user.email_addresses)
+    $caller_ip = array_distinct($audit.principal.ip)
+    $verdict_reason = array_distinct($sanitize.additional.fields["sanitizationVerdictReason"])
+    $input_prompt = array_distinct($sanitize.additional.fields["sanitizationInput_text"])
+    $blocked_count = count_distinct($sanitize.metadata.product_log_id)
+
+  condition:
+    $sanitize and $audit
+}

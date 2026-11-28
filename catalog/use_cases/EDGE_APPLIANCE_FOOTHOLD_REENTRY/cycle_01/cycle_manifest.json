@@ -1,0 +1,42 @@
+{
+  "use_case": "EDGE_APPLIANCE_FOOTHOLD_REENTRY",
+  "cycle": "cycle_01",
+  "salt": "557CAA",
+  "business_unit": "cymbal-bank",
+  "soar_environment": "Cymbal Bank",
+  "siem_namespace": "cymbal-bank",
+  "gcp_project_id": "cymbal-bank-prod",
+  "gcp_project_number": "918273645011",
+  "compromised_edge_host": {
+    "hostname": "cym-bank-bq-runner01",
+    "fqdn": "cym-bank-bq-runner01.c.cymbal-bank-prod.internal",
+    "ip": "10.110.20.15"
+  },
+  "dormant_service_account": "sa-bq-treasury-etl@cymbal-bank-prod.iam.gserviceaccount.com",
+  "compromised_admin": {
+    "uid": "mahan.a",
+    "email": "mahan.a@bank.cymbalgroup.com",
+    "workstation": "CYM-BNK-LT-001",
+    "ip": "10.110.10.28"
+  },
+  "webshell_path": "/var/www/html/portal_health_557caa.php",
+  "external_reentry_ip": "193.142.146.52",
+  "counts": {
+    "AUDITD": 240,
+    "GCP_CLOUDAUDIT": 150,
+    "GCP_SECURITYCENTER_THREAT": 2,
+    "GCP_COMPUTE_CONTEXT": 1,
+    "GCP_IAM_CONTEXT": 1,
+    "WORKSPACE_USERS": 4,
+    "WINDOWS_AD": 8,
+    "UDM_ENTITY_CONTEXT": 10,
+    "rules": 3
+  },
+  "attacker_ip": "193.142.146.52",
+  "event_counts": {
+    "AUDITD": 240,
+    "GCP_CLOUDAUDIT": 150,
+    "GCP_SECURITYCENTER_THREAT": 2
+  },
+  "total_events": 392
+}

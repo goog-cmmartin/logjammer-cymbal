@@ -1,0 +1,44 @@
+rule cymbal_hq_endpoint_windows_unsanctioned_rmm_and_ldifde_discovery {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Detects unsanctioned Ammyy Admin (AA_v3) or LogMeIn Rescue technician console installation and execution outside the sanctioned BeyondTrust jump host CYM-IT-JUMP01, paired with ldifde.exe Active Directory computer enumeration in Cymbal Group HQ."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0011, TA0007"
+    technique = "T1219, T1018"
+    mitre_attack_tactic = "Command and Control, Discovery"
+    mitre_attack_technique = "T1219, T1018"
+    use_case = "RAT"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $rmm.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    (
+      $rmm.metadata.log_type = "WINDOWS_SYSMON" or
+      $rmm.metadata.log_type = "WINEVTLOG"
+    )
+    $rmm.principal.hostname != "CYM-IT-JUMP01"
+    $rmm.principal.hostname != "cym-it-jump01.corp.cymbalgroup.com"
+    (
+      $rmm.target.process.command_line = /AA_v3|LogMeInRescue|LMIRTechConsole/ nocase or
+      $rmm.target.process.file.full_path = /AA_v3|LogMeInRescue|LMIRTechConsole/ nocase
+    )
+
+    $ad_enum.metadata.base_labels.namespaces = $ns
+    $ad_enum.metadata.log_type = "WINDOWS_SYSMON"
+    $ad_enum.target.process.command_line = /ldifde.*objectClass=computer/ nocase
+
+  match:
+    $ns over 2h
+
+  outcome:
+    $risk_score = max(85)
+    $unsanctioned_hosts = array_distinct($rmm.principal.hostname)
+    $rmm_commands = array_distinct($rmm.target.process.command_line)
+    $discovery_commands = array_distinct($ad_enum.target.process.command_line)
+
+  condition:
+    $rmm and $ad_enum
+}

@@ -1,0 +1,49 @@
+rule cymbal_fin_cloud_aws_iam_privesc_then_mfa_deactivation {
+  meta:
+    author = "Cymbal Fintech Cloud Detection Engineering"
+    description = "Detects AWS IAM privilege escalation via AdministratorAccess policy attachment correlated with MFA device deactivation or IAM access key creation in Cymbal Fintech AWS account 210987654321."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0003, TA0004, TA0006, TA0112"
+    technique = "T1098.001, T1098.003, T1556.006"
+    mitre_attack_tactic = "Persistence, Privilege Escalation, Credential Access, Defense Impairment"
+    mitre_attack_technique = "T1098.001, T1098.003, T1556.006"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $priv.metadata.base_labels.namespaces = "cymbal-fintech"
+    $priv.metadata.vendor_name = "AMAZON"
+    $priv.metadata.product_name = "AWS CloudTrail"
+    (
+      $priv.metadata.product_event_type = "AttachUserPolicy" or
+      $priv.metadata.product_event_type = "AttachRolePolicy" or
+      $priv.metadata.product_event_type = "AttachGroupPolicy"
+    )
+    $priv.target.resource.name = "arn:aws:iam::aws:policy/AdministratorAccess"
+    $priv.principal.user.userid = $actor_user
+
+    $mfa_or_key.metadata.base_labels.namespaces = "cymbal-fintech"
+    $mfa_or_key.metadata.vendor_name = "AMAZON"
+    $mfa_or_key.metadata.product_name = "AWS CloudTrail"
+    (
+      $mfa_or_key.metadata.product_event_type = "DeactivateMFADevice" or
+      $mfa_or_key.metadata.product_event_type = "DeleteVirtualMFADevice" or
+      $mfa_or_key.metadata.product_event_type = "CreateAccessKey"
+    )
+    $mfa_or_key.principal.user.userid = $actor_user
+
+  match:
+    $actor_user over 2h
+
+  outcome:
+    $risk_score = max(95)
+    $compromised_aws_actor = array_distinct($actor_user)
+    $privesc_events = array_distinct($priv.metadata.product_event_type)
+    $persistence_or_mfa_events = array_distinct($mfa_or_key.metadata.product_event_type)
+    $source_ips = array_distinct($priv.principal.ip)
+    $target_users = array_distinct($mfa_or_key.target.user.userid)
+
+  condition:
+    $priv and $mfa_or_key
+}

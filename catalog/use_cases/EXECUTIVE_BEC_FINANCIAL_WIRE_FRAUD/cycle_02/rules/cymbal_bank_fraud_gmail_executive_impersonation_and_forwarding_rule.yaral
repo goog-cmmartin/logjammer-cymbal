@@ -1,0 +1,40 @@
+rule cymbal_bank_fraud_gmail_executive_impersonation_and_forwarding_rule {
+  meta:
+    author = "Cymbal Bank Detection Engineering"
+    description = "Detects inbound executive impersonation and vendor billing thread hijacking in GMAIL_LOGS followed by Google Workspace out-of-domain email forwarding and Gmail setting modification in Cymbal Bank Wealth & Treasury Operations."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0001, TA0005, TA0003, TA0009"
+    technique = "T1566.002, T1684.002, T1114.003, T1098"
+    mitre_attack_tactic = "Initial Access, Stealth, Persistence, Collection"
+    mitre_attack_technique = "T1566.002, T1684.002, T1114.003, T1098"
+    use_case = "EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $gmail.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-bank"
+    $gmail.metadata.log_type = "GMAIL_LOGS"
+    $gmail.network.email.subject = /URGENT:.*Escrow\s*Wire|Updated\s*SWIFT\s*Beneficiary/ nocase
+
+    $fwd.metadata.base_labels.namespaces = $ns
+    $fwd.metadata.log_type = "WORKSPACE_ACTIVITY"
+    (
+      $fwd.metadata.product_event_type = "email_forwarding_out_of_domain" or
+      $fwd.metadata.product_event_type = "CREATE_GMAIL_SETTING" or
+      $fwd.metadata.product_event_type = "CHANGE_GMAIL_SETTING"
+    )
+
+  match:
+    $ns over 30m
+
+  outcome:
+    $risk_score = max(92)
+    $treasury_targets = array_distinct($fwd.principal.user.email_addresses)
+    $spoofed_subjects = array_distinct($gmail.network.email.subject)
+    $attacker_ips = array_distinct($fwd.principal.ip)
+
+  condition:
+    $gmail and $fwd
+}

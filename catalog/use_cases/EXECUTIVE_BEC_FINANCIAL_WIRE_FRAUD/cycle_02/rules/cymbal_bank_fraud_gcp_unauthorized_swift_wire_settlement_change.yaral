@@ -1,0 +1,40 @@
+rule cymbal_bank_fraud_gcp_unauthorized_swift_wire_settlement_change {
+  meta:
+    author = "Cymbal Bank Detection Engineering"
+    description = "Correlates GCP Cloud Audit emailForwardingOutOfDomain and BigQuery swift_wire_settlements ledger mutation with Secret Manager SWIFT signing key access in cymbal-bank-prod."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0009, TA0006, TA0040"
+    technique = "T1114.003, T1555.006, T1565.001"
+    mitre_attack_tactic = "Collection, Credential Access, Impact"
+    mitre_attack_technique = "T1114.003, T1555.006, T1565.001"
+    use_case = "EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $email_fwd.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-bank"
+    $email_fwd.metadata.log_type = "GCP_CLOUDAUDIT"
+    $email_fwd.metadata.product_event_type = /emailForwardingOutOfDomain/ nocase
+
+    $swift_wire.metadata.base_labels.namespaces = $ns
+    $swift_wire.metadata.log_type = "GCP_CLOUDAUDIT"
+    (
+      $swift_wire.metadata.product_event_type = /GetSecret/ nocase or
+      $swift_wire.metadata.product_event_type = "google.cloud.bigquery.v2.JobService.InsertJob"
+    )
+    $swift_wire.target.resource.name = /swift-wire-hsm-signing-key|swift_wire_settlements/ nocase
+
+  match:
+    $ns over 30m
+
+  outcome:
+    $risk_score = max(99)
+    $authorized_actors = array_distinct($swift_wire.principal.user.email_addresses)
+    $target_resources = array_distinct($swift_wire.target.resource.name)
+    $attacker_ips = array_distinct($swift_wire.principal.ip)
+
+  condition:
+    $email_fwd and $swift_wire
+}

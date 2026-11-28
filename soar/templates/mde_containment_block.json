@@ -1,0 +1,969 @@
+{
+ "id": "61",
+ "identifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+ "version": "0",
+ "isEnabled": true,
+ "isDebugMode": false,
+ "name": "Microsoft Defender For Endpoint Containment",
+ "creator": "0816a58d-23e4-4e8b-b33f-996ee7ecfc63",
+ "modifiedBy": "0816a58d-23e4-4e8b-b33f-996ee7ecfc63",
+ "priority": "2",
+ "description": "An embedded workflow that can receive inputs and return an output.",
+ "environments": [
+  "*"
+ ],
+ "categoryName": "Siemplify Use Cases",
+ "categoryId": 7,
+ "originalPlaybookIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+ "creationTimeUnixTimeInMs": "1777366710513",
+ "modificationTimeUnixTimeInMs": "1777366710513",
+ "trigger": {
+  "id": "61",
+  "identifier": "5cfa5806-9a66-46d3-9d79-24405db9dcea",
+  "type": "GET_INPUTS",
+  "logicalOperator": "AND",
+  "reactionLogicalOperator": "OR"
+ },
+ "steps": [
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "04791b72-efcb-45fe-aa21-c5a96f8b0b45",
+   "originalStepIdentifier": "b23d9f09-c617-489e-8e14-faa6f63c03b5",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Init Remediation Variable",
+   "name": "Condition",
+   "integration": "Flow",
+   "description": "This condition determines the progress of the playbook. Conditions are built based on cases data (cases, alerts, vents, entities and environment properties) as-well as data that comes back from previous playbook steps.",
+   "actionProvider": "Flow",
+   "actionName": "IfFlowCondition",
+   "type": "CONDITION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "Branches",
+     "value": "[{\"LogicalOperator\":0,\"Conditions\":[{\"Operator\":2,\"FieldName\":\"[Alert.Remediation]\",\"Type\":2,\"Value\":\"[Alert.Remediation\",\"CustomOperatorName\":null}],\"Order\":1,\"IsDefaultBranch\":false,\"Name\":\"IsEmpty\"},{\"LogicalOperator\":0,\"Conditions\":[],\"Order\":2,\"IsDefaultBranch\":true,\"Name\":\"Branch\"}]",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "ErrorFallbackBranch",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "All entities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "0a8bf5fb-00a6-446d-8e0f-9e5560abd805",
+   "originalStepIdentifier": "792f179d-c9d0-4dc5-af59-6011950e1cee",
+   "isAutomatic": false,
+   "isSkippable": false,
+   "instanceName": "Isolate Machine",
+   "name": "MicrosoftDefenderATP_Create Isolate Machine Task",
+   "integration": "MicrosoftDefenderATP",
+   "description": "Create Isolate Machine Task",
+   "actionProvider": "Scripts",
+   "actionName": "MicrosoftDefenderATP_Create Isolate Machine Task",
+   "type": "ACTION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncActionTimeout",
+     "value": "3600",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncPollingInterval",
+     "value": "300",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "FallbackIntegrationInstance",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "value": "false",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "IntegrationInstance",
+     "value": "AutomaticEnvironment",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptName",
+     "value": "MicrosoftDefenderATP_Create Isolate Machine Task",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptParametersEntityFields",
+     "value": "{\"Isolation Type\":\"Full\",\"Comment\":\"Comment\"}",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "Hostnames and Ips.SelectedEntities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "1abad124-17a1-417a-aff7-8070e8115ea2",
+   "originalStepIdentifier": "f6d48cfb-33f0-4d96-aa16-a35b897ffe23",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Output_1",
+   "name": "Output",
+   "integration": "Flow",
+   "actionProvider": "Flow",
+   "actionName": "OutputAction",
+   "type": "OUTPUT",
+   "parameters": [
+    {
+     "name": "NestedWorkflowOutput",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "1d2997b6-83bb-4ad1-a184-1392d9f06a9d",
+   "originalStepIdentifier": "5f5f1e27-cc10-415b-bf02-1720602b77f4",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Has instances or local ips?",
+   "name": "Condition",
+   "integration": "Flow",
+   "description": "This condition determines the progress of the playbook. Conditions are built based on cases data (cases, alerts, vents, entities and environment properties) as-well as data that comes back from previous playbook steps.",
+   "actionProvider": "Flow",
+   "actionName": "IfFlowCondition",
+   "type": "CONDITION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "Branches",
+     "value": "[{\"LogicalOperator\":1,\"Conditions\":[{\"Operator\":3,\"FieldName\":\"[Count Instances.list_count]\",\"Type\":2,\"Value\":\"0\",\"CustomOperatorName\":null},{\"Operator\":3,\"FieldName\":\"[Count Local IPs.list_count]\",\"Type\":2,\"Value\":\"0\",\"CustomOperatorName\":null}],\"Order\":1,\"IsDefaultBranch\":false,\"Name\":\"Branch\"},{\"LogicalOperator\":0,\"Conditions\":[],\"Order\":2,\"IsDefaultBranch\":true,\"Name\":\"Branch\"}]",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "ErrorFallbackBranch",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "All entities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "45e99634-224e-438e-b33e-dcf6cade7f14",
+   "originalStepIdentifier": "eaf85687-7f25-4f89-8f97-f2aab52364ae",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "COMPUTE_INSTANCE_REMEDIATION_SUMMARY ",
+   "name": "Tools_Set Context Value",
+   "integration": "Tools",
+   "description": "The action sets a key and value in a specific context (alert or case)",
+   "actionProvider": "Scripts",
+   "actionName": "Tools_Set Context Value",
+   "type": "ACTION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncActionTimeout",
+     "value": "86400",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncPollingInterval",
+     "value": "3600",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "FallbackIntegrationInstance",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "IntegrationInstance",
+     "value": "AutomaticEnvironment",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptName",
+     "value": "Tools_Set Context Value",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptParametersEntityFields",
+     "value": "{\"Value\":\"[Alert.REMEDIATION]<sep>During the investigation of the alert, it was decided to isolate the machines.\\n\",\"Key\":\"REMEDIATION\",\"Scope\":\"Alert\"}",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "All entities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "61dde6d8-5b60-4eb5-9794-e6c81f9740da",
+   "originalStepIdentifier": "d19a1835-9255-48ed-bb7b-a315dd35066a",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Init Remediation",
+   "name": "Tools_Set Context Value",
+   "integration": "Tools",
+   "description": "The action sets a key and value in a specific context (alert or case)",
+   "actionProvider": "Scripts",
+   "actionName": "Tools_Set Context Value",
+   "type": "ACTION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncActionTimeout",
+     "value": "86400",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncPollingInterval",
+     "value": "3600",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "FallbackIntegrationInstance",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "value": "false",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "IntegrationInstance",
+     "value": "AutomaticEnvironment",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptName",
+     "value": "Tools_Set Context Value",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptParametersEntityFields",
+     "value": "{\"Value\":\"-1\",\"Key\":\"REMEDIATION\",\"Scope\":\"Alert\"}",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "All entities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": true,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "65183a84-af8e-43da-a371-f7b8ac59b4c7",
+   "originalStepIdentifier": "1e337125-4e2b-4ffe-bc3b-168c079d3d15",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Output_2",
+   "name": "Output",
+   "integration": "Flow",
+   "actionProvider": "Flow",
+   "actionName": "OutputAction",
+   "type": "OUTPUT",
+   "parameters": [
+    {
+     "name": "NestedWorkflowOutput",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "9d2fb57e-df5d-41fc-9951-4df434534818",
+   "originalStepIdentifier": "27ed74bd-6d05-4a73-b900-7c7093c63bb0",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Count Local IPs",
+   "name": "SiemplifyUtilities_Count Entities In Scope",
+   "integration": "SiemplifyUtilities",
+   "description": "Count the number of entities from a specific scope.",
+   "actionProvider": "Scripts",
+   "actionName": "SiemplifyUtilities_Count Entities In Scope",
+   "type": "ACTION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncActionTimeout",
+     "value": "86400",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncPollingInterval",
+     "value": "3600",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "FallbackIntegrationInstance",
+     "value": "4e050ebb-51db-4532-bc92-a62f510de747",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "value": "false",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "IntegrationInstance",
+     "value": "AutomaticEnvironment",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptName",
+     "value": "SiemplifyUtilities_Count Entities In Scope",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptParametersEntityFields",
+     "value": "{\"Entity Type\":\"ADDRESS\"}",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "Internal IP addresses",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": true,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "a56c99b4-5b55-4adf-8cd8-4051937bb739",
+   "originalStepIdentifier": "1f79519e-0ae9-4f9d-a6b6-3c883774ad89",
+   "isAutomatic": false,
+   "isSkippable": false,
+   "instanceName": "Isolate Machines?",
+   "name": "MultiChoiceQuestion",
+   "integration": "Flow",
+   "description": "This step conditions the progress of the playbook according to a question the analyst has to answer manually, would be used most for questions which can't be answered automatically",
+   "actionProvider": "Flow",
+   "actionName": "MultiChoiceQuestion",
+   "type": "MULTI_CHOICE_QUESTION",
+   "parameters": [
+    {
+     "name": "Answers",
+     "value": "{\"1\":\"Yes\",\"2\":\"No\"}",
+     "isMandatory": false
+    },
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "Question",
+     "value": "Isolate Machines?",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "aa1458b7-2092-4fe5-852c-147674c67457",
+   "originalStepIdentifier": "3969d405-da02-49ab-b371-0801470717ea",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Machine Isolated",
+   "name": "Condition",
+   "integration": "Flow",
+   "description": "This condition determines the progress of the playbook. Conditions are built based on cases data (cases, alerts, vents, entities and environment properties) as-well as data that comes back from previous playbook steps.",
+   "actionProvider": "Flow",
+   "actionName": "IfFlowCondition",
+   "type": "CONDITION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "Branches",
+     "value": "[{\"LogicalOperator\":0,\"Conditions\":[{\"Operator\":0,\"FieldName\":\"[Isolate Machine.is_success]\\n\",\"Type\":2,\"Value\":\"true\",\"CustomOperatorName\":null}],\"Order\":1,\"IsDefaultBranch\":false,\"Name\":\"Branch\"},{\"LogicalOperator\":0,\"Conditions\":[],\"Order\":2,\"IsDefaultBranch\":true,\"Name\":\"Branch\"}]",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "ErrorFallbackBranch",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "All entities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "c11ceba3-b8d7-4f99-933e-45b224392890",
+   "originalStepIdentifier": "054010a1-108c-4274-a207-cc322f922e61",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Count Instances",
+   "name": "SiemplifyUtilities_Count Entities In Scope",
+   "integration": "SiemplifyUtilities",
+   "description": "Count the number of entities from a specific scope.",
+   "actionProvider": "Scripts",
+   "actionName": "SiemplifyUtilities_Count Entities In Scope",
+   "type": "ACTION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncActionTimeout",
+     "value": "86400",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncPollingInterval",
+     "value": "3600",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "FallbackIntegrationInstance",
+     "value": "4e050ebb-51db-4532-bc92-a62f510de747",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "value": "false",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "IntegrationInstance",
+     "value": "AutomaticEnvironment",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptName",
+     "value": "SiemplifyUtilities_Count Entities In Scope",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptParametersEntityFields",
+     "value": "{\"Entity Type\":\"HOSTNAME\"}",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "All entities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": true,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "c69f45dd-1e6e-42aa-963b-656a7128459a",
+   "originalStepIdentifier": "5f25ea9e-92bb-42b4-a3b9-f51ab4bfa3d8",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "NO_COMPUTE_INSTANCE_REMEDIATION_SUMMARY",
+   "name": "Tools_Set Context Value",
+   "integration": "Tools",
+   "description": "The action sets a key and value in a specific context (alert or case)",
+   "actionProvider": "Scripts",
+   "actionName": "Tools_Set Context Value",
+   "type": "ACTION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncActionTimeout",
+     "value": "86400",
+     "isMandatory": false
+    },
+    {
+     "name": "AsyncPollingInterval",
+     "value": "3600",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "FallbackIntegrationInstance",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "IntegrationInstance",
+     "value": "AutomaticEnvironment",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptName",
+     "value": "Tools_Set Context Value",
+     "isMandatory": false
+    },
+    {
+     "name": "ScriptParametersEntityFields",
+     "value": "{\"Value\":\"[Alert.REMEDIATION]<sep>During the investigation of the alert it was decided to not isolate the affected machines\",\"Key\":\"REMEDIATION\",\"Scope\":\"Alert\"}",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "All entities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "ccc1b543-5cd0-4c42-ae7c-b6d9d455fecf",
+   "originalStepIdentifier": "e878d20b-85b6-4370-a39b-fab35d45378a",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Hostnames and Ips",
+   "name": "Entity Selection",
+   "integration": "Flow",
+   "description": "Creates a group of entities that can be used in other actions. Use conditions to fine tune the group.",
+   "actionProvider": "Flow",
+   "actionName": "EntitySelection",
+   "type": "ACTION",
+   "parameters": [
+    {
+     "name": "AssignedUsers",
+     "isMandatory": false
+    },
+    {
+     "name": "ConditionOperator",
+     "value": "1",
+     "isMandatory": false
+    },
+    {
+     "name": "Conditions",
+     "value": "[{\"FieldName\":\"Entity.Type\",\"Operator\":1,\"Value\":\"ADDRESS\",\"Type\":2},{\"FieldName\":\"Entity.Type\",\"Operator\":1,\"Value\":\"HOSTNAME\",\"Type\":2}]",
+     "isMandatory": false
+    },
+    {
+     "name": "DynamicInjectionInstancePlaceholder",
+     "isMandatory": false
+    },
+    {
+     "name": "FetchInstanceByName",
+     "isMandatory": false
+    },
+    {
+     "name": "HasApprovalLink",
+     "isMandatory": false
+    },
+    {
+     "name": "MessageToAssignee",
+     "isMandatory": false
+    },
+    {
+     "name": "PendingActionTimeout",
+     "isMandatory": false
+    },
+    {
+     "name": "SelectedScopeName",
+     "value": "All entities",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  },
+  {
+   "creationTimeUnixTimeInMs": "1777366710513",
+   "modificationTimeUnixTimeInMs": "1777366710513",
+   "identifier": "cf3b4935-54f6-47a5-803a-5ffa16a86fad",
+   "originalStepIdentifier": "79695eb2-b1d7-4f3a-b4bd-d0fac923bd82",
+   "isAutomatic": true,
+   "isSkippable": false,
+   "instanceName": "Output_3",
+   "name": "Output",
+   "integration": "Flow",
+   "actionProvider": "Flow",
+   "actionName": "OutputAction",
+   "type": "OUTPUT",
+   "parameters": [
+    {
+     "name": "NestedWorkflowOutput",
+     "isMandatory": false
+    }
+   ],
+   "autoSkipOnFailure": false,
+   "isDebugMockData": false,
+   "workflowIdentifier": "cc7d10b9-1a7e-4f7a-8ed6-e2146936a92d",
+   "isTouchedByAi": false
+  }
+ ],
+ "stepsRelations": [
+  {
+   "fromStep": "ccc1b543-5cd0-4c42-ae7c-b6d9d455fecf",
+   "toStep": "0a8bf5fb-00a6-446d-8e0f-9e5560abd805",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "fromStep": "c69f45dd-1e6e-42aa-963b-656a7128459a",
+   "toStep": "1abad124-17a1-417a-aff7-8070e8115ea2",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "fromStep": "9d2fb57e-df5d-41fc-9951-4df434534818",
+   "toStep": "1d2997b6-83bb-4ad1-a184-1392d9f06a9d",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "condition": "1",
+   "fromStep": "aa1458b7-2092-4fe5-852c-147674c67457",
+   "toStep": "45e99634-224e-438e-b33e-dcf6cade7f14",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "condition": "1",
+   "fromStep": "04791b72-efcb-45fe-aa21-c5a96f8b0b45",
+   "toStep": "61dde6d8-5b60-4eb5-9794-e6c81f9740da",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "fromStep": "45e99634-224e-438e-b33e-dcf6cade7f14",
+   "toStep": "65183a84-af8e-43da-a371-f7b8ac59b4c7",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "fromStep": "c11ceba3-b8d7-4f99-933e-45b224392890",
+   "toStep": "9d2fb57e-df5d-41fc-9951-4df434534818",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "condition": "1",
+   "fromStep": "1d2997b6-83bb-4ad1-a184-1392d9f06a9d",
+   "toStep": "a56c99b4-5b55-4adf-8cd8-4051937bb739",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "fromStep": "0a8bf5fb-00a6-446d-8e0f-9e5560abd805",
+   "toStep": "aa1458b7-2092-4fe5-852c-147674c67457",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "fromStep": "61dde6d8-5b60-4eb5-9794-e6c81f9740da",
+   "toStep": "c11ceba3-b8d7-4f99-933e-45b224392890",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "condition": "2",
+   "fromStep": "04791b72-efcb-45fe-aa21-c5a96f8b0b45",
+   "toStep": "c11ceba3-b8d7-4f99-933e-45b224392890",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "condition": "2",
+   "fromStep": "a56c99b4-5b55-4adf-8cd8-4051937bb739",
+   "toStep": "c69f45dd-1e6e-42aa-963b-656a7128459a",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "condition": "2",
+   "fromStep": "aa1458b7-2092-4fe5-852c-147674c67457",
+   "toStep": "c69f45dd-1e6e-42aa-963b-656a7128459a",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "condition": "1",
+   "fromStep": "a56c99b4-5b55-4adf-8cd8-4051937bb739",
+   "toStep": "ccc1b543-5cd0-4c42-ae7c-b6d9d455fecf",
+   "destinationActionStatus": "FAULTED"
+  },
+  {
+   "condition": "2",
+   "fromStep": "1d2997b6-83bb-4ad1-a184-1392d9f06a9d",
+   "toStep": "cf3b4935-54f6-47a5-803a-5ffa16a86fad",
+   "destinationActionStatus": "FAULTED"
+  }
+ ],
+ "playbookType": "NESTED",
+ "debugData": {},
+ "entityAccessLevel": "EDIT",
+ "defaultAccessLevel": "EDIT",
+ "hasRestrictedEnvironments": false,
+ "creationSource": "USER_OR_API_INITIATED",
+ "executionScope": "EXECUTION_SCOPE_UNSPECIFIED"
+}

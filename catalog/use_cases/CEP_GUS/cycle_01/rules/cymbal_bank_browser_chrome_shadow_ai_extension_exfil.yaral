@@ -1,0 +1,48 @@
+rule cymbal_bank_browser_chrome_shadow_ai_extension_exfil {
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Correlates unapproved Chrome extension network egress (outside CTRL_EXT_01 in cymbal_sanctioned_controls) with Chrome Enterprise Premium DLP clipboard paste or file upload events by the same user."
+    severity = "High"
+    tactic = "TA0043, TA0003, TA0010"
+    technique = "T1682, T1176, T1567.002"
+    mitre_attack_tactic = "Reconnaissance, Persistence, Exfiltration"
+    mitre_attack_technique = "T1682, T1176, T1567.002"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $tel.metadata.base_labels.namespaces = "cymbal-bank"
+    $tel.metadata.log_type = "CHROME_MANAGEMENT"
+    $tel.metadata.product_event_type = "extensionTelemetryEvent"
+    $tel.target.resource.name = "REMOTE_HOST_CONTACTED_INFO"
+    $tel.principal.user.email_addresses = $user_email
+    $tel.target.resource_ancestors.product_object_id = $ext_id
+    not $ext_id in %cymbal_sanctioned_controls.sanctioned_artifact
+
+    $dlp.metadata.base_labels.namespaces = "cymbal-bank"
+    $dlp.metadata.log_type = "CHROME_MANAGEMENT"
+    $dlp.metadata.product_event_type = "sensitiveDataEvent"
+    $dlp.principal.user.email_addresses = $user_email
+    (
+      $dlp.security_result.about.labels.value = "WEB_CONTENT_UPLOAD" or
+      $dlp.security_result.about.labels.value = "FILE_UPLOAD"
+    )
+    $tel.metadata.event_timestamp.seconds <= $dlp.metadata.event_timestamp.seconds
+
+  match:
+    $user_email over 15m
+
+  outcome:
+    $risk_score = max(if($dlp.security_result.action_details = "EVENT_RESULT_BLOCKED", 85, 75))
+    $principal_hostname = array_distinct($dlp.principal.hostname)
+    $principal_ip = array_distinct($dlp.principal.ip)
+    $local_device_user = array_distinct($dlp.principal.user.user_display_name)
+    $unsanctioned_extension_ids = array_distinct($ext_id)
+    $unsanctioned_extension_names = array_distinct($tel.target.resource_ancestors.name)
+    $contacted_ai_hosts = array_distinct($tel.target.hostname)
+    $dlp_triggered_rules = array_distinct($dlp.security_result.rule_name)
+    $sensitive_artifacts = array_distinct($dlp.target.file.full_path)
+
+  condition:
+    $tel and $dlp
+}

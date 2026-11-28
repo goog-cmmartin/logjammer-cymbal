@@ -1,0 +1,54 @@
+rule cymbal_hq_identity_okta_helpdesk_vishing_mfa_reset_then_new_factor {
+  meta:
+    author = "Cymbal Group HQ Identity Detection Engineering"
+    description = "Detects Scattered Spider / UNC3944 help desk social engineering (vishing) where an IT administrator resets all MFA factors and resets the password for a user, followed within 15 minutes by activation of a new MFA factor from an external IP."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0001, TA0005, TA0003, TA0006"
+    technique = "T1566.004, T1684.001, T1556.006, T1098.005"
+    mitre_attack_tactic = "Initial Access, Stealth, Persistence, Credential Access"
+    mitre_attack_technique = "T1566.004, T1684.001, T1556.006, T1098.005"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $mfa_reset.metadata.base_labels.namespaces = "cymbal-hq"
+    $mfa_reset.metadata.vendor_name = "Okta"
+    $mfa_reset.metadata.product_name = "Okta"
+    $mfa_reset.metadata.event_type = "USER_UNCATEGORIZED"
+    $mfa_reset.metadata.product_event_type = "user.mfa.factor.reset_all"
+    any $mfa_reset.security_result.action = "ALLOW"
+    $mfa_reset.principal.user.email_addresses = $helpdesk_admin
+    $mfa_reset.target.user.email_addresses = $victim_email
+
+    $pwd_reset.metadata.base_labels.namespaces = "cymbal-hq"
+    $pwd_reset.metadata.vendor_name = "Okta"
+    $pwd_reset.metadata.product_name = "Okta"
+    $pwd_reset.metadata.event_type = "USER_CHANGE_PASSWORD"
+    $pwd_reset.metadata.product_event_type = "user.account.reset_password"
+    any $pwd_reset.security_result.action = "ALLOW"
+    $pwd_reset.principal.user.email_addresses = $helpdesk_admin
+    $pwd_reset.target.user.email_addresses = $victim_email
+
+    $mfa_activate.metadata.base_labels.namespaces = "cymbal-hq"
+    $mfa_activate.metadata.vendor_name = "Okta"
+    $mfa_activate.metadata.product_name = "Okta"
+    $mfa_activate.metadata.event_type = "USER_UNCATEGORIZED"
+    $mfa_activate.metadata.product_event_type = "user.mfa.factor.activate"
+    any $mfa_activate.security_result.action = "ALLOW"
+    $mfa_activate.target.user.email_addresses = $victim_email
+    $mfa_reset.metadata.event_timestamp.seconds <= $mfa_activate.metadata.event_timestamp.seconds
+
+  match:
+    $victim_email over 15m
+
+  outcome:
+    $risk_score = max(98)
+    $vished_helpdesk_admins = array_distinct($helpdesk_admin)
+    $compromised_users = array_distinct($victim_email)
+    $helpdesk_ips = array_distinct($mfa_reset.principal.ip)
+    $attacker_enrollment_ips = array_distinct($mfa_activate.principal.ip)
+
+  condition:
+    $mfa_reset and $pwd_reset and $mfa_activate
+}

@@ -1,0 +1,47 @@
+rule cymbal_hq_identity_azure_hybrid_admin_compromise_composite {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Composite multi-domain detection correlating Entra ID MFA fatigue and NSG modification with admin workstation tar.exe archive staging and curl.exe exfiltration on the same Cymbal Group HQ administrator."
+    severity = "Critical"
+    priority = "High"
+    tactic = "TA0006, TA0112, TA0009, TA0010"
+    technique = "T1621, T1686.001, T1560.001, T1041"
+    mitre_attack_tactic = "Credential Access, Defense Impairment, Collection, Exfiltration"
+    mitre_attack_technique = "T1621, T1686.001, T1560.001, T1041, T1562.007"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $cloud.metadata.base_labels.namespaces = "cymbal-hq"
+    $cloud.metadata.log_type = "AZURE_AD"
+    $cloud.metadata.event_type = "USER_RESOURCE_ACCESS"
+    $cloud.metadata.product_event_type = /Microsoft\.Network\/networkSecurityGroups\/securityRules\/(write|delete)/
+    $cloud.principal.user.userid = $userid
+    $cloud.principal.user.email_addresses = $admin_email
+    $cloud.principal.hostname = $hostname
+    $cloud.principal.ip = $attacker_ip
+
+    $endpoint.metadata.base_labels.namespaces = "cymbal-hq"
+    $endpoint.metadata.log_type = /CS_EDR|WINDOWS_SYSMON/
+    $endpoint.metadata.event_type = "PROCESS_LAUNCH"
+    $endpoint.principal.user.userid = $userid
+    $endpoint.principal.hostname = $hostname
+    $endpoint.target.process.file.full_path = /curl\.exe$/ nocase
+    $endpoint.target.process.command_line = /\.zip/ nocase
+    $endpoint.metadata.event_timestamp.seconds >= $cloud.metadata.event_timestamp.seconds
+
+    $userid in %cymbal_identity_directory.uid
+
+  match:
+    $userid, $admin_email, $hostname over 30m
+
+  outcome:
+    $risk_score = max(100)
+    $compromised_admin = array_distinct($admin_email)
+    $compromised_workstation = array_distinct($hostname)
+    $attacker_ips = array_distinct($attacker_ip)
+    $exfil_commands = array_distinct($endpoint.target.process.command_line)
+
+  condition:
+    $cloud and $endpoint
+}

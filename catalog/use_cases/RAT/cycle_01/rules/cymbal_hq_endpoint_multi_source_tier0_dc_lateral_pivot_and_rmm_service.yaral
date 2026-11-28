@@ -1,0 +1,47 @@
+rule cymbal_hq_endpoint_multi_source_tier0_dc_lateral_pivot_and_rmm_service {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Correlates GCP VPC firewall RPC/RDP lateral movement into Tier-0 Domain Controller CYM-HQ-DC01 (10.100.20.10) with remote LogMeIn Rescue service (LMI_Rescue_srv.exe) installation and named pipe creation in Cymbal Group HQ."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0008, TA0003, TA0004, TA0011"
+    technique = "T1021.001, T1543.003, T1219"
+    mitre_attack_tactic = "Lateral Movement, Persistence, Privilege Escalation, Command and Control"
+    mitre_attack_technique = "T1021.001, T1543.003, T1219"
+    use_case = "RAT"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $fw_pivot.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    $fw_pivot.metadata.log_type = "GCP_FIREWALL"
+    $fw_pivot.target.ip = "10.100.20.10"
+    (
+      $fw_pivot.target.port = 3389 or
+      $fw_pivot.target.port = 135
+    )
+
+    $dc_rmm.metadata.base_labels.namespaces = $ns
+    (
+      $dc_rmm.metadata.log_type = "WINDOWS_SYSMON" or
+      $dc_rmm.metadata.log_type = "WINEVTLOG"
+    )
+    $dc_rmm.principal.hostname = /cym-hq-dc01/ nocase
+    (
+      $dc_rmm.target.process.file.full_path = /LMI_Rescue/ nocase or
+      $dc_rmm.principal.process.file.full_path = /LMI_Rescue/ nocase
+    )
+
+  match:
+    $ns over 2h
+
+  outcome:
+    $risk_score = max(95)
+    $source_ips = array_distinct($fw_pivot.principal.ip)
+    $target_dc = array_distinct($dc_rmm.principal.hostname)
+    $rmm_processes = array_distinct($dc_rmm.target.process.file.full_path)
+
+  condition:
+    $fw_pivot and $dc_rmm
+}

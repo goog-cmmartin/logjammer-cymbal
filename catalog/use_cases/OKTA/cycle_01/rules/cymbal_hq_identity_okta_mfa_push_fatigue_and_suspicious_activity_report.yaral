@@ -1,0 +1,64 @@
+rule cymbal_hq_identity_okta_mfa_push_fatigue_and_suspicious_activity_report {
+  meta:
+    author = "Cymbal Group HQ Identity Detection Engineering"
+    description = "Detects Okta FastPass phishing blocks, repeated MFA push challenges, or end-user suspicious activity reports followed by a successful MFA push authentication for the same Cymbal Group HQ identity."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0006, TA0001, TA0003, TA0004, TA0005"
+    technique = "T1621, T1566, T1078.004"
+    mitre_attack_tactic = "Credential Access, Initial Access, Persistence, Privilege Escalation, Stealth"
+    mitre_attack_technique = "T1621, T1566, T1078.004"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $push.metadata.base_labels.namespaces = "cymbal-hq"
+    $push.metadata.vendor_name = "Okta"
+    $push.metadata.product_name = "Okta"
+    $push.metadata.event_type = "USER_UNCATEGORIZED"
+    $push.metadata.product_event_type = "system.push.send_factor_verify_push"
+    $push.target.user.email_addresses = $victim_email
+    $push.metadata.product_log_id = $push_id
+
+    $signal.metadata.base_labels.namespaces = "cymbal-hq"
+    $signal.metadata.vendor_name = "Okta"
+    $signal.metadata.product_name = "Okta"
+    (
+      (
+        $signal.metadata.event_type = "USER_LOGIN" and
+        $signal.metadata.product_event_type = "user.authentication.auth_via_mfa" and
+        any $signal.security_result.category_details = "FastPass declined phishing attempt"
+      ) or (
+        $signal.metadata.event_type = "USER_UNCATEGORIZED" and
+        $signal.metadata.product_event_type = "user.account.report_suspicious_activity_by_enduser"
+      ) or (
+        $signal.metadata.event_type = "USER_UNCATEGORIZED" and
+        $signal.metadata.product_event_type = "user.mfa.okta_verify.deny_push"
+      )
+    )
+    (
+      $signal.target.user.email_addresses = $victim_email or
+      $signal.principal.user.email_addresses = $victim_email
+    )
+
+    $mfa_ok.metadata.base_labels.namespaces = "cymbal-hq"
+    $mfa_ok.metadata.vendor_name = "Okta"
+    $mfa_ok.metadata.product_name = "Okta"
+    $mfa_ok.metadata.event_type = "USER_LOGIN"
+    $mfa_ok.metadata.product_event_type = "user.authentication.auth_via_mfa"
+    any $mfa_ok.security_result.action = "ALLOW"
+    $mfa_ok.target.user.email_addresses = $victim_email
+
+  match:
+    $victim_email over 1h
+
+  outcome:
+    $risk_score = max(94)
+    $compromised_user = array_distinct($victim_email)
+    $push_challenge_ips = array_distinct($push.principal.ip)
+    $mfa_approval_ips = array_distinct($mfa_ok.principal.ip)
+    $push_count = count_distinct($push_id)
+
+  condition:
+    #push_id >= 4 and $signal and $mfa_ok
+}

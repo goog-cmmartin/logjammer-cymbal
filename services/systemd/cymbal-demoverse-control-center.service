@@ -1,0 +1,15 @@
+[Unit]
+Description=Cymbal Demoverse 2026 Control Center
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Documents/Projects/cymbal-demoverse-2026
+EnvironmentFile=%h/Documents/Projects/cymbal-demoverse-2026/config/env
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=%h/.venvs/logjammer/bin/python3 %h/Documents/Projects/cymbal-demoverse-2026/services/control_center/cymbal_demoverse_control_center.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

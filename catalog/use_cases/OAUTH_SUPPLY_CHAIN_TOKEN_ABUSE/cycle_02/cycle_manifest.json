@@ -1,0 +1,50 @@
+{
+  "use_case": "OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE",
+  "cycle": "cycle_02",
+  "salt": "8EA65B",
+  "business_unit": "cymbal-fintech",
+  "soar_environment": "Cymbal Fintech",
+  "siem_namespace": "cymbal-fintech",
+  "gcp_project_id": "cymbal-fintech-ai",
+  "gcp_project_number": "482910384712",
+  "compromised_engineer": {
+    "uid": "kim.t",
+    "email": "kim.t@cymbal.dev",
+    "github_handle": "kim-t-cymbal",
+    "workstation": "CYM-FIN-MBP-018",
+    "ip": "10.120.10.27"
+  },
+  "secondary_engineer": {
+    "uid": "kalani.s",
+    "email": "kalani.s@cymbal.dev"
+  },
+  "compromised_cicd_sa": "sa-cicd-deployer@cymbal-fintech-ai.iam.gserviceaccount.com",
+  "build_host": "cym-fin-win-build01",
+  "vendor_attacker_ip": "193.142.147.71",
+  "oauth_app_name": "Thunderbird CI/CD Artifact Sync 8EA65B",
+  "oauth_client_id": "749201837465-8ea65b.apps.googleusercontent.com",
+  "drive_doc_title": "Cymbal_Fintech_CICD_Pipeline_Secrets_8EA65B.yaml",
+  "harvested_secrets": [
+    "projects/cymbal-fintech-ai/secrets/stripe-settlement-hmac-key-8ea65b",
+    "projects/cymbal-fintech-ai/secrets/vertex-partner-oauth-client-secret-8ea65b"
+  ],
+  "counts": {
+    "WORKSPACE_ACTIVITY": 140,
+    "GITHUB": 160,
+    "GCP_CLOUDAUDIT": 120,
+    "GCP_SECURITYCENTER_THREAT": 1,
+    "GCP_COMPUTE_CONTEXT": 1,
+    "GCP_IAM_CONTEXT": 1,
+    "WORKSPACE_USERS": 4,
+    "UDM_ENTITY_CONTEXT": 10,
+    "rules": 3
+  },
+  "attacker_ip": "193.142.147.71",
+  "event_counts": {
+    "WORKSPACE_ACTIVITY": 140,
+    "GITHUB": 160,
+    "GCP_CLOUDAUDIT": 120,
+    "GCP_SECURITYCENTER_THREAT": 1
+  },
+  "total_events": 421
+}

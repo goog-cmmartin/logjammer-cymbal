@@ -1,0 +1,45 @@
+{
+  "use_case": "AWS",
+  "cycle": "cycle_02",
+  "salt": "C686D2",
+  "soar_environment": "Cymbal Fintech",
+  "siem_namespace": "cymbal-fintech",
+  "aws_account_id": "210987654321",
+  "primary_domain": "cymbal.dev",
+  "compromised_engineer": {
+    "uid": "jie.p",
+    "email": "jie.p@cymbal.dev",
+    "workstation": "CYM-FIN-MBP-015",
+    "ip": "10.120.10.24"
+  },
+  "secondary_engineer": {
+    "uid": "kim.t",
+    "email": "kim.t@cymbal.dev",
+    "workstation": "CYM-FIN-MBP-018"
+  },
+  "ec2_instances": [
+    {
+      "hostname": "cym-fin-eks-node01",
+      "aws_instance_id": "i-0f84a219c3b7e0511",
+      "ip": "10.120.30.15"
+    },
+    {
+      "hostname": "cym-fin-pay-worker01",
+      "aws_instance_id": "i-0a91d428e6c3f0512",
+      "ip": "10.120.30.16"
+    }
+  ],
+  "salted_resources": [
+    "cymbal-fintech-settlement-lake-c686d2",
+    "cymbal-fintech-audit-archive-c686d2",
+    "cymbal-fintech-org-trail-c686d2"
+  ],
+  "counts": {
+    "AWS_CLOUDTRAIL": 371,
+    "GUARDDUTY": 62,
+    "AWS_WAF": 1,
+    "WORKSPACE_USERS": 12,
+    "UDM_ENTITY_CONTEXT": 27,
+    "rules": 3
+  }
+}

@@ -1,0 +1,17 @@
+# Python / venvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local environment & secrets (commit only *.example)
+config/env
+soar/sdk_env.sh
+soar/templates/fallback_instances.json
+
+# Runtime logs, locks, and backups
+*.log.tmp
+*.lock
+backup_*/
+_parsed/
+.DS_Store

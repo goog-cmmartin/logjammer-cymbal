@@ -1,0 +1,41 @@
+rule cymbal_bank_fraud_workspace_message_recall_and_alert_center_evasion {
+  meta:
+    author = "Cymbal Bank Detection Engineering"
+    description = "Detects a compromised Cymbal Bank Treasury analyst authorizing ToogleBox Recall OAuth application to retract wire confirmation emails and deleting Google Workspace Alert Center security alerts."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0003, TA0112"
+    technique = "T1671, T1685.002"
+    mitre_attack_tactic = "Persistence, Defense Impairment"
+    mitre_attack_technique = "T1671, T1685.002"
+    use_case = "EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $recall.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-bank"
+    $recall.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $recall.metadata.product_name = "token"
+    $recall.metadata.product_event_type = "authorize"
+    $recall.principal.user.email_addresses = $user_email
+    $recall.target.resource.name = /ToogleBox Recall/ nocase
+
+    $alert_del.metadata.base_labels.namespaces = $ns
+    $alert_del.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $alert_del.metadata.product_name = "admin"
+    $alert_del.metadata.product_event_type = /ALERT_CENTER.*DELETE_ALERT|DELETE_ALERT/
+    $alert_del.principal.user.email_addresses = $user_email
+
+  match:
+    $ns, $user_email over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $compromised_analysts = array_distinct($user_email)
+    $oauth_apps = array_distinct($recall.target.resource.name)
+    $attacker_ips = array_distinct($recall.principal.ip)
+
+  condition:
+    $recall and $alert_del
+}

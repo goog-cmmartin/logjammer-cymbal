@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 300px; height: 300px; overflow: hidden; background: transparent; }
+  svg { display: block; width: 300px; height: 300px; }
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <clipPath id="medallion">
+      <circle cx="150" cy="150" r="115"/>
+    </clipPath>
+  </defs>
+  <!-- Industrial Copper-Teal Outer Frame -->
+  <rect width="300" height="300" fill="#1F7A7A"/>
+  <circle cx="150" cy="150" r="117" fill="#3D9999"/>
+  <!-- Dark Medallion Base -->
+  <circle cx="150" cy="150" r="115" fill="#0E131B"/>
+  <g clip-path="url(#medallion)">
+    <!-- 45-Degree Cast Shadow -->
+    <polygon points="90,205 150,74 214,138 310,234 310,310 198,310" fill="#070A0F"/>
+    <!-- Upper Purdue OT Gear Halo -->
+    <circle cx="150" cy="116" r="36" fill="#C87D4B"/>
+    <path d="M150,80 A36,36 0 0,0 150,152 Z" fill="#FFF3DC"/>
+    <rect x="144" y="70" width="12" height="14" rx="2" fill="#FFF3DC"/>
+    <rect x="104" y="110" width="14" height="12" rx="2" fill="#FFF3DC"/>
+    <rect x="182" y="110" width="14" height="12" rx="2" fill="#C87D4B"/>
+    <circle cx="150" cy="116" r="22" fill="#0E131B"/>
+    <!-- Biopharma Erlenmeyer Flask Body (Split Lit Left / Shaded Right) -->
+    <polygon points="136,102 150,102 150,138 104,202 150,202" fill="#FFF3DC"/>
+    <polygon points="150,102 164,102 196,202 150,202" fill="#C87D4B"/>
+    <!-- Flask Collar Rim (Cymbal Disc Shape) -->
+    <ellipse cx="150" cy="100" rx="22" ry="6" fill="#C87D4B"/>
+    <path d="M128,100 A22,6 0 0,1 150,94 L150,106 A22,6 0 0,1 128,100 Z" fill="#FFF3DC"/>
+    <!-- Inner Bioreactor Liquid Level -->
+    <polygon points="118,184 150,184 150,196 110,196" fill="#F3B67F"/>
+    <polygon points="150,184 182,184 190,196 150,196" fill="#8C462B"/>
+    <!-- PLC Control Wave Across Flask -->
+    <polyline points="116,170 136,170 144,154 156,182 164,170 184,170" fill="none" stroke="#0E131B" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Base Plinth -->
+    <rect x="94" y="206" width="56" height="8" rx="2" fill="#F3B67F"/>
+    <rect x="150" y="206" width="56" height="8" rx="2" fill="#8C462B"/>
+  </g>
+</svg>
+</body></html>

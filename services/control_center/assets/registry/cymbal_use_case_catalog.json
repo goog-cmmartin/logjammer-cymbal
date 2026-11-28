@@ -1,0 +1,4450 @@
+{
+  "bucket_uri": "gs://your-cymbal-demoverse-2026-bucket",
+  "project_id": "your-gcp-project-id",
+  "customer_id": "00000000-0000-0000-0000-000000000000",
+  "total_use_cases": 31,
+  "total_custom_rules": 97,
+  "categories": [
+    {
+      "category_id": "AI_SHADOW_AI",
+      "name": "AI Runtime & Shadow AI Security",
+      "description": "LLM-assisted malware, Model Armor prompt and response screening, and unsanctioned AI browser extensions moving corporate data.",
+      "use_cases": [
+        "PROMPTFLUX",
+        "MODEL_ARMOR",
+        "CEP_GUS",
+        "AI_AGENT_IDENTITY_HIJACK"
+      ]
+    },
+    {
+      "category_id": "IDENTITY_SOCIAL_ENG",
+      "name": "Identity & Social Engineering",
+      "description": "Help Desk MFA resets, MFA fatigue, session and token theft, impossible travel, and Workspace account takeover.",
+      "use_cases": [
+        "OKTA",
+        "AZURE_ADMIN_COMPROMISE",
+        "IMPOSSIBLE_TRAVEL",
+        "SUSPECTED_COMPROMISED_USER",
+        "WORKSPACE",
+        "M365_ACCOUNT_TAKEOVER",
+        "AOF_AGENTIC_IDENTITY_PROBING"
+      ]
+    },
+    {
+      "category_id": "ENDPOINT_RMM_BROKER",
+      "name": "Endpoint, RMM & Access-Broker Intrusion",
+      "description": "Remote management tool handoffs, domain controller pivots, LOLBin proxy execution, macro droppers, and Linux privilege escalation.",
+      "use_cases": [
+        "RAT",
+        "MANDIANT_FRONTLINE",
+        "EDR_DETECTION",
+        "LINUX"
+      ]
+    },
+    {
+      "category_id": "EDGE_CLOUD_POSTURE",
+      "name": "Edge Footholds & Multi-Cloud Control Plane",
+      "description": "Webshell footholds, leftover service account keys, GCP and AWS defense impairment, GKE escalation, and cloud data export.",
+      "use_cases": [
+        "EDGE_APPLIANCE_FOOTHOLD_REENTRY",
+        "GCP",
+        "AWS",
+        "CDIR",
+        "EXFILTRATION",
+        "EDGE_DEVICE_ZERO_DAY_INTRUSION"
+      ]
+    },
+    {
+      "category_id": "RANSOMWARE_COMPUTE",
+      "name": "Ransomware Recovery Denial & Compute Abuse",
+      "description": "Hypervisor and shadow copy destruction, backup vault deletion, and cryptomining on hijacked compute.",
+      "use_cases": [
+        "RANSOMWARE_RECOVERY_DENIAL",
+        "CRYPTOCURRENCY_MINING",
+        "RANSOMWARE_DOUBLE_EXTORTION_CHAIN"
+      ]
+    },
+    {
+      "category_id": "SUPPLY_CHAIN_REPO",
+      "name": "Supply Chain, OAuth & Code Repository Abuse",
+      "description": "Third-party OAuth grants cascading into repository dumping and secret harvesting, plus GitHub token and audit abuse.",
+      "use_cases": [
+        "OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE",
+        "GITHUB",
+        "SAAS_DATA_THEFT_SALESFORCE_SLACK"
+      ]
+    },
+    {
+      "category_id": "EXECUTIVE_BEC_FRAUD",
+      "name": "Executive BEC & Financial Wire Fraud",
+      "description": "Executive impersonation email, hidden mail forwarding, alert deletion, and wire settlement tampering.",
+      "use_cases": [
+        "EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD"
+      ]
+    },
+    {
+      "category_id": "OT_INSIDER_THREAT",
+      "name": "IT-to-OT Industrial & Insider Exfiltration",
+      "description": "IT-to-OT jump host pivots seen by Nozomi Guardian, continuous Chrome Enterprise DLP telemetry across all four business units, and a departing employee taking documents and source code.",
+      "use_cases": [
+        "OT_LATERAL_MOVEMENT",
+        "CEP_STREAM",
+        "INSIDER_DEPARTING_EMPLOYEE_DATA_THEFT"
+      ]
+    }
+  ],
+  "top_10_cyber_risks_2026": [
+    {
+      "risk_id": "RISK_01",
+      "rank": 1,
+      "short_title": "Risk 1: Edge devices & unpatched software",
+      "title": "Exploiting edge devices and unpatched software",
+      "report_stats": "32% Mandiant M-Trends, 31% Verizon DBIR #1",
+      "logjammer_action": "Created EDGE_APPLIANCE_FOOTHOLD_REENTRY in cymbal-bank. PROMPTFLUX already had partial coverage through its IIS exploit.",
+      "use_cases": [
+        "EDGE_APPLIANCE_FOOTHOLD_REENTRY",
+        "PROMPTFLUX",
+        "EDGE_DEVICE_ZERO_DAY_INTRUSION"
+      ],
+      "curated_detections": [
+        "Linux Web Server Process Echo Base64 Encoded String (ur_5722d447)"
+      ],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_02",
+      "rank": 2,
+      "short_title": "Risk 2: Vishing & help desk manipulation",
+      "title": "Voice phishing and help desk manipulation",
+      "report_stats": "11% Mandiant vishing #2, 16% DBIR social engineering",
+      "logjammer_action": "Augmented OKTA in cymbal-hq with a Help Desk MFA reset and new factor activation chain.",
+      "use_cases": [
+        "OKTA",
+        "AZURE_ADMIN_COMPROMISE",
+        "M365_ACCOUNT_TAKEOVER",
+        "SAAS_DATA_THEFT_SALESFORCE_SLACK"
+      ],
+      "curated_detections": [
+        "Okta User MFA All Factors Reset (ur_89e59190)",
+        "Okta Mfa Factor Reset All (ur_23226d18)"
+      ],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_03",
+      "rank": 3,
+      "short_title": "Risk 3: 22-second broker handoffs",
+      "title": "Automated 22-second handoffs between access brokers and extortion crews",
+      "report_stats": "22s median handoff in Mandiant M-Trends",
+      "logjammer_action": "Augmented RAT in cymbal-hq with a 1m match-window handoff rule.",
+      "use_cases": [
+        "RAT",
+        "MANDIANT_FRONTLINE",
+        "RANSOMWARE_DOUBLE_EXTORTION_CHAIN"
+      ],
+      "curated_detections": [
+        "Ammyy Admin Launching Process With Command Line (ur_4a78fc08)",
+        "Rubeus Indicators (ur_dc4e5921)"
+      ],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_04",
+      "rank": 4,
+      "short_title": "Risk 4: Leftover foothold re-entry",
+      "title": "Re-compromising leftover footholds from prior breaches",
+      "report_stats": "10% of all Mandiant IR, 30% of ransomware",
+      "logjammer_action": "Built dormant service account key creation and re-entry into EDGE_APPLIANCE_FOOTHOLD_REENTRY in cymbal-bank.",
+      "use_cases": [
+        "EDGE_APPLIANCE_FOOTHOLD_REENTRY"
+      ],
+      "curated_detections": [
+        "SCC: Initial Access: Dormant Service Account Key Created (ur_5994d0f6)",
+        "SCC: Initial Access: Leaked Service Account Key Used (ur_be436366)"
+      ],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_05",
+      "rank": 5,
+      "short_title": "Risk 5: Malware-free & stolen tokens",
+      "title": "Malware-free intrusions and stolen identity tokens",
+      "report_stats": "82% malware-free in CrowdStrike 2026",
+      "logjammer_action": "Extended with OAuth token abuse in OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE.",
+      "use_cases": [
+        "OKTA",
+        "OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE",
+        "AZURE_ADMIN_COMPROMISE",
+        "GCP",
+        "AWS",
+        "IMPOSSIBLE_TRAVEL",
+        "CDIR",
+        "WORKSPACE",
+        "SUSPECTED_COMPROMISED_USER",
+        "M365_ACCOUNT_TAKEOVER",
+        "SAAS_DATA_THEFT_SALESFORCE_SLACK",
+        "AI_AGENT_IDENTITY_HIJACK",
+        "AOF_AGENTIC_IDENTITY_PROBING"
+      ],
+      "curated_detections": [
+        "Okta New API Token Created (ur_fb30846c)",
+        "Okta Phishing Detection With Fastpass Origin Check (ur_8b810bc1)"
+      ],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_06",
+      "rank": 6,
+      "short_title": "Risk 6: Third-party & supply chain",
+      "title": "Third-party software and supply chain cascading breaches",
+      "report_stats": "48% Verizon DBIR, 65% WEF 2026",
+      "logjammer_action": "Created OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE in cymbal-fintech.",
+      "use_cases": [
+        "OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE",
+        "GITHUB",
+        "CEP_GUS",
+        "SAAS_DATA_THEFT_SALESFORCE_SLACK",
+        "AOF_AGENTIC_IDENTITY_PROBING"
+      ],
+      "curated_detections": [
+        "Google Workspace OAuth Broad Mail Scope Granted to Unapproved Client (ur_c58a91e4)",
+        "Github Org or Member Invite to Potential External User (ur_9f3cd494)",
+        "Github Actions with Suspicious UserAgent (ur_b6bb23d3)",
+        "Gcp Secretsmanager Getsecret (ur_d5b97ab5)"
+      ],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_07",
+      "rank": 7,
+      "short_title": "Risk 7: Prompt injection & AI pipelines",
+      "title": "Prompt injection and attacks against enterprise AI pipelines",
+      "report_stats": "89% jump in CrowdStrike, 87% WEF",
+      "logjammer_action": "No new scenario needed. Existing flagship coverage in PROMPTFLUX and MODEL_ARMOR.",
+      "use_cases": [
+        "MODEL_ARMOR",
+        "PROMPTFLUX",
+        "AI_AGENT_IDENTITY_HIJACK"
+      ],
+      "curated_detections": [],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_08",
+      "rank": 8,
+      "short_title": "Risk 8: Ransomware recovery denial",
+      "title": "Ransomware focused on recovery denial and hypervisor destruction",
+      "report_stats": "Top CISO concern in Mandiant & Google Cloud 2026",
+      "logjammer_action": "Created RANSOMWARE_RECOVERY_DENIAL in cymbal-hq.",
+      "use_cases": [
+        "RANSOMWARE_RECOVERY_DENIAL",
+        "RANSOMWARE_DOUBLE_EXTORTION_CHAIN"
+      ],
+      "curated_detections": [
+        "ESXCLI Enumeration Commands (ur_c7a2bde1)",
+        "Vssadmin Delete All Volume Shadow Copies (ur_2c3965ee)",
+        "Wmic Delete Volume Shadow Copy (ur_bf73176e)",
+        "SCC: Inhibit System Recovery: Deleted Google Cloud Backup and DR Vault (ur_e924e16a)"
+      ],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_09",
+      "rank": 9,
+      "short_title": "Risk 9: Long-dwell espionage & remote IT workers",
+      "title": "Long-dwell state espionage and fraudulent remote IT workers",
+      "report_stats": "14d global / 122d DPRK dwell in Mandiant",
+      "logjammer_action": "No new scenario. Reinforced with the 24-hour diurnal baseline from cymbal_noise_engine.py.",
+      "use_cases": [
+        "CEP_STREAM",
+        "GITHUB",
+        "EXFILTRATION",
+        "INSIDER_DEPARTING_EMPLOYEE_DATA_THEFT"
+      ],
+      "curated_detections": [],
+      "related_use_cases": []
+    },
+    {
+      "risk_id": "RISK_10",
+      "rank": 10,
+      "short_title": "Risk 10: Financial fraud & executive impersonation",
+      "title": "Cyber-enabled financial fraud and executive impersonation",
+      "report_stats": "73% of CEOs affected in WEF 2026",
+      "logjammer_action": "Created EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD in cymbal-bank.",
+      "use_cases": [
+        "EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD"
+      ],
+      "curated_detections": [
+        "Workspace ToogleBox Recall OAuth Application Authorized (ur_8520d10f)",
+        "Google Workspace Email Settings Created (ur_36b55b20)",
+        "Google Workspace Alert Center Alert Deletion (ur_7c4b9e12)",
+        "Gcp Emailforwardingoutofdomain (ur_7ebc601c)"
+      ],
+      "related_use_cases": []
+    }
+  ],
+  "use_cases": [
+    {
+      "use_case_id": "PROMPTFLUX",
+      "tier": "Tier 1 Flagship",
+      "category_id": "AI_SHADOW_AI",
+      "category": "AI Runtime & Shadow AI Security",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 1, 7",
+      "top_10_risk_ids": [
+        "RISK_01",
+        "RISK_07"
+      ],
+      "related_risk_ids": [],
+      "headline": "LLM-assisted malware on a web server across seven log sources",
+      "description": "A request through the load balancer and IIS reaches web server cym-fin-web01. PowerShell and a wscript VBScript dropper follow, the thinking_robot binary runs, and the host makes repeated calls to generativelanguage.googleapis.com. DNS, VPC flow, and Cloud Audit logs show the same activity from the network and cloud side.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "GTI & Mandiant Pivot",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 10,
+        "GCP_DNS": 4,
+        "GCP_LOADBALANCING": 1,
+        "GCP_VPC_FLOW": 9,
+        "IIS": 1,
+        "WINDOWS_SYSMON": 339,
+        "WINEVTLOG": 4
+      },
+      "total_events_per_cycle": 368,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 3,
+        "GCP_IAM_CONTEXT": 2
+      },
+      "total_entities_per_cycle": 5,
+      "custom_rules_count": 2,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_endpoint_composite_promptflux_ai_assisted_dropper",
+          "rule_id": "ru_777bec0e-e121-4ef0-ad5f-c809cfd40c06",
+          "tactics": [
+            "TA0042",
+            "TA0043",
+            "TA0002",
+            "TA0003",
+            "TA0008",
+            "TA0011"
+          ],
+          "tactic_names": [
+            "Resource Development",
+            "Reconnaissance",
+            "Execution",
+            "Persistence",
+            "Lateral Movement",
+            "Command and Control"
+          ],
+          "techniques": [
+            "T1683.001",
+            "T1682",
+            "T1059.005",
+            "T1547.001",
+            "T1091",
+            "T1071.001"
+          ],
+          "technique_names": [
+            "Written Content",
+            "Query Public AI Services",
+            "Visual Basic",
+            "Registry Run Keys / Startup Folder",
+            "Replication Through Removable Media",
+            "Web Protocols"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_endpoint_windows_wscript_dropper_and_spread",
+          "rule_id": "ru_8e47ad32-d023-4744-89a1-e08ee9556642",
+          "tactics": [
+            "TA0002",
+            "TA0003",
+            "TA0008"
+          ],
+          "tactic_names": [
+            "Execution",
+            "Persistence",
+            "Lateral Movement"
+          ],
+          "techniques": [
+            "T1059.005",
+            "T1547.001",
+            "T1091"
+          ],
+          "technique_names": [
+            "Visual Basic",
+            "Registry Run Keys / Startup Folder",
+            "Replication Through Removable Media"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0042",
+        "TA0043",
+        "TA0002",
+        "TA0003",
+        "TA0008",
+        "TA0011"
+      ],
+      "mitre_techniques": [
+        "T1683.001",
+        "T1682",
+        "T1059.005",
+        "T1547.001",
+        "T1091",
+        "T1071.001"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/PROMPTFLUX/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/PROMPTFLUX/cycle_02"
+    },
+    {
+      "use_case_id": "MODEL_ARMOR",
+      "tier": "Tier 1 Flagship",
+      "category_id": "AI_SHADOW_AI",
+      "category": "AI Runtime & Shadow AI Security",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 7",
+      "top_10_risk_ids": [
+        "RISK_07"
+      ],
+      "related_risk_ids": [],
+      "headline": "Model Armor screening of prompt injection and sensitive model output",
+      "description": "Model Armor audit logs for the Cymbal Fintech LLM gateway. SanitizeUserPrompt results flag prompt injection attempts from users amal.d and tristan.k, and SanitizeModelResponse results flag SSN data in model responses.",
+      "demo_tracks": [
+        "Native Dashboards",
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 548
+      },
+      "total_events_per_cycle": 548,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 1,
+        "GCP_IAM_CONTEXT": 1,
+        "WORKSPACE_USERS": 6
+      },
+      "total_entities_per_cycle": 8,
+      "custom_rules_count": 2,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_ai_modelarmor_prompt_injection_and_sdp_block",
+          "rule_id": "ru_fb18a6d3-02e2-449f-b4d3-acc9c9d0ae2f",
+          "tactics": [
+            "TA0002",
+            "TA0043",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Execution",
+            "Reconnaissance",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1674",
+            "T1682",
+            "T1567"
+          ],
+          "technique_names": [
+            "Input Injection",
+            "Query Public AI Services",
+            "Exfiltration Over Web Service"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_ai_modelarmor_sanitization_verdict",
+          "rule_id": "ru_fe31b8d6-3442-46fa-a0fc-fd08e5d37c66",
+          "tactics": [
+            "TA0043",
+            "TA0002"
+          ],
+          "tactic_names": [
+            "Reconnaissance",
+            "Execution"
+          ],
+          "techniques": [
+            "T1682",
+            "T1674"
+          ],
+          "technique_names": [
+            "Query Public AI Services",
+            "Input Injection"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0002",
+        "TA0043",
+        "TA0010"
+      ],
+      "mitre_techniques": [
+        "T1674",
+        "T1682",
+        "T1567"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/MODEL_ARMOR/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/MODEL_ARMOR/cycle_02"
+    },
+    {
+      "use_case_id": "CEP_GUS",
+      "tier": "Tier 1 Flagship",
+      "category_id": "AI_SHADOW_AI",
+      "category": "AI Runtime & Shadow AI Security",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 6",
+      "top_10_risk_ids": [
+        "RISK_06"
+      ],
+      "related_risk_ids": [],
+      "headline": "Chrome Enterprise Premium side-loaded extension and DLP alerts",
+      "description": "Chrome Management events for amal.c on cym-bnk-ws-001 and peers. A side-loaded AI extension is installed, then Chrome DLP raises paste-content and file-transfer alerts as data leaves the browser.",
+      "demo_tracks": [
+        "Native Dashboards",
+        "Custom SOAR Playbooks",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "CHROME_MANAGEMENT": 36
+      },
+      "total_events_per_cycle": 36,
+      "entity_log_types": {
+        "WINDOWS_AD": 12,
+        "WORKSPACE_USERS": 7
+      },
+      "total_entities_per_cycle": 19,
+      "custom_rules_count": 4,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_browser_chrome_shadow_ai_extension_exfil",
+          "rule_id": "ru_bcecdc8a-8c95-4ef7-922c-e0934f9fe963",
+          "tactics": [
+            "TA0043",
+            "TA0003",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Reconnaissance",
+            "Persistence",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1682",
+            "T1176",
+            "T1567.002"
+          ],
+          "technique_names": [
+            "Query Public AI Services",
+            "Software Extensions",
+            "Exfiltration to Cloud Storage"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_browser_chrome_sideloaded_extension",
+          "rule_id": "ru_7084abe7-c474-4265-8494-a197df14912e",
+          "tactics": [
+            "TA0003"
+          ],
+          "tactic_names": [
+            "Persistence"
+          ],
+          "techniques": [
+            "T1176"
+          ],
+          "technique_names": [
+            "Software Extensions"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_dlp_chrome_blocked_file_transfer",
+          "rule_id": "ru_7cae8217-73bd-4f0c-ac41-5bb1cd1030da",
+          "tactics": [
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1567",
+            "T1567.002"
+          ],
+          "technique_names": [
+            "Exfiltration Over Web Service",
+            "Exfiltration to Cloud Storage"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_dlp_chrome_sensitive_paste",
+          "rule_id": "ru_580597e1-48b5-4995-911c-f6a7e2fdf1c6",
+          "tactics": [
+            "TA0009",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1115",
+            "T1567"
+          ],
+          "technique_names": [
+            "Clipboard Data",
+            "Exfiltration Over Web Service"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0043",
+        "TA0003",
+        "TA0010",
+        "TA0009"
+      ],
+      "mitre_techniques": [
+        "T1682",
+        "T1176",
+        "T1567.002",
+        "T1567",
+        "T1115"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/CEP_GUS/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/CEP_GUS/cycle_02"
+    },
+    {
+      "use_case_id": "CEP_STREAM",
+      "tier": "Tier 1 Flagship",
+      "category_id": "OT_INSIDER_THREAT",
+      "category": "IT-to-OT Industrial & Insider Exfiltration",
+      "business_unit": "Cymbal Group Multi-BU",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 9",
+      "top_10_risk_ids": [
+        "RISK_09"
+      ],
+      "related_risk_ids": [],
+      "headline": "24-hour Chrome Enterprise stream across all four business units",
+      "description": "A continuous day of Chrome Management telemetry from workstations in Cymbal Bank, Fintech, Labs, and HQ. Mixed into normal browsing are DLP warnings that users ignore, Safe Browsing bypasses, password reuse, blocked uploads followed by clipboard pastes, and bursts of downloads.",
+      "demo_tracks": [
+        "Native Dashboards",
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "CHROME_MANAGEMENT": 1440
+      },
+      "total_events_per_cycle": 1440,
+      "entity_log_types": {
+        "WINDOWS_AD": 27,
+        "WORKSPACE_USERS": 20
+      },
+      "total_entities_per_cycle": 47,
+      "custom_rules_count": 7,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_browser_chrome_password_reuse",
+          "rule_id": "ru_ea801dac-04c1-4ae8-bf71-13bda093ef3a",
+          "tactics": [
+            "TA0112",
+            "TA0003",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Defense Impairment",
+            "Persistence",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1556"
+          ],
+          "technique_names": [
+            "Modify Authentication Process"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_browser_chrome_safe_browsing_user_bypass",
+          "rule_id": "ru_9ac12579-31cf-4de2-a9cc-47089e66e457",
+          "tactics": [
+            "TA0001"
+          ],
+          "tactic_names": [
+            "Initial Access"
+          ],
+          "techniques": [
+            "T1566.002"
+          ],
+          "technique_names": [
+            "Spearphishing Link"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_dlp_chrome_audit_low_volume_pastes",
+          "rule_id": "ru_c8cd167c-c91f-4ff0-8c7f-f09dca035800",
+          "tactics": [
+            "TA0009",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1115",
+            "T1567"
+          ],
+          "technique_names": [
+            "Clipboard Data",
+            "Exfiltration Over Web Service"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_dlp_chrome_egress_blocked",
+          "rule_id": "ru_8c50c5d3-bbd7-480e-93e2-dbf0ee79c7a0",
+          "tactics": [
+            "TA0009",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1115",
+            "T1567",
+            "T1567.002"
+          ],
+          "technique_names": [
+            "Clipboard Data",
+            "Exfiltration Over Web Service",
+            "Exfiltration to Cloud Storage"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_dlp_chrome_warn_bypassed",
+          "rule_id": "ru_4427a5ab-e979-4c4b-a8ba-f9b13c44c574",
+          "tactics": [
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1567",
+            "T1567.002"
+          ],
+          "technique_names": [
+            "Exfiltration Over Web Service",
+            "Exfiltration to Cloud Storage"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_dlp_chrome_warn_shown",
+          "rule_id": "ru_48a63897-6bfd-4fd4-bba4-b7ac04231b61",
+          "tactics": [
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1567"
+          ],
+          "technique_names": [
+            "Exfiltration Over Web Service"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_dlp_composite_paste_egress_after_upload_declined",
+          "rule_id": "ru_6074bfbc-f317-4b71-901b-befee0196b48",
+          "tactics": [
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1567"
+          ],
+          "technique_names": [
+            "Exfiltration Over Web Service"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0112",
+        "TA0003",
+        "TA0006",
+        "TA0001",
+        "TA0009",
+        "TA0010"
+      ],
+      "mitre_techniques": [
+        "T1556",
+        "T1566.002",
+        "T1115",
+        "T1567",
+        "T1567.002"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/CEP_STREAM/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/CEP_STREAM/cycle_02"
+    },
+    {
+      "use_case_id": "OT_LATERAL_MOVEMENT",
+      "tier": "Tier 1 Flagship",
+      "category_id": "OT_INSIDER_THREAT",
+      "category": "IT-to-OT Industrial & Insider Exfiltration",
+      "business_unit": "Cymbal Labs & Energy",
+      "siem_namespace": "cymbal-labs",
+      "soar_environment": "Cymbal Labs",
+      "risk_2026": "No 2026 Top 10 risk fit",
+      "top_10_risk_ids": [],
+      "related_risk_ids": [],
+      "headline": "IT-to-OT jump host pivot, CIP scan, and PLC flood",
+      "description": "Windows logon and process events trace a pivot from IT jump host cym-it-jump01 to OT jump host cym-lab-otjump01 and workstation cym-lab-otws-001. Nozomi Guardian sensor cym-lab-nozomi01 then records the scan and the flood of network flows against controllers on the OT subnet.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Custom SOAR Playbooks",
+        "Native Dashboards"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "NOZOMI_GUARDIAN": 281,
+        "WINEVTLOG": 13
+      },
+      "total_events_per_cycle": 294,
+      "entity_log_types": {
+        "WINDOWS_AD": 13,
+        "WORKSPACE_USERS": 5
+      },
+      "total_entities_per_cycle": 18,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_labs_ot_multi_source_it_to_plc_lateral_killchain",
+          "rule_id": "ru_40622ce5-baad-4fc4-a75c-e11bd0b50d55",
+          "tactics": [
+            "TA0008",
+            "TA0040",
+            "TA0109",
+            "TA0106"
+          ],
+          "tactic_names": [
+            "Lateral Movement",
+            "Impact",
+            "Lateral Movement",
+            "Impair Process Control"
+          ],
+          "techniques": [
+            "T0886",
+            "T0814",
+            "T1692.001",
+            "T1021.001",
+            "T1498.001"
+          ],
+          "technique_names": [
+            "Remote Services",
+            "Denial of Service",
+            "Command Message",
+            "Remote Desktop Protocol",
+            "Direct Network Flood"
+          ]
+        },
+        {
+          "rule_name": "cymbal_labs_ot_nozomi_plc_ethernetip_flood",
+          "rule_id": "ru_9d3d4d6d-10a5-4295-8e92-f27d3a2c2afa",
+          "tactics": [
+            "TA0040",
+            "TA0105",
+            "TA0106"
+          ],
+          "tactic_names": [
+            "Impact",
+            "Impact",
+            "Impair Process Control"
+          ],
+          "techniques": [
+            "T0814",
+            "T1692.001",
+            "T1498.001"
+          ],
+          "technique_names": [
+            "Denial of Service",
+            "Command Message",
+            "Direct Network Flood"
+          ]
+        },
+        {
+          "rule_name": "cymbal_labs_ot_windows_jumphost_cip_scan_execution",
+          "rule_id": "ru_ef564f2f-149f-42ef-8382-c17ff94efcf6",
+          "tactics": [
+            "TA0008",
+            "TA0002",
+            "TA0109"
+          ],
+          "tactic_names": [
+            "Lateral Movement",
+            "Execution",
+            "Lateral Movement"
+          ],
+          "techniques": [
+            "T1021.001",
+            "T1059.001",
+            "T0886"
+          ],
+          "technique_names": [
+            "Remote Desktop Protocol",
+            "PowerShell",
+            "Remote Services"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0008",
+        "TA0040",
+        "TA0109",
+        "TA0106",
+        "TA0105",
+        "TA0002"
+      ],
+      "mitre_techniques": [
+        "T0886",
+        "T0814",
+        "T1692.001",
+        "T1021.001",
+        "T1498.001",
+        "T1059.001"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/OT_LATERAL_MOVEMENT/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/OT_LATERAL_MOVEMENT/cycle_02"
+    },
+    {
+      "use_case_id": "OKTA",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "IDENTITY_SOCIAL_ENG",
+      "category": "Identity & Social Engineering",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 2, 5",
+      "top_10_risk_ids": [
+        "RISK_02",
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "Help Desk MFA reset, push fatigue, password spray, and session hijack",
+      "description": "Okta system logs for dani.h and peers covering four identity attacks: password spray and credential stuffing, MFA push fatigue ending in a user suspicious-activity report, a Help Desk MFA reset followed by new factor activation, and a hijacked session that creates an API token.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "Okta User MFA All Factors Reset (ur_89e59190)",
+        "Okta Mfa Factor Reset All (ur_23226d18)",
+        "Okta New API Token Created (ur_fb30846c)",
+        "Okta Phishing Detection With Fastpass Origin Check (ur_8b810bc1)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "OKTA": 43
+      },
+      "total_events_per_cycle": 43,
+      "entity_log_types": {
+        "OKTA_USER_CONTEXT": 13,
+        "WINDOWS_AD": 26,
+        "WORKSPACE_USERS": 13
+      },
+      "total_entities_per_cycle": 52,
+      "custom_rules_count": 4,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_identity_okta_helpdesk_vishing_mfa_reset_then_new_factor",
+          "rule_id": "ru_b411bf16-9e9a-49f1-bf03-b186e21307af",
+          "tactics": [
+            "TA0001",
+            "TA0005",
+            "TA0003",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Stealth",
+            "Persistence",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1566.004",
+            "T1684.001",
+            "T1556.006",
+            "T1098.005"
+          ],
+          "technique_names": [
+            "Spearphishing Voice",
+            "Impersonation",
+            "Multi-Factor Authentication",
+            "Device Registration"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_okta_mfa_push_fatigue_and_suspicious_activity_report",
+          "rule_id": "ru_1d40c4c1-6f89-4751-9784-b6379ddce27d",
+          "tactics": [
+            "TA0006",
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth"
+          ],
+          "techniques": [
+            "T1621",
+            "T1566",
+            "T1078.004"
+          ],
+          "technique_names": [
+            "Multi-Factor Authentication Request Generation",
+            "Phishing",
+            "Cloud Accounts"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_okta_password_spray_and_credential_stuffing",
+          "rule_id": "ru_1839d45e-2874-43ee-9e19-c7c844531d1f",
+          "tactics": [
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1110.003",
+            "T1110.004"
+          ],
+          "technique_names": [
+            "Password Spraying",
+            "Credential Stuffing"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_okta_session_cookie_hijack_then_api_token_created",
+          "rule_id": "ru_e7d976dc-60b5-4c55-8ac0-a2746055af55",
+          "tactics": [
+            "TA0008",
+            "TA0003",
+            "TA0004"
+          ],
+          "tactic_names": [
+            "Lateral Movement",
+            "Persistence",
+            "Privilege Escalation"
+          ],
+          "techniques": [
+            "T1550.004",
+            "T1098.001"
+          ],
+          "technique_names": [
+            "Web Session Cookie",
+            "Additional Cloud Credentials"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0001",
+        "TA0005",
+        "TA0003",
+        "TA0006",
+        "TA0004",
+        "TA0008"
+      ],
+      "mitre_techniques": [
+        "T1566.004",
+        "T1684.001",
+        "T1556.006",
+        "T1098.005",
+        "T1621",
+        "T1566",
+        "T1078.004",
+        "T1110.003",
+        "T1110.004",
+        "T1550.004",
+        "T1098.001"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/OKTA/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/OKTA/cycle_02"
+    },
+    {
+      "use_case_id": "RAT",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "ENDPOINT_RMM_BROKER",
+      "category": "Endpoint, RMM & Access-Broker Intrusion",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 3",
+      "top_10_risk_ids": [
+        "RISK_03"
+      ],
+      "related_risk_ids": [],
+      "headline": "Ammyy Admin to LogMeIn Rescue handoff and domain controller pivot",
+      "description": "On admin workstation cym-hq-adm-005, Ammyy Admin hands off to LogMeIn Rescue within the 1m rule window. The intruder enumerates Active Directory with ldifde, pivots to domain controller cym-hq-dc01, installs a remote management service, and runs Rubeus, which Defender AV flags.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "GTI & Mandiant Pivot",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "Ammyy Admin Launching Process With Command Line (ur_4a78fc08)",
+        "Rubeus Indicators (ur_dc4e5921)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_FIREWALL": 5,
+        "WINDOWS_DEFENDER_AV": 4,
+        "WINDOWS_SYSMON": 743,
+        "WINEVTLOG": 536
+      },
+      "total_events_per_cycle": 1288,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 2,
+        "WINDOWS_AD": 10,
+        "WORKSPACE_USERS": 4
+      },
+      "total_entities_per_cycle": 16,
+      "custom_rules_count": 4,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_endpoint_defender_tier0_entra_connect_and_rubeus",
+          "rule_id": "ru_6549fc6c-f97d-4d91-8bf4-e674f0a082db",
+          "tactics": [
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1558.003",
+            "T1003"
+          ],
+          "technique_names": [
+            "Kerberoasting",
+            "OS Credential Dumping"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_endpoint_multi_source_tier0_dc_lateral_pivot_and_rmm_service",
+          "rule_id": "ru_71bf5dbd-e6e4-48c2-a3a9-fd1a35c7bae0",
+          "tactics": [
+            "TA0008",
+            "TA0003",
+            "TA0004",
+            "TA0011"
+          ],
+          "tactic_names": [
+            "Lateral Movement",
+            "Persistence",
+            "Privilege Escalation",
+            "Command and Control"
+          ],
+          "techniques": [
+            "T1021.001",
+            "T1543.003",
+            "T1219"
+          ],
+          "technique_names": [
+            "Remote Desktop Protocol",
+            "Windows Service",
+            "Remote Access Tools"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_endpoint_sysmon_access_broker_to_rmm_handoff",
+          "rule_id": "ru_52948d93-5200-4f06-9af3-832c61e3460c",
+          "tactics": [
+            "TA0011",
+            "TA0002",
+            "TA0008"
+          ],
+          "tactic_names": [
+            "Command and Control",
+            "Execution",
+            "Lateral Movement"
+          ],
+          "techniques": [
+            "T1219",
+            "T1072"
+          ],
+          "technique_names": [
+            "Remote Access Tools",
+            "Software Deployment Tools"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_endpoint_windows_unsanctioned_rmm_and_ldifde_discovery",
+          "rule_id": "ru_95311ee0-8906-4fbe-94a4-997e478baa10",
+          "tactics": [
+            "TA0011",
+            "TA0007"
+          ],
+          "tactic_names": [
+            "Command and Control",
+            "Discovery"
+          ],
+          "techniques": [
+            "T1219",
+            "T1018"
+          ],
+          "technique_names": [
+            "Remote Access Tools",
+            "Remote System Discovery"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0006",
+        "TA0008",
+        "TA0003",
+        "TA0004",
+        "TA0011",
+        "TA0002",
+        "TA0007"
+      ],
+      "mitre_techniques": [
+        "T1558.003",
+        "T1003",
+        "T1021.001",
+        "T1543.003",
+        "T1219",
+        "T1072",
+        "T1018"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/RAT/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/RAT/cycle_02"
+    },
+    {
+      "use_case_id": "EDGE_APPLIANCE_FOOTHOLD_REENTRY",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "EDGE_CLOUD_POSTURE",
+      "category": "Edge Footholds & Multi-Cloud Control Plane",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 1, 4",
+      "top_10_risk_ids": [
+        "RISK_01",
+        "RISK_04"
+      ],
+      "related_risk_ids": [],
+      "headline": "Base64 webshell drop, then re-entry through a leftover service account key",
+      "description": "Stage 1: a web server process on a Linux host echoes a base64 payload to drop a webshell and requests a token from the instance metadata service. Stage 2: a key is created on a dormant service account, raising an SCC finding. Stage 3: the unrotated key is used again to add SSH keys through setMetadata and reach Cloud Storage data.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "GTI & Mandiant Pivot",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [
+        "Linux Web Server Process Echo Base64 Encoded String (ur_5722d447)",
+        "SCC: Initial Access: Dormant Service Account Key Created (ur_5994d0f6)",
+        "SCC: Initial Access: Leaked Service Account Key Used (ur_be436366)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "AUDITD": 8,
+        "GCP_CLOUDAUDIT": 6,
+        "GCP_SECURITYCENTER_THREAT": 2
+      },
+      "total_events_per_cycle": 16,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 1,
+        "GCP_IAM_CONTEXT": 1,
+        "WINDOWS_AD": 8,
+        "WORKSPACE_USERS": 4
+      },
+      "total_entities_per_cycle": 14,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_edge_auditd_webshell_drop_and_metadata_token_theft",
+          "rule_id": "ru_46f9f3cc-5483-4294-a85f-3ef015e4edb2",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1190",
+            "T1505.003",
+            "T1552.005"
+          ],
+          "technique_names": [
+            "Exploit Public-Facing Application",
+            "Web Shell",
+            "Cloud Instance Metadata API"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_edge_gcp_foothold_dormant_sa_key_creation",
+          "rule_id": "ru_bf9f9b53-3f25-439d-9f5b-9eeff76ea86b",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth"
+          ],
+          "techniques": [
+            "T1078.004",
+            "T1098.001"
+          ],
+          "technique_names": [
+            "Cloud Accounts",
+            "Additional Cloud Credentials"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_edge_gcp_foothold_unrotated_sa_key_reentry_and_ssh_persistence",
+          "rule_id": "ru_f62c076d-f127-4be7-bbc2-1a408e39e3f9",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth",
+            "Collection"
+          ],
+          "techniques": [
+            "T1078.004",
+            "T1098.004",
+            "T1530"
+          ],
+          "technique_names": [
+            "Cloud Accounts",
+            "SSH Authorized Keys",
+            "Data from Cloud Storage"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0001",
+        "TA0003",
+        "TA0006",
+        "TA0004",
+        "TA0005",
+        "TA0009"
+      ],
+      "mitre_techniques": [
+        "T1190",
+        "T1505.003",
+        "T1552.005",
+        "T1078.004",
+        "T1098.001",
+        "T1098.004",
+        "T1530"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EDGE_APPLIANCE_FOOTHOLD_REENTRY/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EDGE_APPLIANCE_FOOTHOLD_REENTRY/cycle_02"
+    },
+    {
+      "use_case_id": "RANSOMWARE_RECOVERY_DENIAL",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "RANSOMWARE_COMPUTE",
+      "category": "Ransomware Recovery Denial & Compute Abuse",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 8",
+      "top_10_risk_ids": [
+        "RISK_08"
+      ],
+      "related_risk_ids": [],
+      "headline": "Recovery denial across the hypervisor, Windows shadow copies, and GCP Backup and DR",
+      "description": "Stage 1: esxcli commands from cym-it-jump01 enumerate the hypervisor and kill VMs. Stage 2: vssadmin, wmic shadowcopy delete, and bcdedit recoveryenabled remove recovery options on cym-hq-dc01. Stage 3: a GCP Backup and DR vault is deleted, raising an SCC finding.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Native Dashboards",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "ESXCLI Enumeration Commands (ur_c7a2bde1)",
+        "Vssadmin Delete All Volume Shadow Copies (ur_2c3965ee)",
+        "Wmic Delete Volume Shadow Copy (ur_bf73176e)",
+        "SCC: Inhibit System Recovery: Deleted Google Cloud Backup and DR Vault (ur_e924e16a)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "AUDITD": 6,
+        "GCP_CLOUDAUDIT": 4,
+        "GCP_SECURITYCENTER_THREAT": 1,
+        "WINDOWS_SYSMON": 6
+      },
+      "total_events_per_cycle": 17,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 2,
+        "WINDOWS_AD": 10,
+        "WORKSPACE_USERS": 4
+      },
+      "total_entities_per_cycle": 16,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_ransomware_esxi_hypervisor_discovery_and_vm_kill",
+          "rule_id": "ru_04f96e47-7c37-4f3f-a2ab-166d5ef397ab",
+          "tactics": [
+            "TA0007",
+            "TA0112",
+            "TA0002",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Discovery",
+            "Defense Impairment",
+            "Execution",
+            "Impact"
+          ],
+          "techniques": [
+            "T1673",
+            "T1686",
+            "T1675",
+            "T1529"
+          ],
+          "technique_names": [
+            "Virtual Machine Discovery",
+            "Disable or Modify System Firewall",
+            "ESXi Administration Command",
+            "System Shutdown/Reboot"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_ransomware_gcp_backupdr_vault_and_snapshot_destruction",
+          "rule_id": "ru_f8eea77f-3097-406f-bbf3-ce32cec1d05b",
+          "tactics": [
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Impact"
+          ],
+          "techniques": [
+            "T1490",
+            "T1485"
+          ],
+          "technique_names": [
+            "Inhibit System Recovery",
+            "Data Destruction"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_ransomware_sysmon_shadow_copy_and_recovery_wipe",
+          "rule_id": "ru_3ec74832-68b4-4b07-9037-571cadf1e9af",
+          "tactics": [
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Impact"
+          ],
+          "techniques": [
+            "T1490"
+          ],
+          "technique_names": [
+            "Inhibit System Recovery"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0007",
+        "TA0112",
+        "TA0002",
+        "TA0040"
+      ],
+      "mitre_techniques": [
+        "T1673",
+        "T1686",
+        "T1675",
+        "T1529",
+        "T1490",
+        "T1485"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/RANSOMWARE_RECOVERY_DENIAL/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/RANSOMWARE_RECOVERY_DENIAL/cycle_02"
+    },
+    {
+      "use_case_id": "OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "SUPPLY_CHAIN_REPO",
+      "category": "Supply Chain, OAuth & Code Repository Abuse",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 5, 6",
+      "top_10_risk_ids": [
+        "RISK_05",
+        "RISK_06"
+      ],
+      "related_risk_ids": [],
+      "headline": "Workspace OAuth grant cascading into GitHub repo dumping and Secret Manager harvest",
+      "description": "User kalani.s grants a third-party OAuth client the broad https://mail.google.com/ scope. The same OAuth access then clones GitHub repositories with the BuildPulse-OAuth-Sync and git-repodumper user agents, and a CI/CD identity reads production secrets through AccessSecretVersion, raising an SCC finding.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage",
+        "Native Dashboards"
+      ],
+      "curated_detections": [
+        "Google Workspace OAuth Broad Mail Scope Granted to Unapproved Client (ur_c58a91e4)",
+        "Github Org or Member Invite to Potential External User (ur_9f3cd494)",
+        "Github Actions with Suspicious UserAgent (ur_b6bb23d3)",
+        "Gcp Secretsmanager Getsecret (ur_d5b97ab5)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 4,
+        "GCP_SECURITYCENTER_THREAT": 1,
+        "GITHUB": 6,
+        "WORKSPACE_ACTIVITY": 3
+      },
+      "total_events_per_cycle": 14,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 1,
+        "GCP_IAM_CONTEXT": 1,
+        "WORKSPACE_USERS": 4
+      },
+      "total_entities_per_cycle": 6,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_supply_chain_gcp_cicd_secret_manager_harvest",
+          "rule_id": "ru_383bccb6-f4c5-4308-93c1-ba7324606227",
+          "tactics": [
+            "TA0001",
+            "TA0006",
+            "TA0003",
+            "TA0004",
+            "TA0005"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Credential Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth"
+          ],
+          "techniques": [
+            "T1199",
+            "T1555.006",
+            "T1078.004"
+          ],
+          "technique_names": [
+            "Trusted Relationship",
+            "Cloud Secrets Management Stores",
+            "Cloud Accounts"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_supply_chain_github_oauth_repo_dump_and_secret_bypass",
+          "rule_id": "ru_b6838318-df2e-4dac-9cfd-991fbcee1dd2",
+          "tactics": [
+            "TA0001",
+            "TA0002",
+            "TA0006",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Execution",
+            "Credential Access",
+            "Collection"
+          ],
+          "techniques": [
+            "T1195.002",
+            "T1677",
+            "T1555.006",
+            "T1213.003"
+          ],
+          "technique_names": [
+            "Compromise Software Supply Chain",
+            "Poisoned Pipeline Execution",
+            "Cloud Secrets Management Stores",
+            "Code Repositories"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_supply_chain_workspace_oauth_grant_then_drive_exfil",
+          "rule_id": "ru_6ef3e959-3d8d-469f-8e85-dcd1e0958441",
+          "tactics": [
+            "TA0001",
+            "TA0008",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Lateral Movement",
+            "Collection"
+          ],
+          "techniques": [
+            "T1199",
+            "T1550.001",
+            "T1213"
+          ],
+          "technique_names": [
+            "Trusted Relationship",
+            "Application Access Token",
+            "Data from Information Repositories"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0001",
+        "TA0006",
+        "TA0003",
+        "TA0004",
+        "TA0005",
+        "TA0002",
+        "TA0009",
+        "TA0008"
+      ],
+      "mitre_techniques": [
+        "T1199",
+        "T1555.006",
+        "T1078.004",
+        "T1195.002",
+        "T1677",
+        "T1213.003",
+        "T1550.001",
+        "T1213"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE/cycle_02"
+    },
+    {
+      "use_case_id": "M365_ACCOUNT_TAKEOVER",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "IDENTITY_SOCIAL_ENG",
+      "category": "Identity & Social Engineering",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 2, 5",
+      "top_10_risk_ids": [
+        "RISK_02",
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "Phished session token replayed from four countries, then MFA registration, inbox rules, and SharePoint collection",
+      "description": "Stage 1: a People & Legal user at Cymbal Group HQ opens a fake SharePoint share link and signs in through a proxy page. The session token is replayed with an axios user agent, and Entra flags an anomalous token and impossible travel. Stage 2: the attacker registers an authenticator app from a fourth country. Stage 3: one inbox rule moves security mail to RSS Feeds, a second forwards deal mail to an outside Gmail address, and the MFA notification is hard deleted. Stage 4: SharePoint searches, one for credit card data, then 64 legal, HR, and M&A files downloaded in under five minutes. Stage 5: a user consent grants a rogue app mail and file scopes, Graph reads two shared mailboxes, and phishing goes to seven colleagues. Benign look-alikes for a travelling colleague, an admin consent, two ordinary inbox rules, and a 42-file sync burst sit alongside.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "O365 Anomalous User Agent Associated with Password or Token Theft (ur_2a5e2b30)",
+        "Azure MFA Registration from New Country (ur_0be6e3d9)",
+        "O365 Inbox Rule Move To Rss Folder (ur_b8d498c6)",
+        "O365 Sharepoint Query for Credit Card Information (ur_e8967276)",
+        "Azure Entra ID Protection Anomalous Token (ur_433508ae)",
+        "Azure Entra ID Protection Impossible Travel (ur_cf029104)",
+        "Azure Update User Mfa Strongauthenticationmethod (ur_3333bb28)",
+        "O365 Inbox Rule For Email Forwarding (ur_dca7d4e7)",
+        "O365 Email Forwarding To Anomalous Recipient Via Set or New InboxRule (ur_9ce4de04)",
+        "O365 Deletion of MFA Modification Notification Email (ur_3798afab)",
+        "O365 Sharepoint High Volume File Download Events (ur_72ade15f)",
+        "Azure User Provided Application Consent (ur_83388c54)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "AZURE_AD": 47,
+        "AZURE_AD_AUDIT": 13,
+        "MICROSOFT_DEFENDER_ENDPOINT": 19,
+        "OFFICE_365": 258,
+        "OFFICE_365_MESSAGETRACE": 37
+      },
+      "total_events_per_cycle": 374,
+      "entity_log_types": {
+        "WINDOWS_AD": 18
+      },
+      "total_entities_per_cycle": 18,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_identity_m365_account_takeover_to_sharepoint_exfil",
+          "rule_id": "ru_12cce1e2-054b-49e0-9445-d2fe148ab210",
+          "tactics": [
+            "TA0006",
+            "TA0003",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Persistence",
+            "Collection"
+          ],
+          "techniques": [
+            "T1539",
+            "T1556.006",
+            "T1213.002"
+          ],
+          "technique_names": [
+            "Steal Web Session Cookie",
+            "Multi-Factor Authentication",
+            "Sharepoint"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_m365_inbox_rule_concealment_and_external_forwarding",
+          "rule_id": "ru_e8546d56-32ad-46e0-bb06-ff1f8eaa55cd",
+          "tactics": [
+            "TA0005",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Stealth",
+            "Collection"
+          ],
+          "techniques": [
+            "T1564.008",
+            "T1114.003"
+          ],
+          "technique_names": [
+            "Email Hiding Rules",
+            "Email Forwarding Rule"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_m365_token_theft_then_mfa_registration",
+          "rule_id": "ru_f8cc9e43-2fd2-40a5-b001-d117344f2be5",
+          "tactics": [
+            "TA0006",
+            "TA0003"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Persistence"
+          ],
+          "techniques": [
+            "T1539",
+            "T1550.004",
+            "T1556.006"
+          ],
+          "technique_names": [
+            "Steal Web Session Cookie",
+            "Web Session Cookie",
+            "Multi-Factor Authentication"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0006",
+        "TA0003",
+        "TA0009",
+        "TA0005"
+      ],
+      "mitre_techniques": [
+        "T1539",
+        "T1556.006",
+        "T1213.002",
+        "T1564.008",
+        "T1114.003",
+        "T1550.004"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/M365_ACCOUNT_TAKEOVER/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/M365_ACCOUNT_TAKEOVER/cycle_02"
+    },
+    {
+      "use_case_id": "EDGE_DEVICE_ZERO_DAY_INTRUSION",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "EDGE_CLOUD_POSTURE",
+      "category": "Edge Footholds & Multi-Cloud Control Plane",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 1",
+      "top_10_risk_ids": [
+        "RISK_01"
+      ],
+      "related_risk_ids": [],
+      "headline": "FortiGate SSL-VPN exploited, rogue admin and VPN user created, then a ledger subnet sweep and C2 seen by the Palo Alto firewall",
+      "description": "Stage 1: an outside address sends exploit attempts at the SSL-VPN portal on CYM-BNK-FGT-EDGE01, and the FortiGate IPS raises high and critical alerts. Stage 2: the admin console opens from that public address, a new super_admin account is added, and the configuration is backed up. Stage 3: a local VPN user is created and opens an SSL-VPN tunnel from a second country. Stage 4: the VPN address sweeps 26 ledger hosts on SMB, RDP, and SQL ports through CYM-BNK-PA-CORE01 and reaches CYM-BNK-SQL01. Stage 5: the SQL server raises Cobalt Strike and TLS evasion alerts, then sends about 2 GB out. Benign look-alikes for an internal admin session, three remote employees on the VPN, a scheduled vulnerability scan, and low severity IPS blocks sit alongside.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Native Dashboards",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "Fortinet Firewall: Critical Severity Alert (ur_9d5e8d3c)",
+        "Fortinet Firewall: High Severity Alert (ur_7c4d17c4)",
+        "Palo Alto Networks NGFW: Critical Severity Alert (ur_9bad2a3d)",
+        "Palo Alto Networks NGFW: High Severity Alert (ur_251c0113)",
+        "Fortigate JSConsole Access With External IP (ur_0F129DE5)",
+        "Fortinet Firewall: Medium Severity Alert (ur_c9d21277)",
+        "Fortinet Firewall: Low Severity Alert (ur_c21093ad)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "FORTINET_FIREWALL": 169,
+        "PAN_FIREWALL": 323
+      },
+      "total_events_per_cycle": 492,
+      "entity_log_types": {
+        "WINDOWS_AD": 8
+      },
+      "total_entities_per_cycle": 8,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_edge_fortigate_external_admin_console_and_account_creation",
+          "rule_id": "ru_1366b4d6-f9ac-42f1-89fb-fec9b159b678",
+          "tactics": [
+            "TA0001",
+            "TA0003"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence"
+          ],
+          "techniques": [
+            "T1190",
+            "T1136.001"
+          ],
+          "technique_names": [
+            "Exploit Public-Facing Application",
+            "Local Account"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_edge_fortigate_ips_exploit_then_new_vpn_user_tunnel",
+          "rule_id": "ru_ecae8d3d-415a-4cec-802f-aedab5d2fda5",
+          "tactics": [
+            "TA0001",
+            "TA0003"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence"
+          ],
+          "techniques": [
+            "T1190",
+            "T1136.001",
+            "T1133"
+          ],
+          "technique_names": [
+            "Exploit Public-Facing Application",
+            "Local Account",
+            "External Remote Services"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_edge_paloalto_vpn_pool_internal_sweep_and_c2",
+          "rule_id": "ru_287d0402-466e-4fb0-8d06-8a671696c381",
+          "tactics": [
+            "TA0007",
+            "TA0008",
+            "TA0011"
+          ],
+          "tactic_names": [
+            "Discovery",
+            "Lateral Movement",
+            "Command and Control"
+          ],
+          "techniques": [
+            "T1046",
+            "T1021.001",
+            "T1071.001"
+          ],
+          "technique_names": [
+            "Network Service Discovery",
+            "Remote Desktop Protocol",
+            "Web Protocols"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0001",
+        "TA0003",
+        "TA0007",
+        "TA0008",
+        "TA0011"
+      ],
+      "mitre_techniques": [
+        "T1190",
+        "T1136.001",
+        "T1133",
+        "T1046",
+        "T1021.001",
+        "T1071.001"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EDGE_DEVICE_ZERO_DAY_INTRUSION/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EDGE_DEVICE_ZERO_DAY_INTRUSION/cycle_02"
+    },
+    {
+      "use_case_id": "RANSOMWARE_DOUBLE_EXTORTION_CHAIN",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "RANSOMWARE_COMPUTE",
+      "category": "Ransomware Recovery Denial & Compute Abuse",
+      "business_unit": "Cymbal Labs & Energy",
+      "siem_namespace": "cymbal-labs",
+      "soar_environment": "Cymbal Labs",
+      "risk_2026": "2026 risks: 3, 8",
+      "top_10_risk_ids": [
+        "RISK_03",
+        "RISK_08"
+      ],
+      "related_risk_ids": [],
+      "headline": "Full ransomware chain: remote access tool, LSASS dump, PsExec, Rclone data theft, recovery removal, and encryption of the research file server",
+      "description": "Stage 1: an engineer at Cymbal Labs runs a renamed AnyDesk installer from the Downloads folder. Stage 2: LSASS is dumped with procdump, and nltest, AdFind, and SharpHound map the domain. Stage 3: PsExec64 from the volume root reaches cym-lab-fs01 and cym-lab-bkp01 with a stolen service account. Stage 4: 7-Zip archives clinical and genomics data, and a renamed Rclone copies it to cloud storage. Stage 5: Defender exclusions are added, shadow copies and the backup catalog are deleted, boot recovery is disabled, and the Security and System logs are cleared on both servers. Stage 6: an unnamed encryptor writes 160 files with an appended extension and a ransom note in every share. Benign look-alikes for a sanctioned remote support install, a backup job pruning one shadow copy, a patch run with PsExec, and an approved archive upload sit alongside.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "Suspicious Renamed AnyDesk Installation (ur_8A5267AC)",
+        "Suspected LSASS Credential Dumping (ur_d32df27c)",
+        "File Creation or Modifications Matching Bloodhound's JSON Output Naming Convention (ur_e21a38f3)",
+        "Suspected Rclone Exfiltration (ur_efdb7723)",
+        "Multiple Exclusions Added To Windows Defender In Single Command (ur_7a95cbfe)",
+        "Vssadmin Delete All Volume Shadow Copies (ur_2c3965ee)",
+        "Diskshadow Delete Volume Shadow Copies (ur_45c0a4a0)",
+        "Suspicious Wmi Shadow Class Interaction (ur_00721e7b)",
+        "Procdump Dumping Lsass (ur_73819147)",
+        "Sharphound Recon (ur_49bf9881)",
+        "Nltest Domain Controller Enumeration (ur_072086b4)",
+        "Adfind Recon Commands (ur_cd6a5cf1)",
+        "Psexec64 Launched From Volume Root (ur_01a208e3)",
+        "Renamed Rclone Exfil Activity (ur_0744c336)",
+        "Wmic Delete Volume Shadow Copy (ur_bf73176e)",
+        "Suspicious Wbadmin Commands (ur_167b8117)",
+        "Clear Or Stop Windows Event Logs (ur_0e675367)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "WINDOWS_SYSMON": 424,
+        "WINEVTLOG": 28
+      },
+      "total_events_per_cycle": 452,
+      "entity_log_types": {
+        "WINDOWS_AD": 16
+      },
+      "total_entities_per_cycle": 16,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_labs_ransomware_sysmon_archive_and_rclone_exfil",
+          "rule_id": "ru_32cec612-807e-4380-85c8-b8d642de0398",
+          "tactics": [
+            "TA0009",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1560.001",
+            "T1567.002"
+          ],
+          "technique_names": [
+            "Archive via Utility",
+            "Exfiltration to Cloud Storage"
+          ]
+        },
+        {
+          "rule_name": "cymbal_labs_ransomware_sysmon_recovery_wipe_then_mass_file_rename",
+          "rule_id": "ru_831e63ad-9633-4838-b233-8d52659a3916",
+          "tactics": [
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Impact"
+          ],
+          "techniques": [
+            "T1490",
+            "T1486"
+          ],
+          "technique_names": [
+            "Inhibit System Recovery",
+            "Data Encrypted for Impact"
+          ]
+        },
+        {
+          "rule_name": "cymbal_labs_ransomware_sysmon_rmm_foothold_to_lsass_dump",
+          "rule_id": "ru_8b3b1960-ea43-4372-90ed-c4913a953f9c",
+          "tactics": [
+            "TA0011",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Command and Control",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1219",
+            "T1003.001"
+          ],
+          "technique_names": [
+            "Remote Access Tools",
+            "LSASS Memory"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0009",
+        "TA0010",
+        "TA0040",
+        "TA0011",
+        "TA0006"
+      ],
+      "mitre_techniques": [
+        "T1560.001",
+        "T1567.002",
+        "T1490",
+        "T1486",
+        "T1219",
+        "T1003.001"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/RANSOMWARE_DOUBLE_EXTORTION_CHAIN/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/RANSOMWARE_DOUBLE_EXTORTION_CHAIN/cycle_02"
+    },
+    {
+      "use_case_id": "SAAS_DATA_THEFT_SALESFORCE_SLACK",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "SUPPLY_CHAIN_REPO",
+      "category": "Supply Chain, OAuth & Code Repository Abuse",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 2, 5, 6",
+      "top_10_risk_ids": [
+        "RISK_02",
+        "RISK_05",
+        "RISK_06"
+      ],
+      "related_risk_ids": [],
+      "headline": "Vishing, Okta session takeover from a Tor exit, Salesforce bulk API export through a connected app, and Slack file theft",
+      "description": "Stage 1: a caller posing as IT support has a partnerships user at Cymbal Group HQ reject two Okta push prompts and approve a third. Stage 2: a second Okta session for that user starts from a Tor exit address on a Linux browser, minutes after the user's own, and opens Salesforce. Stage 3: a data loader style connected app is authorised in Salesforce. Stage 4: the app reads Account, Contact, Opportunity, Case, and Lead through the Bulk API, about 117,000 rows in 60 calls. Stage 5: the same address signs in to Slack, joins eight channels, downloads 70 files, and creates a public link. Benign look-alikes for a sanctioned nightly integration, a travelling user, a single report export, and a new joiner's channel invites sit alongside.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "Okta User Login from Tor (ur_7ad884c0)",
+        "Okta Infeasible Travel Between Logins (ur_f4da6d06)",
+        "Okta New Login from Restricted Country (ur_effc1d33)",
+        "Okta Suspicious Use Of A Session Cookie (ur_fb46cb50)",
+        "Okta Detect Client Roaming (ur_95ff403d)",
+        "Okta Mfa Deny Push (ur_0cfe0fe9)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "OKTA": 68,
+        "SALESFORCE": 222,
+        "SLACK_AUDIT": 152
+      },
+      "total_events_per_cycle": 442,
+      "entity_log_types": {
+        "WINDOWS_AD": 10
+      },
+      "total_entities_per_cycle": 10,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_saas_okta_session_from_new_network_then_app_access",
+          "rule_id": "ru_81fed72c-09e5-4b7c-bf8c-d787c3526e53",
+          "tactics": [
+            "TA0001",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1566.004",
+            "T1550.004",
+            "T1078.004"
+          ],
+          "technique_names": [
+            "Spearphishing Voice",
+            "Web Session Cookie",
+            "Cloud Accounts"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_saas_salesforce_connected_app_bulk_api_export",
+          "rule_id": "ru_0297426d-06e2-4425-9fee-5f27a7f6ee12",
+          "tactics": [
+            "TA0009",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1528",
+            "T1213",
+            "T1119"
+          ],
+          "technique_names": [
+            "Steal Application Access Token",
+            "Data from Information Repositories",
+            "Automated Collection"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_saas_slack_bulk_file_download_after_new_ip_login",
+          "rule_id": "ru_fc807bee-7034-49c7-8bb8-526e88ab1b53",
+          "tactics": [
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Collection"
+          ],
+          "techniques": [
+            "T1213",
+            "T1530"
+          ],
+          "technique_names": [
+            "Data from Information Repositories",
+            "Data from Cloud Storage"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0001",
+        "TA0006",
+        "TA0009",
+        "TA0010"
+      ],
+      "mitre_techniques": [
+        "T1566.004",
+        "T1550.004",
+        "T1078.004",
+        "T1528",
+        "T1213",
+        "T1119",
+        "T1530"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/SAAS_DATA_THEFT_SALESFORCE_SLACK/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/SAAS_DATA_THEFT_SALESFORCE_SLACK/cycle_02"
+    },
+    {
+      "use_case_id": "INSIDER_DEPARTING_EMPLOYEE_DATA_THEFT",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "OT_INSIDER_THREAT",
+      "category": "IT-to-OT Industrial & Insider Exfiltration",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 9",
+      "top_10_risk_ids": [
+        "RISK_09"
+      ],
+      "related_risk_ids": [],
+      "headline": "Departing engineer: Workday resignation, pay and directory lookups, Drive bulk download and external sharing, GitHub repository pulls, and a Dropbox upload",
+      "description": "Stage 1: a staff engineer at Cymbal Fintech submits a resignation in Workday and the manager records the termination. Stage 2: the engineer views their own compensation, stock grants, and bonus history, looks up compensation for two colleagues, then exports the worker directory. Stage 3: 120 files are downloaded from the Applied AI Platform shared drive and 30 are shared with a personal Gmail address. Stage 4: a classic personal access token is created and used to clone 40 repositories and download 6 as zip archives. Stage 5: Chrome Enterprise data protection records three source code archive uploads to Dropbox. Workday worker records carry the termination date for HR context. Benign look-alikes for a bulk Drive download by a user who is not leaving, a leaver who only writes handover notes, a routine clone of eight repositories, and a manager's compensation review sit alongside.",
+      "demo_tracks": [
+        "UEBA & Gemini Triage",
+        "MITRE ATT&CK Matrix",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "Google Workspace Drive Bulk External or Freemail File Sharing (ur_60e062f3)",
+        "Github Repository Downloaded by PAT User (ur_d1a88377)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "CHROME_MANAGEMENT": 27,
+        "GITHUB": 92,
+        "WORKDAY_AUDIT": 26,
+        "WORKDAY_USER_ACTIVITY": 68,
+        "WORKSPACE_ACTIVITY": 338
+      },
+      "total_events_per_cycle": 551,
+      "entity_log_types": {
+        "WORKDAY": 24
+      },
+      "total_entities_per_cycle": 24,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_insider_multi_source_notice_period_exfil",
+          "rule_id": "ru_070b7166-d3aa-4250-987c-6f7cb928ee16",
+          "tactics": [
+            "TA0009",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1213.003",
+            "T1567.002"
+          ],
+          "technique_names": [
+            "Code Repositories",
+            "Exfiltration to Cloud Storage"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_insider_workday_resignation_then_hr_data_access",
+          "rule_id": "ru_24d7a65b-148a-4d26-819e-9786fdcccb45",
+          "tactics": [
+            "TA0007",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Discovery",
+            "Collection"
+          ],
+          "techniques": [
+            "T1087",
+            "T1213"
+          ],
+          "technique_names": [
+            "Account Discovery",
+            "Data from Information Repositories"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_insider_workspace_departing_user_bulk_data_movement",
+          "rule_id": "ru_b232cf22-f4ee-4ae4-8cc1-f44ea7b83615",
+          "tactics": [
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Collection"
+          ],
+          "techniques": [
+            "T1530",
+            "T1119"
+          ],
+          "technique_names": [
+            "Data from Cloud Storage",
+            "Automated Collection"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0009",
+        "TA0010",
+        "TA0007"
+      ],
+      "mitre_techniques": [
+        "T1213.003",
+        "T1567.002",
+        "T1087",
+        "T1213",
+        "T1530",
+        "T1119"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/INSIDER_DEPARTING_EMPLOYEE_DATA_THEFT/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/INSIDER_DEPARTING_EMPLOYEE_DATA_THEFT/cycle_02"
+    },
+    {
+      "use_case_id": "AI_AGENT_IDENTITY_HIJACK",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "AI_SHADOW_AI",
+      "category": "AI Runtime & Shadow AI Security",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 5, 7",
+      "top_10_risk_ids": [
+        "RISK_05",
+        "RISK_07"
+      ],
+      "related_risk_ids": [],
+      "headline": "Prompt-injected AI agent: secret and account discovery, a borrowed service account, Cymbal Bank table theft, and an agent key used from the internet",
+      "description": "Stage 1: a dispute attachment carries hidden instructions. Model Armor matches a prompt injection on an inspect only template and the request continues. Stage 2: the dispute triage agent's service account lists and reads secrets, lists service accounts, checks its own permissions, and is denied 20 times. Stage 3: the agent requests an access token for a Cymbal Bank ledger reader account through a forgotten grant. Stage 4: under that account it reads six customer and account tables 42 times and extracts them to a storage bucket. Stage 5: a key is created for the agent's own service account and used 16 times from an internet address. Five Security Command Center findings accompany the audit logs. Benign look-alikes for the agent's normal dispute reads, a Model Armor match with no follow-up, a release pipeline token request, an engineer's sandbox key, and the nightly ETL reading the same tables sit alongside.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "SCC: Initial Access: AI Agent Identity Excessive Permission Denied Actions (ur_c6b62345)",
+        "SCC: Discovery: AI Agent Service Account Self-Investigation (ur_c6b82345)",
+        "SCC: Privilege Escalation: AI Agent Cross-Project Access Token Generation (ur_c6b10345)",
+        "SCC: Exfiltration: AI Agent Initiated BigQuery Data Extraction (ur_c6b12345)",
+        "SCC: Initial Access: Leaked Service Account Key Used (ur_be436366)",
+        "GCP Service Account Key Creation (ur_ttp_GCP_SAKeyCreation)",
+        "Discovery: Secret Manager Cloud Secrets Enumeration (ur_ba02e21e)",
+        "Gcp Service Account Resource Read Access Denied (ur_146f5e99)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 511,
+        "GCP_SECURITYCENTER_THREAT": 5
+      },
+      "total_events_per_cycle": 516,
+      "entity_log_types": {
+        "GCP_IAM_CONTEXT": 5
+      },
+      "total_entities_per_cycle": 5,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_ai_agent_gcp_impersonation_then_cross_project_bigquery_read",
+          "rule_id": "ru_497922eb-57ba-47ff-ad85-41d536d8cdce",
+          "tactics": [
+            "TA0004",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Privilege Escalation",
+            "Collection"
+          ],
+          "techniques": [
+            "T1548.005",
+            "T1530"
+          ],
+          "technique_names": [
+            "Temporary Elevated Cloud Access",
+            "Data from Cloud Storage"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_ai_agent_gcp_service_account_key_created_then_used_externally",
+          "rule_id": "ru_858cfb66-ebde-4c88-85fe-8609812c82c7",
+          "tactics": [
+            "TA0003",
+            "TA0001"
+          ],
+          "tactic_names": [
+            "Persistence",
+            "Initial Access"
+          ],
+          "techniques": [
+            "T1098.001",
+            "T1078.004"
+          ],
+          "technique_names": [
+            "Additional Cloud Credentials",
+            "Cloud Accounts"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_ai_agent_modelarmor_prompt_injection_then_out_of_scope_api_calls",
+          "rule_id": "ru_2a9f9afe-ac24-4b13-b7d3-7c48b5b822bc",
+          "tactics": [
+            "TA0007",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Discovery",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1087.004",
+            "T1555.006"
+          ],
+          "technique_names": [
+            "Cloud Account",
+            "Cloud Secrets Management Stores"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0004",
+        "TA0009",
+        "TA0003",
+        "TA0001",
+        "TA0007",
+        "TA0006"
+      ],
+      "mitre_techniques": [
+        "T1548.005",
+        "T1530",
+        "T1098.001",
+        "T1078.004",
+        "T1087.004",
+        "T1555.006"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AI_AGENT_IDENTITY_HIJACK/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AI_AGENT_IDENTITY_HIJACK/cycle_02"
+    },
+    {
+      "use_case_id": "AOF_AGENTIC_IDENTITY_PROBING",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "IDENTITY_SOCIAL_ENG",
+      "category": "Identity & Social Engineering",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 5, 6",
+      "top_10_risk_ids": [
+        "RISK_05",
+        "RISK_06"
+      ],
+      "related_risk_ids": [],
+      "headline": "Agentic offensive framework probing: source map harvest, internal route and SSO token probing, account recovery abuse on the portal and Cognito, and a one per second Okta password spray",
+      "description": "An agentic offensive framework, or AOF, works through the customer portal and its identity providers at machine speed. Modelled on the Wiz Research report ARTEX in the Wild of 22 October 2026. No sign-in succeeds and no customer data is reached. Stage 1: one address requests a missing path as a baseline, downloads source maps, config.json, env.js, and the Swagger document from the Cymbal Fintech customer portal, then calls 84 internal API routes by name. Stage 2: a second address sends an unsigned token and a forged Microsoft OAuth callback to 62 SSO route variants at one request per second. Stage 3: username checks and 40 password reset token calls hit the portal while 90 ForgotPassword, ResendConfirmationCode, and InitiateAuth calls hit the Cognito user pool. Stage 4: a throwaway mailbox registers, confirms, and requests another company's logins, which the portal refuses. Six Cognito SignUp calls create throwaway identities. The address is blocked and a replacement appears within minutes. Stage 5: two bursts of 1,200 Okta sign-in failures each run for 20 minutes against 64 engineers at one second intervals, each burst under its own user agent. Benign look-alikes for a sanctioned internal vulnerability scan, a release pipeline using a Python client, a monitoring probe, an engineer who mistypes a password five times, and a customer password reset sit alongside.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "AWS_CLOUDTRAIL": 167,
+        "GCP_LOADBALANCING": 942,
+        "IIS": 930,
+        "OKTA": 2482
+      },
+      "total_events_per_cycle": 4521,
+      "entity_log_types": {},
+      "total_entities_per_cycle": 0,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_identity_multi_source_same_source_web_recon_and_identity_attack",
+          "rule_id": "ru_61b0a757-707f-40f1-9ac8-8acaf13075a7",
+          "tactics": [
+            "TA0043",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Reconnaissance",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1595.002",
+            "T1110.003"
+          ],
+          "technique_names": [
+            "Vulnerability Scanning",
+            "Password Spraying"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_identity_okta_metronomic_password_spray",
+          "rule_id": "ru_d6dac0f8-3ce1-46d8-8236-a7d96b487449",
+          "tactics": [
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1110.003"
+          ],
+          "technique_names": [
+            "Password Spraying"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_web_gcplb_source_map_recon_then_api_probing",
+          "rule_id": "ru_b562c785-8709-4392-b881-6ac79b39e6da",
+          "tactics": [
+            "TA0043"
+          ],
+          "tactic_names": [
+            "Reconnaissance"
+          ],
+          "techniques": [
+            "T1594",
+            "T1595.003"
+          ],
+          "technique_names": [
+            "Search Victim-Owned Websites",
+            "Wordlist Scanning"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0043",
+        "TA0006"
+      ],
+      "mitre_techniques": [
+        "T1595.002",
+        "T1110.003",
+        "T1594",
+        "T1595.003"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AOF_AGENTIC_IDENTITY_PROBING/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AOF_AGENTIC_IDENTITY_PROBING/cycle_02"
+    },
+    {
+      "use_case_id": "EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "EXECUTIVE_BEC_FRAUD",
+      "category": "Executive BEC & Financial Wire Fraud",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 10",
+      "top_10_risk_ids": [
+        "RISK_10"
+      ],
+      "related_risk_ids": [],
+      "headline": "Executive impersonation, hidden Gmail forwarding, and a $14.85M SWIFT settlement change",
+      "description": "An executive impersonation email reaches bola.e. The ToogleBox Recall OAuth app is authorized, an out-of-domain forwarding rule is created, Alert Center alerts are deleted, and a BigQuery UPDATE alters a $14,850,000 SWIFT wire settlement.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Custom SOAR Playbooks",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [
+        "Workspace ToogleBox Recall OAuth Application Authorized (ur_8520d10f)",
+        "Google Workspace Email Settings Created (ur_36b55b20)",
+        "Google Workspace Alert Center Alert Deletion (ur_7c4b9e12)",
+        "Gcp Emailforwardingoutofdomain (ur_7ebc601c)"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 3,
+        "GMAIL_LOGS": 2,
+        "WORKSPACE_ACTIVITY": 6
+      },
+      "total_events_per_cycle": 11,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 1,
+        "GCP_IAM_CONTEXT": 1,
+        "WINDOWS_AD": 8,
+        "WORKSPACE_USERS": 4
+      },
+      "total_entities_per_cycle": 14,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_fraud_gcp_unauthorized_swift_wire_settlement_change",
+          "rule_id": "ru_c26ffc1f-a64c-4b40-a7e0-a9b9dd30be97",
+          "tactics": [
+            "TA0009",
+            "TA0006",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Credential Access",
+            "Impact"
+          ],
+          "techniques": [
+            "T1114.003",
+            "T1555.006",
+            "T1565.001"
+          ],
+          "technique_names": [
+            "Email Forwarding Rule",
+            "Cloud Secrets Management Stores",
+            "Stored Data Manipulation"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_fraud_gmail_executive_impersonation_and_forwarding_rule",
+          "rule_id": "ru_bb1e72bb-0250-416b-98d5-94c089811ecd",
+          "tactics": [
+            "TA0001",
+            "TA0005",
+            "TA0003",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Stealth",
+            "Persistence",
+            "Collection"
+          ],
+          "techniques": [
+            "T1566.002",
+            "T1684.002",
+            "T1114.003",
+            "T1098"
+          ],
+          "technique_names": [
+            "Spearphishing Link",
+            "Email Spoofing",
+            "Email Forwarding Rule",
+            "Account Manipulation"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_fraud_workspace_message_recall_and_alert_center_evasion",
+          "rule_id": "ru_a2b4fe93-6ef5-45c8-b4ad-63ee7a001b53",
+          "tactics": [
+            "TA0003",
+            "TA0112"
+          ],
+          "tactic_names": [
+            "Persistence",
+            "Defense Impairment"
+          ],
+          "techniques": [
+            "T1671",
+            "T1685.002"
+          ],
+          "technique_names": [
+            "Cloud Application Integration",
+            "Disable or Modify Cloud Log"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0009",
+        "TA0006",
+        "TA0040",
+        "TA0001",
+        "TA0005",
+        "TA0003",
+        "TA0112"
+      ],
+      "mitre_techniques": [
+        "T1114.003",
+        "T1555.006",
+        "T1565.001",
+        "T1566.002",
+        "T1684.002",
+        "T1098",
+        "T1671",
+        "T1685.002"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD/cycle_02"
+    },
+    {
+      "use_case_id": "AZURE_ADMIN_COMPROMISE",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "IDENTITY_SOCIAL_ENG",
+      "category": "Identity & Social Engineering",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 2, 5",
+      "top_10_risk_ids": [
+        "RISK_02",
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "Entra ID MFA fatigue, NSG modification, and endpoint archive exfiltration",
+      "description": "Entra ID, CrowdStrike, and Sysmon events for admin cruz.f on cym-hq-adm-001. MFA fatigue is followed by network security group modifications, then the endpoint stages an archive and sends it out with curl.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Custom SOAR Playbooks",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "AZURE_AD": 44,
+        "CS_EDR": 31,
+        "WINDOWS_SYSMON": 31
+      },
+      "total_events_per_cycle": 106,
+      "entity_log_types": {
+        "WINDOWS_AD": 11,
+        "WORKSPACE_USERS": 6
+      },
+      "total_entities_per_cycle": 17,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_endpoint_edr_tar_archive_staging_and_curl_exfil",
+          "rule_id": "ru_88d0044c-7967-4a11-b615-18eecd7ffd58",
+          "tactics": [
+            "TA0009",
+            "TA0010",
+            "TA0005"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Exfiltration",
+            "Stealth"
+          ],
+          "techniques": [
+            "T1560.001",
+            "T1041",
+            "T1070.004"
+          ],
+          "technique_names": [
+            "Archive via Utility",
+            "Exfiltration Over C2 Channel",
+            "File Deletion"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_azure_entra_mfa_fatigue_then_nsg_modification",
+          "rule_id": "ru_6eff8164-5307-4962-b403-499c1a34d9e4",
+          "tactics": [
+            "TA0006",
+            "TA0112"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Defense Impairment"
+          ],
+          "techniques": [
+            "T1621",
+            "T1686.001"
+          ],
+          "technique_names": [
+            "Multi-Factor Authentication Request Generation",
+            "Cloud Firewall"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_azure_hybrid_admin_compromise_composite",
+          "rule_id": "ru_78cb3412-eda0-4a4c-b275-5c9e9d8ef76a",
+          "tactics": [
+            "TA0006",
+            "TA0112",
+            "TA0009",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Defense Impairment",
+            "Collection",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1621",
+            "T1686.001",
+            "T1560.001",
+            "T1041"
+          ],
+          "technique_names": [
+            "Multi-Factor Authentication Request Generation",
+            "Cloud Firewall",
+            "Archive via Utility",
+            "Exfiltration Over C2 Channel"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0009",
+        "TA0010",
+        "TA0005",
+        "TA0006",
+        "TA0112"
+      ],
+      "mitre_techniques": [
+        "T1560.001",
+        "T1041",
+        "T1070.004",
+        "T1621",
+        "T1686.001"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AZURE_ADMIN_COMPROMISE/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AZURE_ADMIN_COMPROMISE/cycle_02"
+    },
+    {
+      "use_case_id": "IMPOSSIBLE_TRAVEL",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "IDENTITY_SOCIAL_ENG",
+      "category": "Identity & Social Engineering",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 5",
+      "top_10_risk_ids": [
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "Impossible travel login with OAuth grant and Drive downloads",
+      "description": "Workspace logins for kalani.p arrive from distant locations inside an implausible interval. The second session authorizes an OAuth client and downloads files from Drive.",
+      "demo_tracks": [
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks",
+        "Native Dashboards"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "WORKSPACE_ACTIVITY": 13
+      },
+      "total_events_per_cycle": 13,
+      "entity_log_types": {
+        "WINDOWS_AD": 10,
+        "WORKSPACE_USERS": 6
+      },
+      "total_entities_per_cycle": 16,
+      "custom_rules_count": 2,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_identity_workspace_impossible_travel_oauth_then_drive_exfil",
+          "rule_id": "ru_b2ae9784-7085-41a9-ae00-72cecc62c60c",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005",
+            "TA0006",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth",
+            "Credential Access",
+            "Collection"
+          ],
+          "techniques": [
+            "T1078.004",
+            "T1528",
+            "T1213.002"
+          ],
+          "technique_names": [
+            "Cloud Accounts",
+            "Steal Application Access Token",
+            "Sharepoint"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_workspace_impossible_travel_sso",
+          "rule_id": "ru_9fd123d8-7a48-4bf5-b47b-8c770ec09659",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth"
+          ],
+          "techniques": [
+            "T1078.004"
+          ],
+          "technique_names": [
+            "Cloud Accounts"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0001",
+        "TA0003",
+        "TA0004",
+        "TA0005",
+        "TA0006",
+        "TA0009"
+      ],
+      "mitre_techniques": [
+        "T1078.004",
+        "T1528",
+        "T1213.002"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/IMPOSSIBLE_TRAVEL/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/IMPOSSIBLE_TRAVEL/cycle_02"
+    },
+    {
+      "use_case_id": "SUSPECTED_COMPROMISED_USER",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "IDENTITY_SOCIAL_ENG",
+      "category": "Identity & Social Engineering",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 5",
+      "top_10_risk_ids": [
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "Suspicious Workspace login, Drive mass download, and Chrome extension install",
+      "description": "Workspace and Chrome Management events for dana.h on cym-bnk-ws-006. A suspicious login is followed by a mass Drive download, and Chrome records a browser extension install and sensitive data events tied to the same user.",
+      "demo_tracks": [
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks",
+        "MITRE ATT&CK Matrix"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "CHROME_MANAGEMENT": 6,
+        "WORKSPACE_ACTIVITY": 12
+      },
+      "total_events_per_cycle": 18,
+      "entity_log_types": {
+        "WINDOWS_AD": 10,
+        "WORKSPACE_USERS": 6
+      },
+      "total_entities_per_cycle": 16,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_browser_workspace_malware_file_download",
+          "rule_id": "ru_4805deaf-d6a1-4413-a271-8dc2cfe718c7",
+          "tactics": [
+            "TA0001",
+            "TA0002"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Execution"
+          ],
+          "techniques": [
+            "T1566.002",
+            "T1204.002"
+          ],
+          "technique_names": [
+            "Spearphishing Link",
+            "Malicious File"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_identity_multi_source_workspace_login_to_chrome_killchain",
+          "rule_id": "ru_3d7b0d00-f0ca-42d6-80cb-349866732eaf",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005",
+            "TA0009",
+            "TA0010"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth",
+            "Collection",
+            "Exfiltration"
+          ],
+          "techniques": [
+            "T1078.004",
+            "T1213.002",
+            "T1176",
+            "T1567"
+          ],
+          "technique_names": [
+            "Cloud Accounts",
+            "Sharepoint",
+            "Software Extensions",
+            "Exfiltration Over Web Service"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_identity_workspace_suspicious_login_then_drive_mass_download",
+          "rule_id": "ru_d0c3563e-9ed9-40e3-a82a-0ea83a8852a0",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth",
+            "Collection"
+          ],
+          "techniques": [
+            "T1078.004",
+            "T1213.002"
+          ],
+          "technique_names": [
+            "Cloud Accounts",
+            "Sharepoint"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0001",
+        "TA0002",
+        "TA0003",
+        "TA0004",
+        "TA0005",
+        "TA0009",
+        "TA0010"
+      ],
+      "mitre_techniques": [
+        "T1566.002",
+        "T1204.002",
+        "T1078.004",
+        "T1213.002",
+        "T1176",
+        "T1567"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/SUSPECTED_COMPROMISED_USER/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/SUSPECTED_COMPROMISED_USER/cycle_02"
+    },
+    {
+      "use_case_id": "EDR_DETECTION",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "ENDPOINT_RMM_BROKER",
+      "category": "Endpoint, RMM & Access-Broker Intrusion",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "No 2026 Top 10 risk fit",
+      "top_10_risk_ids": [],
+      "related_risk_ids": [],
+      "headline": "Macro dropper to Chrome credential access and a rogue GCP service account",
+      "description": "Seven log sources around kim.s on cym-bnk-ws-014: CrowdStrike, Tanium, Zscaler, DHCP, Windows events, Cloud Audit, and Workspace. A macro leads to an executable download, the Chrome Login Data store is accessed, and a rogue GCP service account is created.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Custom SOAR Playbooks",
+        "GTI & Mandiant Pivot"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "CS_EDR": 14,
+        "GCP_CLOUDAUDIT": 2,
+        "TANIUM_TH": 4,
+        "WINDOWS_DHCP": 4,
+        "WINEVTLOG": 4,
+        "WORKSPACE_ACTIVITY": 2,
+        "ZSCALER_WEBPROXY": 6
+      },
+      "total_events_per_cycle": 36,
+      "entity_log_types": {
+        "WINDOWS_AD": 11,
+        "WORKSPACE_USERS": 7
+      },
+      "total_entities_per_cycle": 18,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_endpoint_crowdstrike_excel_spawned_downloaded_executable",
+          "rule_id": "ru_206d6ef8-8ea4-44e8-aae7-70ae491a5fcb",
+          "tactics": [
+            "TA0002"
+          ],
+          "tactic_names": [
+            "Execution"
+          ],
+          "techniques": [
+            "T1204.002"
+          ],
+          "technique_names": [
+            "Malicious File"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_endpoint_crowdstrike_macro_dropper_chrome_credential_access",
+          "rule_id": "ru_796f9e1e-7f53-4f0e-8cf4-a4fbf1548e7c",
+          "tactics": [
+            "TA0002",
+            "TA0006",
+            "TA0011"
+          ],
+          "tactic_names": [
+            "Execution",
+            "Credential Access",
+            "Command and Control"
+          ],
+          "techniques": [
+            "T1204.002",
+            "T1555.003",
+            "T1071.004"
+          ],
+          "technique_names": [
+            "Malicious File",
+            "Credentials from Web Browsers",
+            "DNS"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_endpoint_multi_source_endpoint_to_gcp_rogue_service_account",
+          "rule_id": "ru_1201843c-f4d9-4d28-911c-09ee175de563",
+          "tactics": [
+            "TA0002",
+            "TA0006",
+            "TA0003"
+          ],
+          "tactic_names": [
+            "Execution",
+            "Credential Access",
+            "Persistence"
+          ],
+          "techniques": [
+            "T1204.002",
+            "T1555.003",
+            "T1136.003"
+          ],
+          "technique_names": [
+            "Malicious File",
+            "Credentials from Web Browsers",
+            "Cloud Account"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0002",
+        "TA0006",
+        "TA0011",
+        "TA0003"
+      ],
+      "mitre_techniques": [
+        "T1204.002",
+        "T1555.003",
+        "T1071.004",
+        "T1136.003"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EDR_DETECTION/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EDR_DETECTION/cycle_02"
+    },
+    {
+      "use_case_id": "CRYPTOCURRENCY_MINING",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "RANSOMWARE_COMPUTE",
+      "category": "Ransomware Recovery Denial & Compute Abuse",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "No 2026 Top 10 risk fit",
+      "top_10_risk_ids": [],
+      "related_risk_ids": [],
+      "headline": "XMRig on a build server with driver load and event log clearing",
+      "description": "On cym-fin-win-build01, XMRig is installed with persistence, a driver is loaded, and the Security event log is cleared with EventID 1102. An SCC finding reports the cryptocurrency mining from the cloud side.",
+      "demo_tracks": [
+        "Custom SOAR Playbooks",
+        "MITRE ATT&CK Matrix",
+        "Native Dashboards"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_SECURITYCENTER_THREAT": 1,
+        "WINDOWS_SYSMON": 13,
+        "WINEVTLOG": 50
+      },
+      "total_events_per_cycle": 64,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 3,
+        "GCP_IAM_CONTEXT": 2,
+        "WORKSPACE_USERS": 6
+      },
+      "total_entities_per_cycle": 11,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_cloud_multi_source_cryptominer_then_audit_log_cleared",
+          "rule_id": "ru_0045b4bc-b45d-4c89-8ada-6f038a791828",
+          "tactics": [
+            "TA0040",
+            "TA0112",
+            "TA0005"
+          ],
+          "tactic_names": [
+            "Impact",
+            "Defense Impairment",
+            "Stealth"
+          ],
+          "techniques": [
+            "T1496",
+            "T1685.005",
+            "T1070"
+          ],
+          "technique_names": [
+            "Resource Hijacking",
+            "Clear Windows Event Logs",
+            "Indicator Removal"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_cloud_scc_vmtd_cryptocurrency_mining",
+          "rule_id": "ru_2c7f8cab-c054-41db-89c7-6653b33c465d",
+          "tactics": [
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Impact"
+          ],
+          "techniques": [
+            "T1496"
+          ],
+          "technique_names": [
+            "Resource Hijacking"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_endpoint_sysmon_cryptominer_persistence_and_driver_load",
+          "rule_id": "ru_3a0d3e0f-9af6-43d6-afac-4d82cf8819b9",
+          "tactics": [
+            "TA0040",
+            "TA0003",
+            "TA0004"
+          ],
+          "tactic_names": [
+            "Impact",
+            "Persistence",
+            "Privilege Escalation"
+          ],
+          "techniques": [
+            "T1496",
+            "T1547.001",
+            "T1068"
+          ],
+          "technique_names": [
+            "Resource Hijacking",
+            "Registry Run Keys / Startup Folder",
+            "Exploitation for Privilege Escalation"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0040",
+        "TA0112",
+        "TA0005",
+        "TA0003",
+        "TA0004"
+      ],
+      "mitre_techniques": [
+        "T1496",
+        "T1685.005",
+        "T1070",
+        "T1547.001",
+        "T1068"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/CRYPTOCURRENCY_MINING/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/CRYPTOCURRENCY_MINING/cycle_02"
+    },
+    {
+      "use_case_id": "GITHUB",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "SUPPLY_CHAIN_REPO",
+      "category": "Supply Chain, OAuth & Code Repository Abuse",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 6, 9",
+      "top_10_risk_ids": [
+        "RISK_06",
+        "RISK_09"
+      ],
+      "related_risk_ids": [],
+      "headline": "PAT grant, mass private repo clones, and audit control tampering",
+      "description": "GitHub audit logs for org cymbal-dev and user yuri.l. A personal access token is granted and followed by mass git.clone of private repositories, an SSH key is added, secret scanning is disabled, and the audit log stream is destroyed.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Native Dashboards",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GITHUB": 39
+      },
+      "total_events_per_cycle": 39,
+      "entity_log_types": {
+        "WORKSPACE_USERS": 8
+      },
+      "total_entities_per_cycle": 8,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_code_github_audit_stream_destroyed_and_auth_controls_disabled",
+          "rule_id": "ru_fa5daab1-43a3-4cdf-8eaa-ce63fe31eace",
+          "tactics": [
+            "TA0112",
+            "TA0003",
+            "TA0005",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Defense Impairment",
+            "Persistence",
+            "Stealth",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1685.002",
+            "T1556"
+          ],
+          "technique_names": [
+            "Disable or Modify Cloud Log",
+            "Modify Authentication Process"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_code_github_pat_granted_then_mass_private_repo_clones",
+          "rule_id": "ru_18b1265c-a0d5-40f3-a20e-71acd3387e19",
+          "tactics": [
+            "TA0009",
+            "TA0003",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Collection",
+            "Persistence",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1213.003",
+            "T1098.001",
+            "T1552.001"
+          ],
+          "technique_names": [
+            "Code Repositories",
+            "Additional Cloud Credentials",
+            "Credentials In Files"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_code_github_secret_scanning_disabled_and_ssh_key_persistence",
+          "rule_id": "ru_cc91a0df-f47c-4513-b04f-1bcc3086aa78",
+          "tactics": [
+            "TA0112",
+            "TA0003",
+            "TA0005"
+          ],
+          "tactic_names": [
+            "Defense Impairment",
+            "Persistence",
+            "Stealth"
+          ],
+          "techniques": [
+            "T1685",
+            "T1629.003",
+            "T1098.004"
+          ],
+          "technique_names": [
+            "Disable or Modify Tools",
+            "Disable or Modify Tools",
+            "SSH Authorized Keys"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0112",
+        "TA0003",
+        "TA0005",
+        "TA0006",
+        "TA0009"
+      ],
+      "mitre_techniques": [
+        "T1685.002",
+        "T1556",
+        "T1213.003",
+        "T1098.001",
+        "T1552.001",
+        "T1685",
+        "T1629.003",
+        "T1098.004"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/GITHUB/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/GITHUB/cycle_02"
+    },
+    {
+      "use_case_id": "GCP",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "EDGE_CLOUD_POSTURE",
+      "category": "Edge Footholds & Multi-Cloud Control Plane",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 5",
+      "top_10_risk_ids": [
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "Event Threat Detection disabled, public exposure, and KMS key destruction",
+      "description": "Cloud Audit logs for mahan.a in Cymbal Bank. Event Threat Detection and other services are disabled, org policy guardrails are removed, a resource is exposed to allUsers, and KMS key versions are destroyed.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Native Dashboards",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 18
+      },
+      "total_events_per_cycle": 18,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 1,
+        "GCP_IAM_CONTEXT": 1,
+        "WINDOWS_AD": 8,
+        "WORKSPACE_USERS": 4
+      },
+      "total_entities_per_cycle": 14,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_cloud_gcp_kms_key_destruction_extortion",
+          "rule_id": "ru_b00e567e-64fc-461a-b70f-a1fd85cfe493",
+          "tactics": [
+            "TA0006",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Impact"
+          ],
+          "techniques": [
+            "T1552.004",
+            "T1485",
+            "T1490"
+          ],
+          "technique_names": [
+            "Private Keys",
+            "Data Destruction",
+            "Inhibit System Recovery"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_cloud_gcp_public_exposure_and_iam_guardrail_deletion",
+          "rule_id": "ru_09f4d176-0751-415d-8c43-59b7b0c94e6d",
+          "tactics": [
+            "TA0112",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Defense Impairment",
+            "Collection"
+          ],
+          "techniques": [
+            "T1686.001",
+            "T1530"
+          ],
+          "technique_names": [
+            "Cloud Firewall",
+            "Data from Cloud Storage"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_cloud_gcp_threat_detection_and_service_disable",
+          "rule_id": "ru_8a4d11bb-b904-4e2d-86bd-4ee5ac1487fd",
+          "tactics": [
+            "TA0112"
+          ],
+          "tactic_names": [
+            "Defense Impairment"
+          ],
+          "techniques": [
+            "T1685",
+            "T1629.003",
+            "T1685.002"
+          ],
+          "technique_names": [
+            "Disable or Modify Tools",
+            "Disable or Modify Tools",
+            "Disable or Modify Cloud Log"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0006",
+        "TA0040",
+        "TA0112",
+        "TA0009"
+      ],
+      "mitre_techniques": [
+        "T1552.004",
+        "T1485",
+        "T1490",
+        "T1686.001",
+        "T1530",
+        "T1685",
+        "T1629.003",
+        "T1685.002"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/GCP/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/GCP/cycle_02"
+    },
+    {
+      "use_case_id": "AWS",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "EDGE_CLOUD_POSTURE",
+      "category": "Edge Footholds & Multi-Cloud Control Plane",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 5",
+      "top_10_risk_ids": [
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "IAM privilege escalation, MFA deactivation, and GuardDuty findings",
+      "description": "CloudTrail, GuardDuty, and WAF logs for the Cymbal Fintech AWS estate. IAM policies are attached to escalate privilege, an MFA device is deactivated, CloudTrail logging is stopped, a bucket is deleted, and GuardDuty reports DNS-based C2 and instance credential exfiltration.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Native Dashboards",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "AWS_CLOUDTRAIL": 371,
+        "AWS_WAF": 1,
+        "GUARDDUTY": 62
+      },
+      "total_events_per_cycle": 434,
+      "entity_log_types": {
+        "WORKSPACE_USERS": 12
+      },
+      "total_entities_per_cycle": 12,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_cloud_aws_defense_evasion_and_data_destruction",
+          "rule_id": "ru_483b4cbf-8330-40b3-bf17-7a7aeed09e89",
+          "tactics": [
+            "TA0112",
+            "TA0010",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Defense Impairment",
+            "Exfiltration",
+            "Impact"
+          ],
+          "techniques": [
+            "T1685.002",
+            "T1537",
+            "T1485"
+          ],
+          "technique_names": [
+            "Disable or Modify Cloud Log",
+            "Transfer Data to Cloud Account",
+            "Data Destruction"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_cloud_aws_iam_privesc_then_mfa_deactivation",
+          "rule_id": "ru_3d412dca-a5c1-452a-8999-1a45bc619b85",
+          "tactics": [
+            "TA0003",
+            "TA0004",
+            "TA0006",
+            "TA0112"
+          ],
+          "tactic_names": [
+            "Persistence",
+            "Privilege Escalation",
+            "Credential Access",
+            "Defense Impairment"
+          ],
+          "techniques": [
+            "T1098.001",
+            "T1098.003",
+            "T1556.006"
+          ],
+          "technique_names": [
+            "Additional Cloud Credentials",
+            "Additional Cloud Roles",
+            "Multi-Factor Authentication"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_cloud_guardduty_c2_and_credential_exfiltration",
+          "rule_id": "ru_3829f6ba-0df1-4ee7-b7c1-6736b54defe9",
+          "tactics": [
+            "TA0006",
+            "TA0011",
+            "TA0010",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Command and Control",
+            "Exfiltration",
+            "Impact"
+          ],
+          "techniques": [
+            "T1552.005",
+            "T1071.004",
+            "T1048",
+            "T1496"
+          ],
+          "technique_names": [
+            "Cloud Instance Metadata API",
+            "DNS",
+            "Exfiltration Over Alternative Protocol",
+            "Resource Hijacking"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0112",
+        "TA0010",
+        "TA0040",
+        "TA0003",
+        "TA0004",
+        "TA0006",
+        "TA0011"
+      ],
+      "mitre_techniques": [
+        "T1685.002",
+        "T1537",
+        "T1485",
+        "T1098.001",
+        "T1098.003",
+        "T1556.006",
+        "T1552.005",
+        "T1071.004",
+        "T1048",
+        "T1496"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AWS/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AWS/cycle_02"
+    },
+    {
+      "use_case_id": "CDIR",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "EDGE_CLOUD_POSTURE",
+      "category": "Edge Footholds & Multi-Cloud Control Plane",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 5",
+      "top_10_risk_ids": [
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "IAM discovery, VPC-SC evasion, GKE escalation, and data export",
+      "description": "SCC threat and misconfiguration findings with Cloud Audit logs for rosario.f and nur.c. IAM discovery and service perimeter changes are followed by a GKE cluster-admin binding, cluster destruction, and BigQuery and Cloud SQL exports.",
+      "demo_tracks": [
+        "Native Dashboards",
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 10,
+        "GCP_SECURITYCENTER_MISCONFIGURATION": 2,
+        "GCP_SECURITYCENTER_THREAT": 28
+      },
+      "total_events_per_cycle": 40,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 1,
+        "GCP_DLP_CONTEXT": 2,
+        "GCP_IAM_CONTEXT": 1,
+        "WINDOWS_AD": 10,
+        "WORKSPACE_USERS": 5
+      },
+      "total_entities_per_cycle": 19,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_cloud_scc_bigquery_and_cloudsql_exfiltration",
+          "rule_id": "ru_924af31a-7388-4a74-a23b-1902886982f3",
+          "tactics": [
+            "TA0010",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Exfiltration",
+            "Impact"
+          ],
+          "techniques": [
+            "T1567.002",
+            "T1485"
+          ],
+          "technique_names": [
+            "Exfiltration to Cloud Storage",
+            "Data Destruction"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_cloud_scc_gke_rbac_escalation_and_cluster_destruction",
+          "rule_id": "ru_af9c6ae3-811e-48c2-a3e9-3ff412bab970",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005",
+            "TA0006",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth",
+            "Credential Access",
+            "Impact"
+          ],
+          "techniques": [
+            "T1078.004",
+            "T1552.007",
+            "T1485"
+          ],
+          "technique_names": [
+            "Cloud Accounts",
+            "Container API",
+            "Data Destruction"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_cloud_scc_iam_discovery_and_vpcsc_evasion",
+          "rule_id": "ru_c4a53f73-b94c-4c88-9431-69555d7b52ce",
+          "tactics": [
+            "TA0007",
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005",
+            "TA0112",
+            "TA0006",
+            "TA0011"
+          ],
+          "tactic_names": [
+            "Discovery",
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth",
+            "Defense Impairment",
+            "Credential Access",
+            "Command and Control"
+          ],
+          "techniques": [
+            "T1069.003",
+            "T1078.004",
+            "T1556",
+            "T1090.003"
+          ],
+          "technique_names": [
+            "Cloud Groups",
+            "Cloud Accounts",
+            "Modify Authentication Process",
+            "Multi-hop Proxy"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0010",
+        "TA0040",
+        "TA0001",
+        "TA0003",
+        "TA0004",
+        "TA0005",
+        "TA0006",
+        "TA0007",
+        "TA0112",
+        "TA0011"
+      ],
+      "mitre_techniques": [
+        "T1567.002",
+        "T1485",
+        "T1078.004",
+        "T1552.007",
+        "T1069.003",
+        "T1556",
+        "T1090.003"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/CDIR/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/CDIR/cycle_02"
+    },
+    {
+      "use_case_id": "EXFILTRATION",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "EDGE_CLOUD_POSTURE",
+      "category": "Edge Footholds & Multi-Cloud Control Plane",
+      "business_unit": "Cymbal Bank",
+      "siem_namespace": "cymbal-bank",
+      "soar_environment": "Cymbal Bank",
+      "risk_2026": "2026 risks: 9",
+      "top_10_risk_ids": [
+        "RISK_09"
+      ],
+      "related_risk_ids": [],
+      "headline": "Leaked key ScoutSuite recon, BigQuery export, and rogue miner instances",
+      "description": "SCC findings, Cloud Audit, and Gmail logs for rosario.f. A leaked service account key drives ScoutSuite reconnaissance, BigQuery and Cloud SQL data is exported and then deleted, and rogue Compute Engine instances are created for cryptomining.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Native Dashboards",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 5,
+        "GCP_SECURITYCENTER_THREAT": 9,
+        "GMAIL_LOGS": 1
+      },
+      "total_events_per_cycle": 15,
+      "entity_log_types": {
+        "GCP_COMPUTE_CONTEXT": 1,
+        "GCP_DLP_CONTEXT": 1,
+        "GCP_IAM_CONTEXT": 2,
+        "WINDOWS_AD": 10,
+        "WORKSPACE_USERS": 5
+      },
+      "total_entities_per_cycle": 19,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_bank_cloud_gcp_bigquery_cloudsql_export_then_deletion",
+          "rule_id": "ru_e243ed96-3e7a-456f-acb4-5f155205a5a5",
+          "tactics": [
+            "TA0010",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Exfiltration",
+            "Impact"
+          ],
+          "techniques": [
+            "T1567.002",
+            "T1485"
+          ],
+          "technique_names": [
+            "Exfiltration to Cloud Storage",
+            "Data Destruction"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_cloud_gcp_leaked_sa_key_and_scoutsuite_recon",
+          "rule_id": "ru_34fe8056-237d-4f5a-b7d9-efe99577db52",
+          "tactics": [
+            "TA0001",
+            "TA0003",
+            "TA0004",
+            "TA0005",
+            "TA0007"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Stealth",
+            "Discovery"
+          ],
+          "techniques": [
+            "T1078.004",
+            "T1069.003",
+            "T1098.001"
+          ],
+          "technique_names": [
+            "Cloud Accounts",
+            "Cloud Groups",
+            "Additional Cloud Credentials"
+          ]
+        },
+        {
+          "rule_name": "cymbal_bank_cloud_gcp_rogue_gce_creation_and_cryptomining",
+          "rule_id": "ru_e30ee1f6-0bc4-43c9-b495-aa8f0fd55c55",
+          "tactics": [
+            "TA0112",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Defense Impairment",
+            "Impact"
+          ],
+          "techniques": [
+            "T1578.002",
+            "T1496"
+          ],
+          "technique_names": [
+            "Create Cloud Instance",
+            "Resource Hijacking"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0010",
+        "TA0040",
+        "TA0001",
+        "TA0003",
+        "TA0004",
+        "TA0005",
+        "TA0007",
+        "TA0112"
+      ],
+      "mitre_techniques": [
+        "T1567.002",
+        "T1485",
+        "T1078.004",
+        "T1069.003",
+        "T1098.001",
+        "T1578.002",
+        "T1496"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EXFILTRATION/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/EXFILTRATION/cycle_02"
+    },
+    {
+      "use_case_id": "WORKSPACE",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "IDENTITY_SOCIAL_ENG",
+      "category": "Identity & Social Engineering",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 5",
+      "top_10_risk_ids": [
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "Super Admin escalation, authentication downgrade, and Drive label removal",
+      "description": "Workspace activity and alerts for izumi.l and jie.m. The _SEED_ADMIN_ROLE is assigned, a trusted domain is added, strong authentication enforcement is weakened, out-of-domain forwarding is set, and Drive labels are removed before files are shared externally.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Custom SOAR Playbooks",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "CHROME_MANAGEMENT": 1,
+        "GCP_CLOUDAUDIT": 1,
+        "WORKSPACE_ACTIVITY": 51,
+        "WORKSPACE_ALERTS": 5
+      },
+      "total_events_per_cycle": 58,
+      "entity_log_types": {
+        "WINDOWS_AD": 20,
+        "WORKSPACE_USERS": 10
+      },
+      "total_entities_per_cycle": 30,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_dlp_workspace_drive_label_removal_and_external_exfil",
+          "rule_id": "ru_fba9ed8c-bc26-4d1d-bdb1-f9415a00af66",
+          "tactics": [
+            "TA0010",
+            "TA0040"
+          ],
+          "tactic_names": [
+            "Exfiltration",
+            "Impact"
+          ],
+          "techniques": [
+            "T1567.002",
+            "T1485"
+          ],
+          "technique_names": [
+            "Exfiltration to Cloud Storage",
+            "Data Destruction"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_workspace_admin_role_escalation_and_domain_trust",
+          "rule_id": "ru_ce43a9b9-184e-4eb1-a18a-be96b6895ef7",
+          "tactics": [
+            "TA0003",
+            "TA0004",
+            "TA0112"
+          ],
+          "tactic_names": [
+            "Persistence",
+            "Privilege Escalation",
+            "Defense Impairment"
+          ],
+          "techniques": [
+            "T1098.003",
+            "T1484.002"
+          ],
+          "technique_names": [
+            "Additional Cloud Roles",
+            "Trust Modification"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_identity_workspace_auth_downgrade_and_external_forwarding",
+          "rule_id": "ru_344ed81b-3e56-490f-a669-6ccd43cdc91c",
+          "tactics": [
+            "TA0112",
+            "TA0003",
+            "TA0006",
+            "TA0009"
+          ],
+          "tactic_names": [
+            "Defense Impairment",
+            "Persistence",
+            "Credential Access",
+            "Collection"
+          ],
+          "techniques": [
+            "T1556",
+            "T1114.003"
+          ],
+          "technique_names": [
+            "Modify Authentication Process",
+            "Email Forwarding Rule"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0010",
+        "TA0040",
+        "TA0003",
+        "TA0004",
+        "TA0112",
+        "TA0006",
+        "TA0009"
+      ],
+      "mitre_techniques": [
+        "T1567.002",
+        "T1485",
+        "T1098.003",
+        "T1484.002",
+        "T1556",
+        "T1114.003"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/WORKSPACE/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/WORKSPACE/cycle_02"
+    },
+    {
+      "use_case_id": "MANDIANT_FRONTLINE",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "ENDPOINT_RMM_BROKER",
+      "category": "Endpoint, RMM & Access-Broker Intrusion",
+      "business_unit": "Cymbal Group HQ",
+      "siem_namespace": "cymbal-hq",
+      "soar_environment": "Cymbal Group HQ",
+      "risk_2026": "2026 risks: 3",
+      "top_10_risk_ids": [
+        "RISK_03"
+      ],
+      "related_risk_ids": [],
+      "headline": "NetSupport RAT, LOLBin proxy execution, and credential access",
+      "description": "Sysmon events on cym-hq-lt-014. A .rar.lnk lure installs NetSupport Manager with persistence, code runs through mshta, cmstp, MSBuild, rundll32, and msiexec, PuTTY keys and ntds data are accessed, and DisableRestrictedAdmin is changed.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "GTI & Mandiant Pivot",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "WINDOWS_SYSMON": 33
+      },
+      "total_events_per_cycle": 33,
+      "entity_log_types": {
+        "WINDOWS_AD": 8,
+        "WORKSPACE_USERS": 4
+      },
+      "total_entities_per_cycle": 12,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_hq_endpoint_sysmon_credential_access_and_lsa_downgrade",
+          "rule_id": "ru_39f0f99b-6631-478e-ae86-b0c0014969f6",
+          "tactics": [
+            "TA0006",
+            "TA0112",
+            "TA0003",
+            "TA0008"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Defense Impairment",
+            "Persistence",
+            "Lateral Movement"
+          ],
+          "techniques": [
+            "T1552.002",
+            "T1003.003",
+            "T1112",
+            "T1550.002"
+          ],
+          "technique_names": [
+            "Credentials in Registry",
+            "NTDS",
+            "Modify Registry",
+            "Pass the Hash"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_endpoint_sysmon_lolbin_proxy_execution",
+          "rule_id": "ru_e77fa4cf-ac29-4044-97b9-1aaac2e819f2",
+          "tactics": [
+            "TA0005",
+            "TA0002"
+          ],
+          "tactic_names": [
+            "Stealth",
+            "Execution"
+          ],
+          "techniques": [
+            "T1218.005",
+            "T1218.003",
+            "T1127.001",
+            "T1218.007",
+            "T1036.003"
+          ],
+          "technique_names": [
+            "Mshta",
+            "CMSTP",
+            "MSBuild",
+            "Msiexec",
+            "Rename Legitimate Utilities"
+          ]
+        },
+        {
+          "rule_name": "cymbal_hq_endpoint_sysmon_netsupport_rat_and_persistence",
+          "rule_id": "ru_65250744-fd8d-4171-8b13-e139ba958a5c",
+          "tactics": [
+            "TA0011",
+            "TA0002",
+            "TA0003",
+            "TA0004"
+          ],
+          "tactic_names": [
+            "Command and Control",
+            "Execution",
+            "Persistence",
+            "Privilege Escalation"
+          ],
+          "techniques": [
+            "T1219",
+            "T1053.005",
+            "T1547.001",
+            "T1543.003"
+          ],
+          "technique_names": [
+            "Remote Access Tools",
+            "Scheduled Task",
+            "Registry Run Keys / Startup Folder",
+            "Windows Service"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0006",
+        "TA0112",
+        "TA0003",
+        "TA0008",
+        "TA0005",
+        "TA0002",
+        "TA0011",
+        "TA0004"
+      ],
+      "mitre_techniques": [
+        "T1552.002",
+        "T1003.003",
+        "T1112",
+        "T1550.002",
+        "T1218.005",
+        "T1218.003",
+        "T1127.001",
+        "T1218.007",
+        "T1036.003",
+        "T1219",
+        "T1053.005",
+        "T1547.001",
+        "T1543.003"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/MANDIANT_FRONTLINE/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/MANDIANT_FRONTLINE/cycle_02"
+    },
+    {
+      "use_case_id": "LINUX",
+      "tier": "Tier 2 Evergreen",
+      "category_id": "ENDPOINT_RMM_BROKER",
+      "category": "Endpoint, RMM & Access-Broker Intrusion",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "No 2026 Top 10 risk fit",
+      "top_10_risk_ids": [],
+      "related_risk_ids": [],
+      "headline": "SUID recon, su brute force, sudoers tampering, and cron C2",
+      "description": "Auditd, syslog, and DHCP logs for host cym-fin-mbp-015. SUID binary discovery is followed by repeated pam_unix su failures and a root escalation, /etc/sudoers is modified, and a root cron job fetches from a C2 with curl.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "Custom SOAR Playbooks",
+        "UEBA & Gemini Triage"
+      ],
+      "curated_detections": [],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "AUDITD": 9,
+        "INFOBLOX_DHCP": 2,
+        "NIX_SYSTEM": 13
+      },
+      "total_events_per_cycle": 24,
+      "entity_log_types": {
+        "WORKSPACE_USERS": 4
+      },
+      "total_entities_per_cycle": 4,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_endpoint_auditd_suid_recon_and_sudoers_tampering",
+          "rule_id": "ru_a02d53f0-5eec-4fdc-b594-73319b936a91",
+          "tactics": [
+            "TA0007",
+            "TA0004"
+          ],
+          "tactic_names": [
+            "Discovery",
+            "Privilege Escalation"
+          ],
+          "techniques": [
+            "T1087.001",
+            "T1548.001",
+            "T1548.003"
+          ],
+          "technique_names": [
+            "Local Account",
+            "Setuid and Setgid",
+            "Sudo and Sudo Caching"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_endpoint_linux_cron_c2_and_sudo_group_persistence",
+          "rule_id": "ru_9446cff2-f50d-4b3c-bf46-a990d9f3f399",
+          "tactics": [
+            "TA0002",
+            "TA0003",
+            "TA0004",
+            "TA0011"
+          ],
+          "tactic_names": [
+            "Execution",
+            "Persistence",
+            "Privilege Escalation",
+            "Command and Control"
+          ],
+          "techniques": [
+            "T1053.003",
+            "T1105",
+            "T1098"
+          ],
+          "technique_names": [
+            "Cron",
+            "Ingress Tool Transfer",
+            "Account Manipulation"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_endpoint_linux_su_bruteforce_then_root_escalation",
+          "rule_id": "ru_7a9a0547-6045-4854-9818-f0a7dd2b99ca",
+          "tactics": [
+            "TA0006",
+            "TA0003",
+            "TA0004",
+            "TA0001",
+            "TA0005"
+          ],
+          "tactic_names": [
+            "Credential Access",
+            "Persistence",
+            "Privilege Escalation",
+            "Initial Access",
+            "Stealth"
+          ],
+          "techniques": [
+            "T1110.001",
+            "T1098",
+            "T1078.003"
+          ],
+          "technique_names": [
+            "Password Guessing",
+            "Account Manipulation",
+            "Local Accounts"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0007",
+        "TA0004",
+        "TA0002",
+        "TA0003",
+        "TA0011",
+        "TA0006",
+        "TA0001",
+        "TA0005"
+      ],
+      "mitre_techniques": [
+        "T1087.001",
+        "T1548.001",
+        "T1548.003",
+        "T1053.003",
+        "T1105",
+        "T1098",
+        "T1110.001",
+        "T1078.003"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/LINUX/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/LINUX/cycle_02"
+    }
+  ]
+}

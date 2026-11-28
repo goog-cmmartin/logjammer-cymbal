@@ -1,0 +1,51 @@
+{
+  "use_case": "EDGE_DEVICE_ZERO_DAY_INTRUSION",
+  "cycle": "cycle_02",
+  "salt": "7F9482",
+  "business_unit": "cymbal-bank",
+  "soar_environment": "Cymbal Bank",
+  "siem_namespace": "cymbal-bank",
+  "scenario_start_utc": "2026-11-17T14:00:00Z",
+  "edge_gateway": {
+    "hostname": "CYM-BNK-FGT-EDGE01",
+    "devid": "FG200FT920902954",
+    "wan_ip": "203.0.113.10",
+    "mgmt_ip": "10.110.1.1",
+    "vpn_fqdn": "vpn.bank.cymbalgroup.com",
+    "role": "Internet edge firewall and SSL-VPN gateway"
+  },
+  "internal_firewall": {
+    "hostname": "CYM-BNK-PA-CORE01",
+    "serial": "013101009958",
+    "role": "Internal segmentation firewall for the ledger data plane"
+  },
+  "vpn_pool": "10.110.250.0/24",
+  "exploit_source": {
+    "ip": "193.142.148.32",
+    "country": "Bulgaria"
+  },
+  "vpn_source": {
+    "ip": "193.142.148.34",
+    "country": "Germany"
+  },
+  "rogue_admin_account": "svc-fortisync-7f9",
+  "rogue_vpn_user": "vpn-support-7f9",
+  "attacker_vpn_address": "10.110.250.52",
+  "pivot_server": {
+    "ip": "10.110.20.21",
+    "hostname": "CYM-BNK-SQL01"
+  },
+  "exfil_bytes": 2329988367,
+  "benign_lookalikes": [
+    "internal admin console login, policy edit and backup",
+    "three remote employees on the VPN",
+    "scheduled internal vulnerability scan",
+    "low and medium severity IPS blocks of internet scanning"
+  ],
+  "counts": {
+    "FORTINET_FIREWALL": 169,
+    "PAN_FIREWALL": 323,
+    "WINDOWS_AD": 8,
+    "rules": 3
+  }
+}

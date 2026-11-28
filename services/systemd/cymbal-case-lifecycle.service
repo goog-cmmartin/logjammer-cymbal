@@ -1,0 +1,9 @@
+[Unit]
+Description=Cymbal Demoverse 2026 Case Lifecycle Manager
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Documents/Projects/cymbal-demoverse-2026
+EnvironmentFile=%h/Documents/Projects/cymbal-demoverse-2026/config/env
+ExecStart=%h/Documents/Projects/cymbal-demoverse-2026/services/case_lifecycle/run_case_lifecycle_cron.sh

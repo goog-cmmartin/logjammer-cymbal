@@ -1,0 +1,48 @@
+rule cymbal_hq_identity_m365_account_takeover_to_sharepoint_exfil {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Composite detection for a Microsoft 365 account takeover. Ties an anomalous token sign-in, a new MFA method, and a bulk SharePoint download of 25 or more files to one user within 45 minutes."
+    severity = "Critical"
+    priority = "Critical"
+    tactic = "TA0006, TA0003, TA0009"
+    technique = "T1539, T1556.006, T1213.002"
+    mitre_attack_tactic = "Credential Access, Persistence, Collection"
+    mitre_attack_technique = "T1539, T1556.006, T1213.002"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $signin.metadata.base_labels.namespaces = "cymbal-hq"
+    $signin.metadata.log_type = "AZURE_AD"
+    $signin.metadata.event_type = "USER_LOGIN"
+    $signin.security_result.action = "ALLOW"
+    $signin.security_result.detection_fields["riskEventTypes_0"] = /anomalousToken/ nocase
+    $signin.target.user.email_addresses = $victim_email
+
+    $mfa.metadata.base_labels.namespaces = "cymbal-hq"
+    $mfa.metadata.log_type = "AZURE_AD_AUDIT"
+    $mfa.metadata.product_event_type = "User registered security info"
+    $mfa.security_result.action = "ALLOW"
+    $mfa.target.user.userid = $victim_email
+    $signin.metadata.event_timestamp.seconds <= $mfa.metadata.event_timestamp.seconds
+
+    $dl.metadata.base_labels.namespaces = "cymbal-hq"
+    $dl.metadata.log_type = "OFFICE_365"
+    $dl.metadata.product_event_type = "FileDownloaded"
+    $dl.target.application = "SharePoint"
+    $dl.principal.user.userid = $victim_email
+    $signin.metadata.event_timestamp.seconds <= $dl.metadata.event_timestamp.seconds
+
+  match:
+    $victim_email over 45m
+
+  outcome:
+    $risk_score = max(95)
+    $downloaded_file_count = count_distinct($dl.target.url)
+    $download_ips = array_distinct($dl.principal.ip)
+    $token_replay_ips = array_distinct($signin.principal.ip)
+    $mfa_method = array_distinct($mfa.security_result.description)
+
+  condition:
+    $signin and $mfa and $dl and $downloaded_file_count >= 25
+}

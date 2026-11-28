@@ -1,0 +1,45 @@
+{
+  "use_case": "RANSOMWARE_DOUBLE_EXTORTION_CHAIN",
+  "cycle": "cycle_02",
+  "salt": "5BE697",
+  "business_unit": "cymbal-labs",
+  "soar_environment": "Cymbal Labs",
+  "siem_namespace": "cymbal-labs",
+  "scenario_start_utc": "2026-11-18T15:00:00Z",
+  "patient_zero": {
+    "uid": "taylor.k",
+    "workstation": "CYM-LAB-OTWS-007",
+    "ip": "10.130.10.16"
+  },
+  "file_server": {
+    "hostname": "CYM-LAB-FS01",
+    "fqdn": "cym-lab-fs01.ot.labs.cymbalgroup.com",
+    "ip": "10.130.20.10",
+    "role": "Research and batch record file server"
+  },
+  "backup_server": {
+    "hostname": "CYM-LAB-BKP01",
+    "fqdn": "cym-lab-bkp01.ot.labs.cymbalgroup.com",
+    "ip": "10.130.20.12",
+    "role": "Backup and patch management server"
+  },
+  "stolen_service_account": "svc-lab-backup",
+  "remote_access_tool_path": "C:\\Users\\taylor.k\\Downloads\\Vendor_Support_Session_5BE697.exe",
+  "relay_ip": "185.220.101.64",
+  "encryptor_path": "C:\\ProgramData\\5be697.exe",
+  "encrypted_extension": ".x5be6",
+  "ransom_note": "RESTORE_FILES_5BE697.txt",
+  "encrypted_file_count": 160,
+  "benign_lookalikes": [
+    "sanctioned remote support client installed from the software share",
+    "backup job pruning the oldest shadow copy",
+    "patch deployment with PsExec from the tools folder",
+    "engineer archiving a data set and uploading to the approved bucket"
+  ],
+  "counts": {
+    "WINDOWS_SYSMON": 424,
+    "WINEVTLOG": 28,
+    "WINDOWS_AD": 16,
+    "rules": 3
+  }
+}

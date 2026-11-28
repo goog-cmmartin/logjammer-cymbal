@@ -1,0 +1,46 @@
+rule cymbal_hq_endpoint_defender_tier0_entra_connect_and_rubeus {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Correlates AzureADConnect.exe execution on Tier-0 Domain Controller CYM-HQ-DC01 with Microsoft Defender Antivirus EventID 1116/1117 detections of VirTool:MSIL/Kekeo!atmn (Rubeus) spawned by LMI_Rescue_srv.exe in Cymbal Group HQ."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0006"
+    technique = "T1558.003, T1003"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1558.003, T1003"
+    use_case = "RAT"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $entra_connect.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    $entra_connect.metadata.log_type = "WINDOWS_SYSMON"
+    $entra_connect.principal.hostname = /cym-hq-dc01/ nocase
+    (
+      $entra_connect.target.process.file.full_path = /AzureADConnect\.exe/ nocase or
+      $entra_connect.principal.process.file.full_path = /AzureADConnect\.exe/ nocase
+    )
+
+    $defender.metadata.base_labels.namespaces = $ns
+    $defender.metadata.log_type = "WINDOWS_DEFENDER_AV"
+    $defender.principal.hostname = /cym-hq-dc01/ nocase
+    (
+      $defender.metadata.product_event_type = "1116" or
+      $defender.metadata.product_event_type = "1117" or
+      $defender.metadata.product_event_type = "MALWAREPROTECTION_STATE_MALWARE_DETECTED" or
+      $defender.metadata.product_event_type = "MALWAREPROTECTION_STATE_MALWARE_ACTION_TAKEN"
+    )
+
+  match:
+    $ns over 2h
+
+  outcome:
+    $risk_score = max(95)
+    $affected_dc = array_distinct($defender.principal.hostname)
+    $threat_names = array_distinct($defender.security_result.threat_name)
+    $target_files = array_distinct($defender.target.process.file.full_path)
+
+  condition:
+    $entra_connect and $defender
+}

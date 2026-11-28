@@ -1,0 +1,79 @@
+rule cymbal_hq_identity_workspace_impossible_travel_sso {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Generates a detection for Google Workspace SAML SSO authentication activity occurring between two geographically distant locations in an unusual interval of time."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0001, TA0003, TA0004, TA0005"
+    technique = "T1078.004"
+    mitre_attack_tactic = "Initial Access, Persistence, Privilege Escalation, Stealth"
+    mitre_attack_technique = "T1078.004"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $e1.metadata.base_labels.namespaces = "cymbal-hq"
+    $e1.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $e1.metadata.event_type = "USER_LOGIN"
+    $e1.metadata.product_event_type = "login_success"
+    $user = $e1.security_result.about.email
+    $e1_lat = $e1.principal.location.region_coordinates.latitude
+    $e1_long = $e1.principal.location.region_coordinates.longitude
+
+    $e1.metadata.event_timestamp.seconds < $e2.metadata.event_timestamp.seconds
+    $e1_lat != $e2_lat
+    $e1_long != $e2_long
+
+    $e2.metadata.base_labels.namespaces = "cymbal-hq"
+    $e2.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $e2.metadata.event_type = "USER_LOGIN"
+    $e2.metadata.product_event_type = "login_success"
+    $user = $e2.security_result.about.email
+    $e2_lat = $e2.principal.location.region_coordinates.latitude
+    $e2_long = $e2.principal.location.region_coordinates.longitude
+
+    $user in %cymbal_identity_directory.email
+
+  match:
+    $user,
+    $e1_lat,
+    $e1_long,
+    $e2_lat,
+    $e2_long
+    over 4h
+
+  outcome:
+    $raw_hours = cast.as_int(
+      min(
+        ($e2.metadata.event_timestamp.seconds - $e1.metadata.event_timestamp.seconds)
+        / 3600
+      )
+    )
+    $duration_hours = if($raw_hours < 1, 1, $raw_hours)
+
+    $distance_kilometers = math.ceil(
+      max(
+        math.geo_distance(
+          $e1_long,
+          $e1_lat,
+          $e2_long,
+          $e2_lat
+        )
+      )
+      / 1000
+    )
+
+    $kph = math.ceil($distance_kilometers / $duration_hours)
+
+    $risk_score = (
+      if($kph >= 100 and $kph <= 249, 35) +
+      if($kph >= 250 and $kph <= 499, 50) +
+      if($kph >= 500 and $kph <= 999, 75) +
+      if($kph >= 1000, 90)
+    )
+
+    $risk_score_threshold = 75
+
+  condition:
+    $e1 and $e2 and $risk_score >= $risk_score_threshold
+}

@@ -1,0 +1,50 @@
+rule cymbal_bank_cloud_gcp_threat_detection_and_service_disable {
+  meta:
+    author = "Cymbal Bank Cloud Detection Engineering"
+    description = "Detects Security Command Center Event Threat Detection disablement or Cloud Audit log configuration removal followed by multiple Google Cloud API service disablements in cymbal-bank-prod."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0112"
+    technique = "T1685, T1629.003, T1685.002"
+    mitre_attack_tactic = "Defense Impairment"
+    mitre_attack_technique = "T1685, T1629.003, T1685.002, T1562.001, T1562.008"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $tamper.metadata.base_labels.namespaces = "cymbal-bank"
+    $tamper.metadata.vendor_name = "Google Cloud Platform"
+    (
+      (
+        $tamper.metadata.event_type = "RESOURCE_WRITTEN" and
+        $tamper.metadata.product_event_type = "google.cloud.securitycenter.settings.v1beta2.Settings.UpdateEventThreatDetectionSettings" and
+        any $tamper.target.resource.attribute.labels.value = "DISABLED"
+      ) or (
+        $tamper.metadata.event_type = "USER_RESOURCE_UPDATE_PERMISSIONS" and
+        $tamper.metadata.product_event_type = "SetIamPolicy" and
+        any $tamper.target.resource.attribute.labels.value = "REMOVE"
+      )
+    )
+    $tamper.principal.user.email_addresses = $admin_email
+
+    $disable.metadata.base_labels.namespaces = "cymbal-bank"
+    $disable.metadata.vendor_name = "Google Cloud Platform"
+    $disable.metadata.event_type = "USER_RESOURCE_UPDATE_CONTENT"
+    $disable.metadata.product_event_type = "google.api.serviceusage.v1.ServiceUsage.DisableService"
+    $disable.principal.user.email_addresses = $admin_email
+    $disable.target.resource.name = $disabled_service
+
+  match:
+    $admin_email over 1h
+
+  outcome:
+    $risk_score = max(92)
+    $compromised_admin = array_distinct($admin_email)
+    $source_ips = array_distinct($tamper.principal.ip)
+    $tampered_resources = array_distinct($tamper.target.resource.name)
+    $disabled_services = array_distinct($disabled_service)
+    $disabled_service_count = count_distinct($disabled_service)
+
+  condition:
+    $tamper and #disabled_service >= 3
+}

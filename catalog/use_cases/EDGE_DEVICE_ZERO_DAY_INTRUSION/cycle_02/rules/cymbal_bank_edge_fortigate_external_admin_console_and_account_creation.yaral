@@ -1,0 +1,51 @@
+rule cymbal_bank_edge_fortigate_external_admin_console_and_account_creation {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a FortiGate administrator login from a public address, followed within 30 minutes by a new admin account, a new local user, or a configuration backup from the same address on the same Cymbal device. The pattern follows exploitation of an internet-facing management or SSL-VPN interface."
+    severity = "Critical"
+    priority = "Critical"
+    tactic = "TA0001, TA0003"
+    technique = "T1190, T1136.001"
+    mitre_attack_tactic = "Initial Access, Persistence"
+    mitre_attack_technique = "T1190, T1136.001"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $change.metadata.base_labels.namespaces = "cymbal-bank"
+    $login.metadata.base_labels.namespaces = "cymbal-bank"
+    $login.metadata.log_type = "FORTINET_FIREWALL"
+    $login.metadata.event_type = "USER_LOGIN"
+    $login.security_result.action = "ALLOW"
+    $login.additional.fields["ui"] = /\(\d+\.\d+\.\d+\.\d+\)/
+    not $login.additional.fields["ui"] = /\((10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/
+    $login.target.hostname = $device
+    $login.principal.ip = $source_ip
+
+    $change.metadata.log_type = "FORTINET_FIREWALL"
+    $change.metadata.product_event_type = /^event - system/ nocase
+    (
+      (
+        $change.security_result.action_details = "Add" and
+        $change.additional.fields["cfgpath"] = /^(system\.admin|user\.local)$/
+      ) or
+      $change.security_result.action_details = "backup"
+    )
+    $change.target.hostname = $device
+    $change.principal.ip = $source_ip
+    $login.metadata.event_timestamp.seconds <= $change.metadata.event_timestamp.seconds
+
+    $device = /^CYM-/
+
+  match:
+    $device, $source_ip over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $admin_accounts_used = array_distinct($login.target.user.userid)
+    $accounts_created = array_distinct($change.target.user.userid)
+    $changes = array_distinct($change.security_result.summary)
+
+  condition:
+    $login and $change
+}

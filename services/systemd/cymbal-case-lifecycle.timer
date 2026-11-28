@@ -1,0 +1,9 @@
+[Unit]
+Description=Run Cymbal Demoverse 2026 Case Lifecycle Manager every 4 hours
+
+[Timer]
+OnCalendar=*-*-* 01,05,09,13,17,21:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

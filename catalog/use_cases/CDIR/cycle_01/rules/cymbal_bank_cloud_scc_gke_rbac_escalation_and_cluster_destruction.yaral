@@ -1,0 +1,45 @@
+rule cymbal_bank_cloud_scc_gke_rbac_escalation_and_cluster_destruction {
+  meta:
+    author = "Cymbal Bank Cloud Detection Engineering"
+    description = "Detects Security Command Center GKE RBAC privilege escalation findings correlated with Kubernetes secret patching or GKE cluster deletion in cymbal-bank-prod."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0001, TA0003, TA0004, TA0005, TA0006, TA0040"
+    technique = "T1078.004, T1552.007, T1485"
+    mitre_attack_tactic = "Initial Access, Persistence, Privilege Escalation, Stealth, Credential Access, Impact"
+    mitre_attack_technique = "T1078.004, T1552.007, T1485"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $scc_k8s.metadata.base_labels.namespaces = "cymbal-bank"
+    $scc_k8s.metadata.vendor_name = "Google"
+    $scc_k8s.metadata.product_name = "Security Command Center"
+    (
+      $scc_k8s.metadata.product_event_type = "Privilege Escalation: Creation of sensitive Kubernetes bindings" or
+      $scc_k8s.metadata.product_event_type = "Privilege Escalation: Changes to sensitive Kubernetes RBAC objects" or
+      $scc_k8s.metadata.product_event_type = "Discovery: Can get sensitive Kubernetes object check"
+    )
+    $scc_k8s.principal.user.email_addresses = $admin_email
+
+    $audit_k8s.metadata.base_labels.namespaces = "cymbal-bank"
+    $audit_k8s.metadata.vendor_name = "Google Cloud Platform"
+    (
+      $audit_k8s.metadata.product_event_type = "io.k8s.core.v1.secrets.patch" or
+      $audit_k8s.metadata.product_event_type = "google.container.v1.ClusterManager.DeleteCluster"
+    )
+    $audit_k8s.principal.user.email_addresses = $admin_email
+
+  match:
+    $admin_email over 1h
+
+  outcome:
+    $risk_score = max(94)
+    $compromised_admins = array_distinct($admin_email)
+    $gke_clusters = array_distinct($scc_k8s.target.resource.name)
+    $scc_findings = array_distinct($scc_k8s.metadata.product_event_type)
+    $audit_actions = array_distinct($audit_k8s.metadata.product_event_type)
+
+  condition:
+    $scc_k8s and $audit_k8s
+}

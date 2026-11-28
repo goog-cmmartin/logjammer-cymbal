@@ -1,0 +1,43 @@
+rule cymbal_hq_endpoint_sysmon_access_broker_to_rmm_handoff {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Detects a sub-minute (22-second) automated initial-access-broker-to-operator handoff where Ammyy Admin (AA_v3) service execution is followed within 60 seconds by LogMeIn Rescue technician console deployment in Cymbal Group HQ."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0011, TA0002, TA0008"
+    technique = "T1219, T1072"
+    mitre_attack_tactic = "Command and Control, Execution, Lateral Movement"
+    mitre_attack_technique = "T1219, T1072"
+    use_case = "RAT"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $broker_ammyy.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    $broker_ammyy.metadata.log_type = "WINDOWS_SYSMON"
+    $broker_ammyy.metadata.event_type = "PROCESS_LAUNCH"
+    $broker_ammyy.target.process.command_line = /AA_v3.*-service/ nocase
+
+    $operator_rmm.metadata.base_labels.namespaces = $ns
+    $operator_rmm.metadata.log_type = "WINDOWS_SYSMON"
+    $operator_rmm.metadata.event_type = "PROCESS_LAUNCH"
+    (
+      $operator_rmm.target.process.command_line = /LogMeInRescueTechnicianConsoleApp|LMIRTechConsole/ nocase or
+      $operator_rmm.target.process.file.full_path = /LogMeInRescueTechnicianConsoleApp|LMIRTechConsole/ nocase
+    )
+    $broker_ammyy.metadata.event_timestamp.seconds <= $operator_rmm.metadata.event_timestamp.seconds
+
+  match:
+    $ns over 5m
+
+  outcome:
+    $risk_score = max(98)
+    $broker_hosts = array_distinct($broker_ammyy.principal.hostname)
+    $operator_hosts = array_distinct($operator_rmm.principal.hostname)
+    $broker_commands = array_distinct($broker_ammyy.target.process.command_line)
+    $operator_commands = array_distinct($operator_rmm.target.process.command_line)
+
+  condition:
+    $broker_ammyy and $operator_rmm
+}

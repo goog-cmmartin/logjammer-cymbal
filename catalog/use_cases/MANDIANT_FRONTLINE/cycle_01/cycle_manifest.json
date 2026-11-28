@@ -1,0 +1,27 @@
+{
+  "use_case": "MANDIANT_FRONTLINE",
+  "cycle": "cycle_01",
+  "salt": "F8E687",
+  "business_unit": "cymbal-hq",
+  "soar_environment": "Cymbal Group HQ",
+  "siem_namespace": "cymbal-hq",
+  "ad_domain": "corp.cymbalgroup.com",
+  "netbios_domain": "CYMBAL",
+  "gcp_project_id": "cymbal-hq-corp",
+  "compromised_director": {
+    "uid": "nur.b",
+    "email": "nur.b@cymbalgroup.com",
+    "ad_sid": "S-1-5-21-3104829101-1940281102-884120501-1121",
+    "workstation": "CYM-HQ-LT-014",
+    "fqdn": "cym-hq-lt-014.corp.cymbalgroup.com",
+    "ip": "10.100.10.31"
+  },
+  "salted_artifacts": [
+    "client32_F8E687.exe",
+    "gNiJgDEiQ_F8E687",
+    "nuWF_F8E687.dll",
+    "DERPService_F8E687",
+    "evil_F8E687.exe",
+    "9286_F8E687.dll"
+  ]
+}

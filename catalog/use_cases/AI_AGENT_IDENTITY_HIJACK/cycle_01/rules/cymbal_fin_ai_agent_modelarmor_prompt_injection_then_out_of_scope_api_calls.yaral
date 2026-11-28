@@ -1,0 +1,42 @@
+rule cymbal_fin_ai_agent_modelarmor_prompt_injection_then_out_of_scope_api_calls {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a Model Armor prompt injection match on an inspect only template, followed within 30 minutes by five or more Secret Manager or IAM discovery calls from the same agent service account."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0007, TA0006"
+    technique = "T1087.004, T1555.006"
+    mitre_attack_tactic = "Discovery, Credential Access"
+    mitre_attack_technique = "T1087.004, T1555.006"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $inject.metadata.base_labels.namespaces = "cymbal-fintech"
+    $inject.metadata.log_type = "GCP_CLOUDAUDIT"
+    $inject.additional.fields["filterMatchState"] = "MATCH_FOUND"
+    $inject.additional.fields["enforcementType"] = "INSPECT_ONLY"
+    $inject.additional.fields["userIamPrincipal"] = $caller
+
+    $api.metadata.base_labels.namespaces = "cymbal-fintech"
+    $api.metadata.log_type = "GCP_CLOUDAUDIT"
+    $api.target.application = /^(secretmanager|iam|cloudresourcemanager)\.googleapis\.com$/
+    $api.metadata.product_event_type = /ListSecrets|AccessSecretVersion|ListServiceAccounts|ListServiceAccountKeys|GetIamPolicy/
+    $api.principal.user.userid = $agent
+    $caller = strings.concat("serviceAccount:", $agent)
+    $inject.metadata.event_timestamp.seconds <= $api.metadata.event_timestamp.seconds
+
+  match:
+    $agent over 30m
+
+  outcome:
+    $risk_score = max(80)
+    $model_armor_template = array_distinct($inject.additional.fields["template_id"])
+    $injected_text = array_distinct($inject.additional.fields["sanitizationInput_text"])
+    $methods_called = array_distinct($api.metadata.product_event_type)
+    $resources = array_distinct($api.target.resource.name)
+    $source_addresses = array_distinct($api.principal.ip)
+
+  condition:
+    $inject and #api >= 5
+}

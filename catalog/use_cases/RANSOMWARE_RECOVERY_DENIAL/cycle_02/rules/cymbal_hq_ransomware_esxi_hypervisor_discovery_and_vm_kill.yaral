@@ -1,0 +1,41 @@
+rule cymbal_hq_ransomware_esxi_hypervisor_discovery_and_vm_kill {
+  meta:
+    author = "Cymbal Group HQ Detection Engineering"
+    description = "Detects ESXi esxcli hypervisor version, account, and running VM process enumeration followed by firewall disablement and forced VM world-id termination in Cymbal Group HQ."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0007, TA0112, TA0002, TA0040"
+    technique = "T1673, T1686, T1675, T1529"
+    mitre_attack_tactic = "Discovery, Defense Impairment, Execution, Impact"
+    mitre_attack_technique = "T1673, T1686, T1675, T1529, T1562.004"
+    use_case = "RANSOMWARE_RECOVERY_DENIAL"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $enum.metadata.base_labels.namespaces = "cymbal-hq"
+    $enum.metadata.log_type = "AUDITD"
+    $enum.metadata.event_type = "PROCESS_LAUNCH"
+    $enum.principal.hostname = $host
+    $enum.principal.hostname != ""
+    $enum.target.process.command_line = /^esxcli\s/ nocase
+    $enum.target.process.command_line = /(version|hostname|account|process)\s(get|list)/ nocase
+
+    $kill.metadata.base_labels.namespaces = "cymbal-hq"
+    $kill.metadata.log_type = "AUDITD"
+    $kill.metadata.event_type = "PROCESS_LAUNCH"
+    $kill.principal.hostname = $host
+    $kill.target.process.command_line = /esxcli\s+vm\s+process\s+kill\s+--type=force/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = max(96)
+    $hypervisor_hosts = array_distinct($host)
+    $enum_commands = array_distinct($enum.target.process.command_line)
+    $kill_commands = array_distinct($kill.target.process.command_line)
+
+  condition:
+    $enum and $kill
+}

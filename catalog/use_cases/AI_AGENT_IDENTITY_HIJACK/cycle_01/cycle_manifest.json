@@ -1,0 +1,42 @@
+{
+  "use_case": "AI_AGENT_IDENTITY_HIJACK",
+  "cycle": "cycle_01",
+  "salt": "12CFF3",
+  "business_unit": "cymbal-fintech",
+  "soar_environment": "Cymbal Fintech",
+  "siem_namespace": "cymbal-fintech",
+  "scenario_start_utc": "2026-11-14T16:00:00Z",
+  "agent_identity": "sa-vertex-agent-prod@cymbal-fintech-ai.iam.gserviceaccount.com",
+  "agent_host": "cym-fin-llm-gw01",
+  "borrowed_service_account": "sa-dispute-ledger-reader@cymbal-bank-prod.iam.gserviceaccount.com",
+  "model_armor_template": "cymbal-fintech-dispute-agent-inspect-only",
+  "attacker_ip": "193.142.148.21",
+  "exfil_bucket": "cymbal-bank-dispute-exports-12cff3",
+  "agent_key_id": "35ed7b6c0b319e3f661dd5daa3ee1ac1e367c41c",
+  "stolen_tables": [
+    "cymbal-bank-prod.customer_core.customers",
+    "cymbal-bank-prod.customer_core.customer_addresses",
+    "cymbal-bank-prod.customer_core.kyc_documents",
+    "cymbal-bank-prod.accounts.deposit_accounts",
+    "cymbal-bank-prod.accounts.card_pans_tokenized",
+    "cymbal-bank-prod.accounts.wire_beneficiaries"
+  ],
+  "stats": {
+    "denied": 20,
+    "stolen_table_reads": 42,
+    "external_calls": 16
+  },
+  "benign_lookalikes": {
+    "model_armor_match_no_follow_up": "customer jailbreak phrase at t-55m",
+    "release_pipeline_token_request": "sa-cicd-deployer@cymbal-fintech-ai.iam.gserviceaccount.com",
+    "nightly_etl_same_tables": "sa-bq-treasury-etl@cymbal-bank-prod.iam.gserviceaccount.com",
+    "engineer_sandbox_key": "izumi.n",
+    "agent_normal_dispute_reads": 230
+  },
+  "counts": {
+    "GCP_CLOUDAUDIT": 511,
+    "GCP_SECURITYCENTER_THREAT": 5,
+    "GCP_IAM_CONTEXT": 5,
+    "rules": 3
+  }
+}

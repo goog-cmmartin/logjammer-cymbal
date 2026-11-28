@@ -1,0 +1,44 @@
+rule cymbal_bank_cloud_scc_iam_discovery_and_vpcsc_evasion {
+  meta:
+    author = "Cymbal Bank Cloud Detection Engineering"
+    description = "Detects Security Command Center Service Account self-investigation or anomalous IAM role grants correlated with VPC Service Controls perimeter modification or anonymizing proxy access in cymbal-bank-prod."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0007, TA0001, TA0003, TA0004, TA0005, TA0112, TA0006, TA0011"
+    technique = "T1069.003, T1078.004, T1556, T1090.003"
+    mitre_attack_tactic = "Discovery, Initial Access, Persistence, Privilege Escalation, Stealth, Defense Impairment, Credential Access, Command and Control"
+    mitre_attack_technique = "T1069.003, T1078.004, T1556, T1090.003"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $iam.metadata.base_labels.namespaces = "cymbal-bank"
+    $iam.metadata.vendor_name = "Google"
+    $iam.metadata.product_name = "Security Command Center"
+    (
+      $iam.metadata.product_event_type = "Discovery: Service Account Self-Investigation" or
+      $iam.metadata.product_event_type = "Persistence: IAM Anomalous Grant"
+    )
+    $iam.principal.user.email_addresses = $sa_email
+
+    $evasion.metadata.base_labels.namespaces = "cymbal-bank"
+    $evasion.metadata.vendor_name = "Google"
+    $evasion.metadata.product_name = "Security Command Center"
+    (
+      $evasion.metadata.product_event_type = "Defense Evasion: Modify VPC Service Control" or
+      $evasion.metadata.product_event_type = "Evasion: Access from Anonymizing Proxy"
+    )
+    $evasion.principal.user.email_addresses = $sa_email
+
+  match:
+    $sa_email over 1h
+
+  outcome:
+    $risk_score = max(89)
+    $service_accounts = array_distinct($sa_email)
+    $findings = array_distinct($evasion.metadata.product_event_type)
+    $caller_ips = array_distinct($evasion.principal.ip)
+
+  condition:
+    $iam and $evasion
+}

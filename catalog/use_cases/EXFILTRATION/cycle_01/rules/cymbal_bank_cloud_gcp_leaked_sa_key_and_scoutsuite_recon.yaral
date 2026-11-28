@@ -1,0 +1,56 @@
+rule cymbal_bank_cloud_gcp_leaked_sa_key_and_scoutsuite_recon {
+  meta:
+    author = "Google Cloud Security (Demoverse)"
+    description = "Detects a compromised GCP Compute Engine default service account key reported via Gmail support notification or used with Scout Suite for IAM self-investigation and rogue Editor role binding in Cymbal Bank."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0001, TA0003, TA0004, TA0005, TA0007"
+    technique = "T1078.004, T1069.003, T1098.001"
+    mitre_attack_tactic = "Initial Access, Persistence, Privilege Escalation, Stealth, Discovery"
+    mitre_attack_technique = "T1078.004, T1069.003, T1098.001"
+    scenario = "EXFILTRATION"
+    business_unit = "cymbal-bank"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $recon_or_alert.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-bank"
+    (
+      (
+        $recon_or_alert.metadata.log_type = "GMAIL_LOGS" and
+        $recon_or_alert.network.email.subject = /Compromised GCP Service Account Key: 918273645011-compute@developer\.gserviceaccount\.com/
+      ) or
+      (
+        $recon_or_alert.metadata.log_type = "GCP_SECURITYCENTER_THREAT" and
+        $recon_or_alert.metadata.product_event_type = "Discovery: Service Account Self-Investigation" and
+        $recon_or_alert.principal.user.email_addresses = "918273645011-compute@developer.gserviceaccount.com"
+      )
+    )
+
+    $iam_grant.metadata.base_labels.namespaces = $ns
+    $iam_grant.principal.user.email_addresses = "918273645011-compute@developer.gserviceaccount.com"
+    (
+      (
+        $iam_grant.metadata.log_type = "GCP_SECURITYCENTER_THREAT" and
+        $iam_grant.metadata.product_event_type = "Persistence: IAM Anomalous Grant"
+      ) or
+      (
+        $iam_grant.metadata.log_type = "GCP_CLOUDAUDIT" and
+        $iam_grant.metadata.product_event_type = "SetIamPolicy"
+      )
+    )
+
+  match:
+    $ns over 2h
+
+  outcome:
+    $risk_score = max(85)
+    $compromised_service_account = array_distinct($iam_grant.principal.user.email_addresses)
+    $attacker_ips = array_distinct($iam_grant.principal.ip)
+    $email_subjects = array_distinct($recon_or_alert.network.email.subject)
+    $scc_categories = array_distinct($iam_grant.metadata.product_event_type)
+
+  condition:
+    $recon_or_alert and $iam_grant
+}

@@ -1,0 +1,43 @@
+rule cymbal_hq_endpoint_sysmon_lolbin_proxy_execution {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Detects Mandiant Frontline signed binary proxy execution (LOLBins) chaining mshta.exe inline script execution, cmstp.exe INF bypass, MSBuildShell.csproj, msiexec remote HTTP installation, and renamed certutil (evil.exe) on a Cymbal Group HQ workstation."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0005, TA0002"
+    technique = "T1218.005, T1218.003, T1127.001, T1218.007, T1036.003"
+    mitre_attack_tactic = "Stealth, Execution"
+    mitre_attack_technique = "T1218.005, T1218.003, T1127.001, T1218.007, T1036.003"
+    use_case = "MANDIANT_FRONTLINE"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $mshta.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    $mshta.metadata.log_type = "WINDOWS_SYSMON"
+    $mshta.principal.hostname = $host
+    $mshta.target.process.command_line = /mshta.*(vbscript:|javascript:)/ nocase
+
+    $lolbin.metadata.base_labels.namespaces = $ns
+    $lolbin.metadata.log_type = "WINDOWS_SYSMON"
+    $lolbin.principal.hostname = $host
+    (
+      $lolbin.target.process.command_line = /cmstp\.exe.*\/s/ nocase or
+      $lolbin.target.process.command_line = /MSBuildShell\.csproj/ nocase or
+      $lolbin.target.process.command_line = /msiexec.*\/fV.*http/ nocase or
+      $lolbin.target.process.command_line = /\*ertut\*\.exe.*evil/ nocase
+    )
+
+  match:
+    $host over 1h
+
+  outcome:
+    $risk_score = max(90)
+    $affected_hosts = array_distinct($host)
+    $mshta_commands = array_distinct($mshta.target.process.command_line)
+    $lolbin_commands = array_distinct($lolbin.target.process.command_line)
+
+  condition:
+    $mshta and #lolbin >= 2
+}

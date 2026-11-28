@@ -1,0 +1,49 @@
+rule cymbal_labs_ransomware_sysmon_rmm_foothold_to_lsass_dump {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a remote access tool installed from a user-writable folder, followed within 30 minutes by LSASS memory access from a non-system binary or an LSASS dump file on the same host."
+    severity = "Critical"
+    priority = "Critical"
+    tactic = "TA0011, TA0006"
+    technique = "T1219, T1003.001"
+    mitre_attack_tactic = "Command and Control, Credential Access"
+    mitre_attack_technique = "T1219, T1003.001"
+    soar_environment = "Cymbal Labs"
+    siem_namespace = "cymbal-labs"
+
+  events:
+    $rmm.metadata.base_labels.namespaces = "cymbal-labs"
+    $rmm.metadata.log_type = "WINDOWS_SYSMON"
+    $rmm.metadata.event_type = "PROCESS_LAUNCH"
+    $rmm.target.process.file.full_path = /\\(Users\\[^\\]+\\(Downloads|Desktop|Documents|AppData)|ProgramData|Windows\\Temp)\\/ nocase
+    $rmm.target.process.command_line = /(--start-with-win|--install\s|anydesk|screenconnect|splashtop|atera)/ nocase
+    $rmm.principal.hostname = $host
+
+    $lsass.metadata.base_labels.namespaces = "cymbal-labs"
+    $lsass.metadata.log_type = "WINDOWS_SYSMON"
+    (
+      (
+        $lsass.metadata.event_type = "PROCESS_OPEN" and
+        $lsass.target.process.file.full_path = /\\lsass\.exe$/ nocase and
+        not $lsass.principal.process.file.full_path = /^C:\\(Windows\\System32|Program Files)/ nocase
+      ) or
+      (
+        $lsass.metadata.event_type = "FILE_CREATION" and
+        $lsass.target.file.full_path = /\\lsass[^\\]*\.dmp$/ nocase
+      )
+    )
+    $lsass.principal.hostname = $host
+    $rmm.metadata.event_timestamp.seconds <= $lsass.metadata.event_timestamp.seconds
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $remote_access_tool = array_distinct($rmm.target.process.file.full_path)
+    $dumping_process = array_distinct($lsass.principal.process.file.full_path)
+    $users = array_distinct($rmm.principal.user.userid)
+
+  condition:
+    $rmm and $lsass
+}

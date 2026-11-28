@@ -1,0 +1,47 @@
+rule cymbal_fin_ai_agent_gcp_impersonation_then_cross_project_bigquery_read {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects an agent runtime requesting an access token for another service account, followed within 30 minutes by ten or more BigQuery reads under that account outside the dispute dataset."
+    severity = "Critical"
+    priority = "Critical"
+    tactic = "TA0004, TA0009"
+    technique = "T1548.005, T1530"
+    mitre_attack_tactic = "Privilege Escalation, Collection"
+    mitre_attack_technique = "T1548.005, T1530"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $token.metadata.base_labels.namespaces = "cymbal-fintech"
+    $token.metadata.log_type = "GCP_CLOUDAUDIT"
+    $token.metadata.product_event_type = "GenerateAccessToken"
+    $token.security_result.action = "ALLOW"
+    $token.network.http.user_agent = /google-adk/
+    $token.principal.user.userid = $agent
+    $token.target.user.email_addresses = $borrowed
+    $agent != $borrowed
+
+    $read.metadata.base_labels.namespaces = "cymbal-fintech"
+    $read.metadata.log_type = "GCP_CLOUDAUDIT"
+    $read.target.application = "bigquery.googleapis.com"
+    $read.metadata.product_event_type = /JobService\.InsertJob$/
+    $read.security_result.action = "ALLOW"
+    $read.principal.user.userid = $borrowed
+    $read.principal.user.email_addresses = $agent
+    $read.target.resource.product_object_id != "treasury_core"
+    $read.target.resource.product_object_id != ""
+    $token.metadata.event_timestamp.seconds <= $read.metadata.event_timestamp.seconds
+
+  match:
+    $agent, $borrowed over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $datasets = array_distinct($read.target.resource.product_object_id)
+    $tables = array_distinct($read.target.resource.name)
+    $read_count = count_distinct($read.metadata.product_log_id)
+    $source_addresses = array_distinct($read.principal.ip)
+
+  condition:
+    $token and #read >= 10
+}

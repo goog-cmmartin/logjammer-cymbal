@@ -1,0 +1,38 @@
+rule cymbal_fin_insider_workday_resignation_then_hr_data_access {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a user who submits a resignation in Workday and then runs four or more compensation, equity, organisation or worker directory export tasks within 30 minutes."
+    severity = "Medium"
+    priority = "Medium"
+    tactic = "TA0007, TA0009"
+    technique = "T1087, T1213"
+    mitre_attack_tactic = "Discovery, Collection"
+    mitre_attack_technique = "T1087, T1213"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $resign.metadata.base_labels.namespaces = "cymbal-fintech"
+    $resign.metadata.log_type = "WORKDAY_USER_ACTIVITY"
+    $resign.metadata.product_event_type = "WRITE"
+    $resign.target.resource.name = "Submit Resignation"
+    $resign.principal.user.userid = $user
+
+    $hr.metadata.base_labels.namespaces = "cymbal-fintech"
+    $hr.metadata.log_type = "WORKDAY_USER_ACTIVITY"
+    $hr.metadata.product_event_type = "READ"
+    $hr.target.resource.name = /Compensation|Stock Grants|Bonus|Export Worker Directory|Find Workers/
+    $hr.principal.user.userid = $user
+    $resign.metadata.event_timestamp.seconds <= $hr.metadata.event_timestamp.seconds
+
+  match:
+    $user over 30m
+
+  outcome:
+    $risk_score = max(55)
+    $hr_tasks = array_distinct($hr.target.resource.name)
+    $records_viewed = array_distinct($hr.target.resource.attribute.labels["descriptor"])
+
+  condition:
+    $resign and #hr >= 4
+}

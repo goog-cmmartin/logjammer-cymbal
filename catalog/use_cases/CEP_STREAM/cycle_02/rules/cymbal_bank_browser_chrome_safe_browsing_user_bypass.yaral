@@ -1,0 +1,49 @@
+rule cymbal_bank_browser_chrome_safe_browsing_user_bypass {
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Alerts when a user bypasses a Chrome Safe Browsing phishing or dangerous download warning."
+    severity = "High"
+    tactic = "TA0001"
+    technique = "T1566.002"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1566.002"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $e.metadata.base_labels.namespaces = "cymbal-bank"
+    $e.metadata.log_type = "CHROME_MANAGEMENT"
+    (
+      $e.metadata.product_event_type = "badNavigationEvent" or
+      $e.metadata.product_event_type = "dangerousDownloadEvent" or
+      $e.metadata.product_event_type = "contentTransferEvent" or
+      $e.metadata.product_event_type = "unscannedFileEvent"
+    )
+    $e.security_result.action_details = "EVENT_RESULT_BYPASSED"
+    $e.security_result.description = $srDesc
+    $e.principal.user.email_addresses = $userid
+
+  match:
+    $userid over 5m
+
+  outcome:
+    $security_description = array_distinct($srDesc)
+    $Instances = count_distinct($userid)
+    $SuspiciousURL = array_distinct($e.target.url)
+    $principal_hostname = array_distinct($e.principal.hostname)
+    $principal_ip = array_distinct($e.principal.ip)
+    $local_device_user = array_distinct($e.principal.user.user_display_name)
+    $downloaded_files = array_distinct($e.target.file.full_path)
+    $downloaded_sha256 = array_distinct($e.target.file.sha256)
+    $risk_score = max(
+      if($e.security_result.description = "", 10) +
+      if($e.security_result.description = "THREAT_TYPE_UNSPECIFIED", 20) +
+      if($e.security_result.description = "DANGEROUS", 35) +
+      if($e.security_result.description = "UNWANTED_SOFTWARE", 40) +
+      if($e.security_result.description = "SOCIAL_ENGINEERING", 45) +
+      if($e.security_result.description = "MALWARE", 90)
+    )
+
+  condition:
+    $e
+}

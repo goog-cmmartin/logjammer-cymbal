@@ -1,0 +1,52 @@
+rule cymbal_hq_identity_azure_entra_mfa_fatigue_then_nsg_modification {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects an Entra ID MFA push-bombing attack (more than 10 denied errorCode 50074 challenges) followed by a successful login and Azure Network Security Group rule modification by the same Cymbal Group HQ administrator."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0006, TA0112"
+    technique = "T1621, T1686.001"
+    mitre_attack_tactic = "Credential Access, Defense Impairment"
+    mitre_attack_technique = "T1621, T1686.001, T1562.007"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $mfa_denied.metadata.base_labels.namespaces = "cymbal-hq"
+    $mfa_denied.metadata.log_type = "AZURE_AD"
+    $mfa_denied.metadata.event_type = "USER_LOGIN"
+    $mfa_denied.security_result.action = "BLOCK"
+    $mfa_denied.security_result.detection_fields["errorCode"] = "50074"
+    $mfa_denied.target.user.email_addresses = $admin_email
+    $mfa_denied.principal.ip = $attacker_ip
+
+    $mfa_allow.metadata.base_labels.namespaces = "cymbal-hq"
+    $mfa_allow.metadata.log_type = "AZURE_AD"
+    $mfa_allow.metadata.event_type = "USER_LOGIN"
+    $mfa_allow.security_result.action = "ALLOW"
+    $mfa_allow.target.user.email_addresses = $admin_email
+    $mfa_allow.principal.ip = $attacker_ip
+    $mfa_allow.metadata.event_timestamp.seconds >= $mfa_denied.metadata.event_timestamp.seconds
+
+    $nsg.metadata.base_labels.namespaces = "cymbal-hq"
+    $nsg.metadata.log_type = "AZURE_AD"
+    $nsg.metadata.event_type = "USER_RESOURCE_ACCESS"
+    $nsg.metadata.product_event_type = /Microsoft\.Network\/networkSecurityGroups\/securityRules\/(write|delete)/
+    $nsg.principal.user.email_addresses = $admin_email
+    $nsg.principal.ip = $attacker_ip
+    $nsg.metadata.event_timestamp.seconds >= $mfa_allow.metadata.event_timestamp.seconds
+
+    $admin_email in %cymbal_identity_directory.email
+
+  match:
+    $admin_email, $attacker_ip over 30m
+
+  outcome:
+    $risk_score = max(85)
+    $mfa_refusal_count = count_distinct($mfa_denied.metadata.product_log_id)
+    $modified_nsg_rules = array_distinct($nsg.security_result.description)
+    $target_apps = array_distinct($mfa_allow.target.application)
+
+  condition:
+    #mfa_denied > 10 and $mfa_allow and $nsg
+}

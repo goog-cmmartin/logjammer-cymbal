@@ -1,0 +1,52 @@
+rule cymbal_fin_insider_multi_source_notice_period_exfil {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a user who submits a resignation in Workday and within 45 minutes shares Google Drive files externally, pulls GitHub repositories with a personal access token and triggers a Chrome data protection rule on a file upload."
+    severity = "Critical"
+    priority = "Critical"
+    tactic = "TA0009, TA0010"
+    technique = "T1213.003, T1567.002"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1213.003, T1567.002"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $resign.metadata.base_labels.namespaces = "cymbal-fintech"
+    $resign.metadata.log_type = "WORKDAY_USER_ACTIVITY"
+    $resign.metadata.product_event_type = "WRITE"
+    $resign.target.resource.name = "Submit Resignation"
+    $resign.principal.user.userid = $user
+
+    $share.metadata.base_labels.namespaces = "cymbal-fintech"
+    $share.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $share.metadata.product_event_type = "change_document_visibility"
+    $share.target.resource.attribute.labels["visibility"] = "shared_externally"
+    $share.principal.user.email_addresses = $user
+
+    $repo.metadata.base_labels.namespaces = "cymbal-fintech"
+    $repo.metadata.log_type = "GITHUB"
+    $repo.metadata.product_event_type = /^(git\.clone|repo\.download_zip)$/
+    $repo.additional.fields["programmatic_access_type"] = "Personal access token (classic)"
+    $repo.principal.user.email_addresses = $user
+
+    $upload.metadata.base_labels.namespaces = "cymbal-fintech"
+    $upload.metadata.log_type = "CHROME_MANAGEMENT"
+    $upload.metadata.product_event_type = "sensitiveDataEvent"
+    $upload.additional.fields["trigger_type"] = "FILE_UPLOAD"
+    $upload.principal.user.email_addresses = $user
+
+  match:
+    $user over 45m
+
+  outcome:
+    $risk_score = max(95)
+    $external_recipients = array_distinct($share.target.user.email_addresses)
+    $files_shared = count_distinct($share.target.resource.product_object_id)
+    $repositories = array_distinct($repo.target.resource.name)
+    $upload_destinations = array_distinct($upload.target.url)
+    $dlp_rules = array_distinct($upload.security_result.rule_name)
+
+  condition:
+    $resign and $share and #repo >= 10 and $upload
+}

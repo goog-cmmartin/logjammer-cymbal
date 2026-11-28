@@ -1,0 +1,43 @@
+rule cymbal_bank_identity_multi_source_workspace_login_to_chrome_killchain {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Multi-source composite detection correlating Google Workspace Drive sensitive file harvesting and Chrome MALWARE_TRANSFER with subsequent Chrome unpacked extension sideloading and blocked DLP exfiltration on the same Cymbal Bank user and workstation."
+    severity = "Critical"
+    priority = "High"
+    tactic = "TA0001, TA0003, TA0004, TA0005, TA0009, TA0010"
+    technique = "T1078.004, T1213.002, T1176, T1567"
+    mitre_attack_tactic = "Initial Access, Persistence, Privilege Escalation, Stealth, Collection, Exfiltration"
+    mitre_attack_technique = "T1078.004, T1213.002, T1176, T1567"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $ws_mal.metadata.base_labels.namespaces = "cymbal-bank"
+    $ws_mal.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $ws_mal.metadata.product_event_type = "MALWARE_TRANSFER"
+    $ws_mal.target.user.email_addresses = $user_email
+    $ws_mal.principal.hostname = $hostname
+
+    $cep_dlp.metadata.base_labels.namespaces = "cymbal-bank"
+    $cep_dlp.metadata.log_type = "CHROME_MANAGEMENT"
+    $cep_dlp.metadata.product_event_type = "sensitiveDataEvent"
+    $cep_dlp.security_result.action = "BLOCK"
+    $cep_dlp.principal.user.email_addresses = $user_email
+    $cep_dlp.principal.hostname = $hostname
+    $cep_dlp.metadata.event_timestamp.seconds >= $ws_mal.metadata.event_timestamp.seconds
+
+    $hostname in %cymbal_asset_criticality.hostname
+
+  match:
+    $user_email, $hostname over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $malware_urls = array_distinct($ws_mal.target.url)
+    $malware_hashes = array_distinct($ws_mal.target.file.sha256)
+    $blocked_dlp_urls = array_distinct($cep_dlp.target.url)
+    $blocked_dlp_files = array_distinct($cep_dlp.target.file.full_path)
+
+  condition:
+    $ws_mal and $cep_dlp
+}

@@ -1,0 +1,45 @@
+rule cymbal_bank_dlp_chrome_audit_low_volume_pastes {
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Audits non-blocked sensitive data clipboard pastes in Chrome Enterprise Premium for downstream composite evasion detection."
+    severity = "Low"
+    tactic = "TA0009, TA0010"
+    technique = "T1115, T1567"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1115, T1567"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $dlp.metadata.base_labels.namespaces = "cymbal-bank"
+    $dlp.metadata.log_type = "CHROME_MANAGEMENT"
+    $dlp.metadata.product_event_type = "sensitiveDataEvent"
+    $dlp.additional.fields["transfer_method"] = "FILE_PASTE"
+    (
+      $dlp.security_result.rule_name = /CYMBAL-CEP-DLP-AUDIT-LOW-VOLUME-PASTE/ or
+      $dlp.security_result.action_details != "EVENT_RESULT_BLOCKED"
+    )
+    $dlp.target.file.size > 1
+    $dlp.target.file.size = $content_size
+    $dlp.target.url != /^chrome-extension/
+    $dlp.target.url != /dlptest\.com/
+    $dlp.target.url != "https://docs.cymbalgroup.com"
+    $dlp.security_result.about.labels.value = $method
+    $dlp.target.url = $target_url
+    $dlp.extracted.fields["profile_user"] = $userid
+
+  outcome:
+    $dlp_user = array_distinct($userid)
+    $dlp_url = array_distinct($target_url)
+    $dlp_local_user = array_distinct($dlp.principal.user.user_display_name)
+    $principal_hostname = array_distinct($dlp.principal.hostname)
+    $principal_ip = array_distinct($dlp.principal.ip)
+    $dlp_method = array_distinct($method)
+    $dlp_bytes = max($content_size)
+    $dlp_day_of_week = timestamp.get_day_of_week($dlp.metadata.event_timestamp.seconds)
+    $risk_score = max(5)
+    $Target_URLs = array_distinct($dlp.target.url)
+
+  condition:
+    $dlp
+}

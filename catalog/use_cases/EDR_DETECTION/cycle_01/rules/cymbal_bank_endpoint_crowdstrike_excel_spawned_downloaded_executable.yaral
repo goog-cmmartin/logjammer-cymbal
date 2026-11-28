@@ -1,0 +1,57 @@
+rule cymbal_bank_endpoint_crowdstrike_excel_spawned_downloaded_executable {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects an executable downloaded over HTTP proxy and spawned by Microsoft Excel on a Cymbal Bank workstation, compatible with the Default PREBUILT ZSCALER_WEBPROXY and CS_EDR parsers."
+    type = "alert"
+    data_source = "zscaler nss, crowdstrike"
+    severity = "High"
+    priority = "High"
+    platform = "Windows"
+    tactic = "TA0002"
+    technique = "T1204.002"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1204.002"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $proxy_event.metadata.base_labels.namespaces = "cymbal-bank"
+    $proxy_event.metadata.log_type = "ZSCALER_WEBPROXY"
+    $proxy_event.metadata.event_type = "NETWORK_HTTP"
+    (
+      $proxy_event.target.url = /.*\.exe$/ nocase or
+      $proxy_event.network.received_bytes > 102400
+    )
+    $proxy_event.principal.user.userid = $user
+    $proxy_event.principal.user.userid != /test/ nocase
+
+    $edr_event.metadata.base_labels.namespaces = "cymbal-bank"
+    $edr_event.metadata.log_type = "CS_EDR"
+    $edr_event.metadata.event_type = "PROCESS_LAUNCH"
+    $edr_event.principal.user.userid = $user
+    (
+      $edr_event.principal.process.file.names = /excel/ nocase or
+      $edr_event.target.process.file.names = /excel/ nocase or
+      $edr_event.target.process.parent_process.file.names = /excel/ nocase
+    )
+
+    $user in %cymbal_identity_directory.uid
+
+  match:
+    $user over 5m
+
+  outcome:
+    $risk_score = max(85)
+    $mitre_attack_tactic = "Execution"
+    $mitre_attack_technique = "User Execution: Malicious File"
+    $mitre_attack_technique_id = "T1204.002"
+    $principal_hostname = array_distinct($edr_event.principal.hostname)
+    $target_process_pid = array_distinct($edr_event.target.process.pid)
+    $target_process_command_line = array_distinct($edr_event.target.process.command_line)
+    $target_process_file_sha256 = array_distinct($edr_event.target.process.file.sha256)
+    $target_process_file_full_path = array_distinct($edr_event.target.process.file.full_path)
+    $target_url = array_distinct($proxy_event.target.url)
+
+  condition:
+    $proxy_event and $edr_event
+}

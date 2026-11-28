@@ -1,0 +1,49 @@
+{
+  "use_case": "CDIR",
+  "cycle": "cycle_01",
+  "salt": "F9FE11",
+  "business_unit": "cymbal-bank",
+  "soar_environment": "Cymbal Bank",
+  "siem_namespace": "cymbal-bank",
+  "gcp_project_id": "cymbal-bank-prod",
+  "gcp_project_number": "918273645011",
+  "gcp_organization_id": "65929162616",
+  "compromised_cloud_admin": {
+    "uid": "nur.c",
+    "email": "nur.c@bank.cymbalgroup.com",
+    "workstation": "CYM-BNK-LT-003",
+    "ip": "10.110.10.30"
+  },
+  "secondary_gke_admin": {
+    "uid": "quinn.d",
+    "email": "quinn.d@bank.cymbalgroup.com",
+    "workstation": "CYM-BNK-LT-004",
+    "ip": "10.110.10.31"
+  },
+  "compromised_service_account": {
+    "email": "sa-bq-treasury-etl@cymbal-bank-prod.iam.gserviceaccount.com",
+    "unique_id": "109482716503928174620",
+    "gce_hostname": "cym-bank-bq-runner01",
+    "gce_instance_id": "88102938475601",
+    "gce_ip": "10.110.20.15"
+  },
+  "exfiltration_staging_bucket": "cymbal-bank-exfil-staging-f9fe11",
+  "events": {
+    "GCP_SECURITYCENTER_MISCONFIGURATION.log": 2,
+    "GCP_CLOUDAUDIT.log": 10,
+    "GCP_SECURITYCENTER_THREAT.log": 28
+  },
+  "entities": {
+    "GCP_DLP_CONTEXT.log": 2,
+    "GCP_COMPUTE_CONTEXT.log": 1,
+    "GCP_IAM_CONTEXT.log": 1,
+    "WORKSPACE_USERS.log": 5,
+    "WINDOWS_AD.log": 10,
+    "UDM_ENTITY_CONTEXT.jsonl": 12
+  },
+  "rules": [
+    "demoverse_cdir_scc_iam_discovery_and_vpcsc_evasion.yaral",
+    "demoverse_cdir_bigquery_and_cloudsql_exfiltration.yaral",
+    "demoverse_cdir_gke_rbac_escalation_and_cluster_destruction.yaral"
+  ]
+}

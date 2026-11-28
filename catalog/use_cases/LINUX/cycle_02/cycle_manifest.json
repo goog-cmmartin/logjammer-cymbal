@@ -1,0 +1,19 @@
+{
+  "use_case": "LINUX",
+  "cycle": "cycle_02",
+  "salt": "504401",
+  "business_unit": "cymbal-fintech",
+  "soar_environment": "Cymbal Fintech",
+  "siem_namespace": "cymbal-fintech",
+  "primary_domain": "cymbal.dev",
+  "gcp_project_id": "cymbal-fintech-ai",
+  "compromised_sre": {
+    "uid": "kai.r",
+    "email": "kai.r@cymbal.dev",
+    "workstation": "CYM-FIN-MBP-016",
+    "fqdn": "cym-fin-mbp-016.cymbal.dev",
+    "ip": "10.120.10.25",
+    "mac": "02:42:77:ff:14:91"
+  },
+  "salted_payload": "cymbal_fintech_agent_504401.bin"
+}

@@ -1,0 +1,41 @@
+rule cymbal_hq_identity_m365_token_theft_then_mfa_registration {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a successful Entra ID sign-in that Identity Protection flagged for an anomalous token, followed within 30 minutes by a new MFA method registered on the same account. The pattern is typical of session token theft through an adversary-in-the-middle phishing page."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0006, TA0003"
+    technique = "T1539, T1550.004, T1556.006"
+    mitre_attack_tactic = "Credential Access, Persistence"
+    mitre_attack_technique = "T1539, T1550.004, T1556.006"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $signin.metadata.base_labels.namespaces = "cymbal-hq"
+    $signin.metadata.log_type = "AZURE_AD"
+    $signin.metadata.event_type = "USER_LOGIN"
+    $signin.security_result.action = "ALLOW"
+    $signin.security_result.detection_fields["riskEventTypes_0"] = /anomalousToken/ nocase
+    $signin.target.user.product_object_id = $user_object_id
+
+    $mfa.metadata.base_labels.namespaces = "cymbal-hq"
+    $mfa.metadata.log_type = "AZURE_AD_AUDIT"
+    $mfa.metadata.product_event_type = "User registered security info"
+    $mfa.security_result.action = "ALLOW"
+    $mfa.target.user.product_object_id = $user_object_id
+    $signin.metadata.event_timestamp.seconds <= $mfa.metadata.event_timestamp.seconds
+
+  match:
+    $user_object_id over 30m
+
+  outcome:
+    $risk_score = max(85)
+    $victim_email = array_distinct($signin.target.user.email_addresses)
+    $token_replay_ips = array_distinct($signin.principal.ip)
+    $mfa_registration_ips = array_distinct($mfa.principal.ip)
+    $mfa_method = array_distinct($mfa.security_result.description)
+
+  condition:
+    $signin and $mfa
+}

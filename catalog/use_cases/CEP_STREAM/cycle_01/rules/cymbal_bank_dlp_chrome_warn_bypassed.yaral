@@ -1,0 +1,46 @@
+rule cymbal_bank_dlp_chrome_warn_bypassed {
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Reports sensitive file uploads where a user bypassed a Chrome Enterprise Premium DLP warning."
+    severity = "Medium"
+    tactic = "TA0010"
+    technique = "T1567, T1567.002"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "T1567, T1567.002"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $dlp.metadata.base_labels.namespaces = "cymbal-bank"
+    $dlp.metadata.product_name = "Chrome Management"
+    $dlp.metadata.product_event_type = "sensitiveDataEvent"
+    $dlp.security_result.action_details = "EVENT_RESULT_BYPASSED"
+    $dlp.security_result.about.labels["trigger_type"] = "FILE_UPLOAD"
+    $dlp.security_result.rule_name != ""
+    $dlp.target.url != /dlptest\.com/
+    $dlp.target.file.size > 1
+
+    $content_size = $dlp.target.file.size
+    $target_url = $dlp.target.url
+    $userid = $dlp.extracted.fields["profile_user"]
+    $method = $dlp.security_result.about.labels["trigger_type"]
+    $local_file = $dlp.target.file.full_path
+
+  match:
+    $userid over 1m
+
+  outcome:
+    $dlp_user = array_distinct($userid)
+    $dlp_url = array_distinct($target_url)
+    $dlp_local_user = array_distinct($dlp.principal.user.user_display_name)
+    $principal_hostname = array_distinct($dlp.principal.hostname)
+    $principal_ip = array_distinct($dlp.principal.ip)
+    $dlp_method = array_distinct($method)
+    $dlp_bytes = max($content_size)
+    $dlp_sha256hash = array_distinct($dlp.target.file.sha256)
+    $dlp_local_file = array_distinct($local_file)
+    $risk_score = 45
+
+  condition:
+    $dlp
+}

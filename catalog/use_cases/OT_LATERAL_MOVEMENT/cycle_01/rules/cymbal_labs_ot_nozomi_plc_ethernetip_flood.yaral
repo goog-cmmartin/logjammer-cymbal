@@ -1,0 +1,47 @@
+rule cymbal_labs_ot_nozomi_plc_ethernetip_flood {
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Detects anomalous high-volume EtherNet/IP (CIP) packet flood targeting Cymbal Labs Purdue Level 1 Rockwell ControlLogix PLCs via Nozomi Networks Guardian."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    category = "Industrial Control Systems"
+    tactic = "TA0040, TA0105, TA0106"
+    technique = "T0814, T1692.001, T1498.001"
+    mitre_attack_tactic = "Impact, Impair Process Control"
+    mitre_attack_technique = "T0814, T1692.001, T1498.001, T0855"
+    siem_namespace = "cymbal-labs"
+    soar_environment = "Cymbal Labs"
+
+  events:
+    $ot.metadata.base_labels.namespaces = "cymbal-labs"
+    $ot.metadata.log_type = "NOZOMI_GUARDIAN"
+    $ot.target.port = 44818
+    $ot.network.ip_protocol = "TCP"
+    $ot.additional.fields["app"] = "ETHERNETIP"
+
+    $ot.target.ip = $target_plc
+    $ot.principal.ip = $source_hmi
+
+  match:
+    $target_plc over 5m
+
+  outcome:
+    $risk_score = 95
+    $target_plc_ip = array_distinct($target_plc)
+    $target_plc_mac = array_distinct($ot.target.mac)
+    $source_hmi_ip = array_distinct($source_hmi)
+    $source_hmi_mac = array_distinct($ot.principal.mac)
+    $nozomi_sensor_host = array_distinct($ot.intermediary.hostname)
+    $total_bytes = sum(cast.as_int($ot.additional.fields["transferred_bytes"]))
+    $total_packets = sum(cast.as_int($ot.additional.fields["transferred_packets"]))
+    $max_bytes_in_flow = max(cast.as_int($ot.additional.fields["transferred_bytes"]))
+    $avg_bytes = $total_bytes / count($ot.additional.fields["transferred_bytes"])
+    $double_average_bytes = (2 * $avg_bytes)
+    $flow_count = count($ot.metadata.id)
+
+  condition:
+    $ot and (
+      $total_bytes > 10000000 or
+      $max_bytes_in_flow > $double_average_bytes
+    )
+}

@@ -1,0 +1,46 @@
+rule cymbal_hq_ransomware_sysmon_shadow_copy_and_recovery_wipe {
+  meta:
+    author = "Cymbal Group HQ Detection Engineering"
+    description = "Detects coordinated Windows recovery denial on Tier-0 Domain Controller CYM-HQ-DC01 combining vssadmin shadow copy deletion, wmic shadowcopy delete, wbadmin catalog deletion, and bcdedit recovery disablement."
+    severity = "CRITICAL"
+    priority = "CRITICAL"
+    tactic = "TA0040"
+    technique = "T1490"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1490"
+    use_case = "RANSOMWARE_RECOVERY_DENIAL"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $vss.metadata.base_labels.namespaces = "cymbal-hq"
+    $vss.metadata.log_type = "WINDOWS_SYSMON"
+    $vss.metadata.event_type = "PROCESS_LAUNCH"
+    $vss.principal.hostname = $host
+    $vss.target.process.command_line = /\bvssadmin.*delete\s+shadows.*\/all.*\/quiet/ nocase
+
+    $wmic.metadata.base_labels.namespaces = "cymbal-hq"
+    $wmic.metadata.log_type = "WINDOWS_SYSMON"
+    $wmic.metadata.event_type = "PROCESS_LAUNCH"
+    $wmic.principal.hostname = $host
+    $wmic.target.process.command_line = /\bwmic.*shadowcopy\s+delete/ nocase
+
+    $bcd.metadata.base_labels.namespaces = "cymbal-hq"
+    $bcd.metadata.log_type = "WINDOWS_SYSMON"
+    $bcd.metadata.event_type = "PROCESS_LAUNCH"
+    $bcd.principal.hostname = $host
+    $bcd.target.process.command_line = /\bbcdedit.*recoveryenabled\s+no/ nocase
+
+  match:
+    $host over 15m
+
+  outcome:
+    $risk_score = max(98)
+    $affected_hosts = array_distinct($host)
+    $vss_commands = array_distinct($vss.target.process.command_line)
+    $wmic_commands = array_distinct($wmic.target.process.command_line)
+    $bcd_commands = array_distinct($bcd.target.process.command_line)
+
+  condition:
+    $vss and $wmic and $bcd
+}

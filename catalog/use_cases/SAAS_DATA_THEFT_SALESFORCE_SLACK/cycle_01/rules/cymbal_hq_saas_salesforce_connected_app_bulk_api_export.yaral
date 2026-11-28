@@ -1,0 +1,41 @@
+rule cymbal_hq_saas_salesforce_connected_app_bulk_api_export {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a Salesforce user authorising a connected app, followed within 30 minutes by 30 or more API read events across three or more objects for the same user."
+    severity = "Critical"
+    priority = "Critical"
+    tactic = "TA0009, TA0010"
+    technique = "T1528, T1213, T1119"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1528, T1213, T1119"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $auth.metadata.base_labels.namespaces = "cymbal-hq"
+    $auth.metadata.log_type = "SALESFORCE"
+    $auth.metadata.product_event_type = "SetupAuditTrail"
+    $auth.target.resource.attribute.labels["Operation"] = "connectedAppOAuthAuthorize"
+    $auth.principal.user.email_addresses = $user
+
+    $query.metadata.base_labels.namespaces = "cymbal-hq"
+    $query.metadata.log_type = "SALESFORCE"
+    $query.metadata.product_event_type = "ApiEvent"
+    $query.metadata.event_type = "RESOURCE_READ"
+    $query.principal.user.email_addresses = $user
+    $auth.metadata.event_timestamp.seconds <= $query.metadata.event_timestamp.seconds
+
+  match:
+    $user over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $api_calls = count_distinct($query.metadata.id)
+    $objects_read = count_distinct($query.target.resource.name)
+    $objects = array_distinct($query.target.resource.name)
+    $source_ips = array_distinct($query.principal.ip)
+    $authorisation = array_distinct($auth.security_result.description)
+
+  condition:
+    $auth and $query and $api_calls >= 30 and $objects_read >= 3
+}

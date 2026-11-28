@@ -1,0 +1,59 @@
+rule cymbal_hq_identity_workspace_auth_downgrade_and_external_forwarding {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Correlates Google Workspace phishing or suspicious login alerts and 2SV disablement or out-of-domain email forwarding with strong authentication disablement or OAuth application allowlist removal in Cymbal Group HQ."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0112, TA0003, TA0006, TA0009"
+    technique = "T1556, T1114.003"
+    mitre_attack_tactic = "Defense Impairment, Persistence, Credential Access, Collection"
+    mitre_attack_technique = "T1556, T1114.003"
+    use_case = "WORKSPACE"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $initial_compromise.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    (
+      $initial_compromise.metadata.log_type = "WORKSPACE_ALERTS" or
+      (
+        $initial_compromise.metadata.log_type = "WORKSPACE_ACTIVITY" and
+        (
+          $initial_compromise.metadata.product_event_type = "2sv_disable" or
+          $initial_compromise.metadata.product_event_type = "email_forwarding_out_of_domain" or
+          $initial_compromise.metadata.product_event_type = "login_success"
+        )
+      )
+    )
+
+    $policy_downgrade.metadata.base_labels.namespaces = $ns
+    (
+      (
+        $policy_downgrade.metadata.log_type = "WORKSPACE_ACTIVITY" and
+        (
+          $policy_downgrade.metadata.product_event_type = "ALLOW_STRONG_AUTHENTICATION" or
+          $policy_downgrade.metadata.product_event_type = "ENFORCE_STRONG_AUTHENTICATION" or
+          $policy_downgrade.metadata.product_event_type = "CHANGE_APPLICATION_SETTING" or
+          $policy_downgrade.metadata.product_event_type = "AUTHORIZE_API_CLIENT_ACCESS"
+        )
+      ) or
+      (
+        $policy_downgrade.metadata.log_type = "GCP_CLOUDAUDIT" and
+        $policy_downgrade.target.application = "admin.googleapis.com" and
+        $policy_downgrade.metadata.product_event_type = "google.admin.AdminService.enforceStrongAuthentication"
+      )
+    )
+
+  match:
+    $ns over 2h
+
+  outcome:
+    $risk_score = max(90)
+    $compromised_admins = array_distinct($policy_downgrade.principal.user.email_addresses)
+    $source_ips = array_distinct($policy_downgrade.principal.ip)
+    $downgraded_events = array_distinct($policy_downgrade.metadata.product_event_type)
+
+  condition:
+    $initial_compromise and $policy_downgrade
+}

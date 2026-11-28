@@ -1,0 +1,46 @@
+rule cymbal_hq_endpoint_sysmon_netsupport_rat_and_persistence {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Group HQ)"
+    description = "Detects Mandiant Frontline spear-phishing archive lure execution, NetSupport Manager RAT (client32.exe) deployment in OfficeStartup, and Scheduled Task, Registry Run key, or Windows Service persistence in Cymbal Group HQ."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0011, TA0002, TA0003, TA0004"
+    technique = "T1219, T1053.005, T1547.001, T1543.003"
+    mitre_attack_tactic = "Command and Control, Execution, Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1219, T1053.005, T1547.001, T1543.003"
+    use_case = "MANDIANT_FRONTLINE"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $rat.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-hq"
+    $rat.metadata.log_type = "WINDOWS_SYSMON"
+    $rat.principal.hostname = $host
+    (
+      $rat.target.process.file.full_path = /OfficeStartup.*client32/ nocase or
+      $rat.target.file.full_path = /OfficeStartup.*client32/ nocase or
+      $rat.target.process.command_line = /OfficeStartup.*client32/ nocase
+    )
+
+    $persist.metadata.base_labels.namespaces = $ns
+    $persist.metadata.log_type = "WINDOWS_SYSMON"
+    $persist.principal.hostname = $host
+    (
+      $persist.target.process.command_line = /schtasks.*\/CREATE/ nocase or
+      $persist.target.registry.registry_key = /CurrentVersion\\Run/ nocase or
+      $persist.target.process.command_line = /sc\.exe\s+create\s+DERPService/ nocase
+    )
+
+  match:
+    $host over 1h
+
+  outcome:
+    $risk_score = max(90)
+    $affected_hosts = array_distinct($host)
+    $rat_paths = array_distinct($rat.target.process.file.full_path)
+    $persistence_commands = array_distinct($persist.target.process.command_line)
+
+  condition:
+    $rat and $persist
+}

@@ -1,0 +1,45 @@
+rule cymbal_fin_web_gcplb_source_map_recon_then_api_probing {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects an external address that downloads a JavaScript source map, runtime configuration or API document from a web application and then draws 30 or more refusals from API routes within 30 minutes."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0043"
+    technique = "T1594, T1595.003"
+    mitre_attack_tactic = "Reconnaissance"
+    mitre_attack_technique = "T1594, T1595.003"
+    reference = "Wiz Research, ARTEX in the Wild, 22 October 2026"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $recon.metadata.base_labels.namespaces = "cymbal-fintech"
+    $recon.metadata.log_type = "GCP_LOADBALANCING"
+    $recon.target.url = /\.js\.map$|\/swagger\/|openapi|\/env\.js$|\/assets\/config\.json$/ nocase
+    $recon.network.http.response_code = 200
+    $recon.principal.ip = $ip
+    not net.ip_in_range_cidr($recon.principal.ip, "10.0.0.0/8")
+    not net.ip_in_range_cidr($recon.principal.ip, "172.16.0.0/12")
+    not net.ip_in_range_cidr($recon.principal.ip, "192.168.0.0/16")
+
+    $probe.metadata.base_labels.namespaces = "cymbal-fintech"
+    $probe.metadata.log_type = "GCP_LOADBALANCING"
+    $probe.target.url = /\/api\// nocase
+    ($probe.network.http.response_code = 401 or $probe.network.http.response_code = 403 or $probe.network.http.response_code = 404)
+    $probe.principal.ip = $ip
+    $recon.metadata.event_timestamp.seconds <= $probe.metadata.event_timestamp.seconds
+
+  match:
+    $ip over 30m
+
+  outcome:
+    $risk_score = max(70)
+    $documents_fetched = array_distinct($recon.target.url)
+    $routes_probed = count_distinct($probe.target.url)
+    $sample_routes = array_distinct($probe.target.url)
+    $user_agents = array_distinct($probe.network.http.user_agent)
+    $source_country = array_distinct($probe.principal.ip_geo_artifact.location.country_or_region)
+
+  condition:
+    $recon and #probe >= 30
+}

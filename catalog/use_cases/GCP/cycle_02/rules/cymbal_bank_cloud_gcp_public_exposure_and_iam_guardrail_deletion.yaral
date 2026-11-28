@@ -1,0 +1,54 @@
+rule cymbal_bank_cloud_gcp_public_exposure_and_iam_guardrail_deletion {
+  meta:
+    author = "Cymbal Bank Cloud Detection Engineering"
+    description = "Detects public Cloud Storage bucket IAM binding additions and permissive 0.0.0.0/0 firewall rule insertions correlated with Org Policy or Workload Identity Pool deletion in cymbal-bank-prod."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0112, TA0009"
+    technique = "T1686.001, T1530"
+    mitre_attack_tactic = "Defense Impairment, Collection"
+    mitre_attack_technique = "T1686.001, T1530, T1562.007"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $expose.metadata.base_labels.namespaces = "cymbal-bank"
+    $expose.metadata.vendor_name = "Google Cloud Platform"
+    (
+      (
+        $expose.metadata.event_type = "USER_RESOURCE_UPDATE_PERMISSIONS" and
+        $expose.metadata.product_event_type = "storage.setIamPermissions" and
+        (
+          any $expose.target.resource.attribute.labels.value = "allUsers" or
+          any $expose.target.resource.attribute.labels.value = "allAuthenticatedUsers"
+        )
+      ) or (
+        $expose.metadata.event_type = "RESOURCE_CREATION" and
+        $expose.metadata.product_event_type = "beta.compute.firewalls.insert" and
+        any $expose.target.resource.attribute.labels.value = "0.0.0.0/0"
+      )
+    )
+    $expose.principal.user.email_addresses = $admin_email
+
+    $delete.metadata.base_labels.namespaces = "cymbal-bank"
+    $delete.metadata.vendor_name = "Google Cloud Platform"
+    $delete.metadata.event_type = "RESOURCE_DELETION"
+    (
+      $delete.metadata.product_event_type = "google.cloud.orgpolicy.v2.OrgPolicy.DeletePolicy" or
+      $delete.metadata.product_event_type = "google.iam.v1.WorkloadIdentityPools.DeleteWorkloadIdentityPool"
+    )
+    $delete.principal.user.email_addresses = $admin_email
+
+  match:
+    $admin_email over 1h
+
+  outcome:
+    $risk_score = max(88)
+    $compromised_admin = array_distinct($admin_email)
+    $source_ips = array_distinct($expose.principal.ip)
+    $exposed_resources = array_distinct($expose.target.resource.name)
+    $deleted_guardrails = array_distinct($delete.target.resource.name)
+
+  condition:
+    $expose and $delete
+}

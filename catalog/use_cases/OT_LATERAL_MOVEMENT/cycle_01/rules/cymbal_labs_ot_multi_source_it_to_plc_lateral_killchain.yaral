@@ -1,0 +1,43 @@
+rule cymbal_labs_ot_multi_source_it_to_plc_lateral_killchain {
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Multi-source IT/OT kill-chain rule correlating Windows Filtering Platform TCP 44818 pivot from CYM-LAB-OTJUMP01 to CYM-LAB-HMI01 with subsequent Nozomi Guardian EtherNet/IP flood against CYM-LAB-PLC01."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    category = "Industrial Control Systems"
+    tactic = "TA0008, TA0040, TA0109, TA0106"
+    technique = "T0886, T0814, T1692.001, T1021.001, T1498.001"
+    mitre_attack_tactic = "Lateral Movement, Impact, Impair Process Control"
+    mitre_attack_technique = "T0886, T0814, T1692.001, T1021.001, T1498.001, T0855"
+    siem_namespace = "cymbal-labs"
+    soar_environment = "Cymbal Labs"
+
+  events:
+    $it_pivot.metadata.base_labels.namespaces = "cymbal-labs"
+    $it_pivot.metadata.log_type = "WINEVTLOG"
+    $it_pivot.metadata.product_event_type = "5156"
+    $it_pivot.target.ip = $hmi_ip
+    $it_pivot.target.port = 44818
+
+    $ot_flood.metadata.base_labels.namespaces = "cymbal-labs"
+    $ot_flood.metadata.log_type = "NOZOMI_GUARDIAN"
+    $ot_flood.principal.ip = $hmi_ip
+    $ot_flood.target.port = 44818
+    $ot_flood.network.ip_protocol = "TCP"
+    $ot_flood.additional.fields["app"] = "ETHERNETIP"
+    $ot_flood.principal.ip != $ot_flood.target.ip
+
+  match:
+    $hmi_ip over 10m
+
+  outcome:
+    $risk_score = 98
+    $jump_host_ip = array_distinct($it_pivot.principal.ip)
+    $pivoted_hmi_ip = array_distinct($hmi_ip)
+    $targeted_plc_ip = array_distinct($ot_flood.target.ip)
+    $targeted_plc_mac = array_distinct($ot_flood.target.mac)
+    $total_flood_bytes = sum(cast.as_int($ot_flood.additional.fields["transferred_bytes"]))
+
+  condition:
+    $it_pivot and $ot_flood and $total_flood_bytes > 10000000
+}

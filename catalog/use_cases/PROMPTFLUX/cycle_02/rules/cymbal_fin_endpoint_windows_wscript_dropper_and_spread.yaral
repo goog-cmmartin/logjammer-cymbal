@@ -1,0 +1,53 @@
+rule cymbal_fin_endpoint_windows_wscript_dropper_and_spread {
+  meta:
+    author = "Cymbal Security Engineering"
+    description = "Multi-event rule detecting wscript.exe executing and subsequently dropping an executable in the Temp folder or spreading VBScripts to network/removable drives."
+    severity = "MEDIUM"
+    tactic = "TA0002, TA0003, TA0008"
+    technique = "T1059.005, T1547.001, T1091"
+    mitre_attack_tactic = "Execution, Persistence, Lateral Movement"
+    mitre_attack_technique = "T1059.005, T1547.001, T1091"
+    siem_namespace = "cymbal-fintech"
+    soar_environment = "Cymbal Fintech"
+
+  events:
+    // Event 1: The Script Engine Execution
+    $exec.metadata.base_labels.namespaces = "cymbal-fintech"
+    $exec.metadata.event_type = "PROCESS_LAUNCH"
+    $exec.target.process.file.full_path = /\\(wscript|cscript)\.exe$/ nocase
+    $hostname = $exec.principal.hostname
+    
+    // Capture the PID so we can link it to the subsequent actions
+    $process_pid = $exec.target.process.pid
+
+    // Event 2: Suspicious Behavior tied to that exact script process
+    $action.metadata.base_labels.namespaces = "cymbal-fintech"
+    $action.principal.hostname = $hostname
+    $action.principal.process.pid = $process_pid
+
+    (
+      // Behavior A (Dropper): Creating an executable in the Temp directory
+      (
+        $action.metadata.event_type = "FILE_CREATION" and
+        $action.target.file.full_path = /\\Temp\\[^\\]+\.exe$/ nocase
+      )
+      or
+      // Behavior B (Spreader): Copying a VBScript to a network share (\\) or non-C: drive
+      // Note: Standard regex is used here to identify external drives and UNC paths.
+      (
+        $action.metadata.event_type = "FILE_COPY" and
+        $action.target.file.full_path = /^(\\\\|[d-zD-Z]:\\).*\.vbs$/ nocase
+      )
+    )
+
+  match:
+    $hostname over 5m
+
+  outcome:
+    $risk_score = max(50)
+    $action_type = array_distinct($action.metadata.event_type)
+    $target_file = array_distinct($action.target.file.full_path)
+
+  condition:
+    $exec and $action
+}

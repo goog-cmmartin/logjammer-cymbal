@@ -1,0 +1,15 @@
+[Unit]
+Description=Cymbal Demoverse 2026 Continuous Background Noise Engine
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Documents/Projects/cymbal-demoverse-2026
+EnvironmentFile=%h/Documents/Projects/cymbal-demoverse-2026/config/env
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=%h/.venvs/logjammer/bin/python3 %h/Documents/Projects/cymbal-demoverse-2026/services/noise_engine/cymbal_noise_engine.py --mode daemon --interval-seconds 300
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target

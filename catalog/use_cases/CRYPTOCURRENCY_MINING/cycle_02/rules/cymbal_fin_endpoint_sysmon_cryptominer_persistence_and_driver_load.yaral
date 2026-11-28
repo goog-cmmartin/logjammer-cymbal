@@ -1,0 +1,55 @@
+rule cymbal_fin_endpoint_sysmon_cryptominer_persistence_and_driver_load {
+  meta:
+    author = "Google Cloud Security (Cymbal Fintech Remap)"
+    description = "Correlates Windows Sysmon XMRig cryptominer process creation, CurrentVersion\\Run registry persistence, and unsigned WinRing0 kernel driver loading on Cymbal Fintech GCE Windows Servers."
+    type = "alert"
+    data_source = "Microsoft Windows Sysmon"
+    tactic = "TA0040, TA0003, TA0004"
+    technique = "T1496, T1547.001, T1068"
+    mitre_attack_tactic = "Impact, Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1496, T1547.001, T1068"
+    mitre_attack_url = "https://attack.mitre.org/techniques/T1496/"
+    mitre_attack_version = "v15.1"
+    severity = "High"
+    priority = "High"
+    siem_namespace = "cymbal-fintech"
+    soar_environment = "Cymbal Fintech"
+
+  events:
+    $proc.metadata.base_labels.namespaces = "cymbal-fintech"
+    $proc.metadata.log_type = "WINDOWS_SYSMON"
+    $proc.metadata.event_type = "PROCESS_LAUNCH"
+    $proc.principal.hostname = $hostname
+    (
+      $proc.target.process.file.sha256 = "a605570555620cea6d6be211520525fc95a30961661780da4cc4bafe9864f394" or
+      re.regex($proc.target.process.command_line, `(?i)(xmrig|stratum\+tcp|--donate-level)`)
+    )
+
+    $reg.metadata.base_labels.namespaces = "cymbal-fintech"
+    $reg.metadata.log_type = "WINDOWS_SYSMON"
+    $reg.metadata.event_type = "REGISTRY_MODIFICATION"
+    $reg.principal.hostname = $hostname
+    re.regex($reg.target.registry.registry_key, `(?i)CurrentVersion\\Run\\`)
+
+    $drv.metadata.base_labels.namespaces = "cymbal-fintech"
+    $drv.metadata.log_type = "WINDOWS_SYSMON"
+    $drv.metadata.event_type = "PROCESS_MODULE_LOAD"
+    $drv.principal.hostname = $hostname
+    $drv.target.process.file.sha256 = "64e8f9ac44b88f8d10bffcb787f071fd992187e237b42eef4506e609b7221a4d"
+
+    $hostname in %cymbal_asset_criticality.hostname
+
+  match:
+    $hostname over 30m
+
+  outcome:
+    $risk_score = max(90)
+    $miner_commands = array_distinct($proc.target.process.command_line)
+    $miner_sha256 = array_distinct($proc.target.process.file.sha256)
+    $persistence_keys = array_distinct($reg.target.registry.registry_key)
+    $driver_paths = array_distinct($drv.principal.process.file.full_path)
+    $driver_sha256 = array_distinct($drv.target.process.file.sha256)
+
+  condition:
+    $proc and $reg and $drv
+}

@@ -1,0 +1,39 @@
+rule cymbal_bank_browser_chrome_sideloaded_extension {
+  // Detects Chrome extensions sideloaded from local disk outside the Chrome Web Store.
+
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Detects unpacked or external Chrome extensions installed outside the Chrome Web Store, aligned with current CHROME_MANAGEMENT principal.user.user_display_name mappings."
+    severity = "High"
+    tactic = "TA0003"
+    technique = "T1176"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1176"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $event.metadata.base_labels.namespaces = "cymbal-bank"
+    $event.metadata.log_type = "CHROME_MANAGEMENT"
+    $event.metadata.product_event_type = "browserExtensionInstallEvent"
+    $event.principal.hostname = $hostname
+    $event.principal.user.email_addresses = $user
+    $event.target.resource.attribute.labels["extension_source"] = "EXTERNAL"
+    $event.target.resource.attribute.labels["extension_action"] = "INSTALL"
+    $event.principal.user.user_display_name = $local_user
+
+  match:
+    $user over 5m
+
+  outcome:
+    $risk_score = 75
+    $Host = array_distinct($hostname)
+    $HostIP = array_distinct($event.principal.ip)
+    $Userid = array_distinct($user)
+    $LocalUserID = array_distinct($local_user)
+    $ExtensionID = array_distinct($event.target.resource.product_object_id)
+    $ExtensionName = array_distinct($event.target.resource.name)
+
+  condition:
+    $event
+}

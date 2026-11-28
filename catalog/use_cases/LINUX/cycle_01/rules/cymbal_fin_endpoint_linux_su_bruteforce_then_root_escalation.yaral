@@ -1,0 +1,50 @@
+rule cymbal_fin_endpoint_linux_su_bruteforce_then_root_escalation {
+  meta:
+    author = "Google Cloud Security Demos (Cymbal Fintech)"
+    description = "Correlates repeated pam_unix(su:auth) authentication failures targeting root in NIX_SYSTEM with AUDITD PAM:chauthtok (/usr/bin/passwd) root password change and PAM:session_open (/usr/bin/su) root escalation in Cymbal Fintech."
+    severity = "CRITICAL"
+    priority = "HIGH"
+    tactic = "TA0006, TA0003, TA0004, TA0001, TA0005"
+    technique = "T1110.001, T1098, T1078.003"
+    mitre_attack_tactic = "Credential Access, Persistence, Privilege Escalation, Initial Access, Stealth"
+    mitre_attack_technique = "T1110.001, T1098, T1078.003"
+    use_case = "LINUX"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $su_fail.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-fintech"
+    $su_fail.metadata.log_type = "NIX_SYSTEM"
+    $su_fail.metadata.event_type = "USER_LOGIN"
+    $su_fail.metadata.product_event_type = "su"
+    $su_fail.principal.hostname = $host
+    $su_fail.target.user.userid = "root"
+    $su_fail.security_result.action = "BLOCK"
+
+    $passwd_root.metadata.base_labels.namespaces = $ns
+    $passwd_root.metadata.log_type = "AUDITD"
+    $passwd_root.metadata.product_event_type = "USER_CHAUTHTOK"
+    $passwd_root.principal.hostname = $host
+    $passwd_root.target.process.file.full_path = "/usr/bin/passwd"
+    $passwd_root.security_result.action = "ALLOW"
+
+    $su_open.metadata.base_labels.namespaces = $ns
+    $su_open.metadata.log_type = "AUDITD"
+    $su_open.metadata.product_event_type = "USER_START"
+    $su_open.principal.hostname = $host
+    $su_open.target.process.file.full_path = "/usr/bin/su"
+    $su_open.security_result.action = "ALLOW"
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $affected_hosts = array_distinct($host)
+    $failed_su_count = count_distinct($su_fail.metadata.event_timestamp.seconds)
+    $escalated_users = array_distinct($passwd_root.about.user.user_display_name)
+
+  condition:
+    #su_fail >= 5 and $passwd_root and $su_open
+}

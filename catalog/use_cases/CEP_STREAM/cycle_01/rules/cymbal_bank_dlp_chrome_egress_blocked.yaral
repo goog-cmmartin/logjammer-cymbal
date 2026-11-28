@@ -1,0 +1,44 @@
+rule cymbal_bank_dlp_chrome_egress_blocked {
+  meta:
+    author = "Google SecOps Demo Engineering (Cymbal Group Prototype)"
+    description = "Alerts on blocked Chrome Enterprise Premium DLP file uploads and clipboard pastes."
+    severity = "Medium"
+    tactic = "TA0009, TA0010"
+    technique = "T1115, T1567, T1567.002"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1115, T1567, T1567.002"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $dlp.metadata.base_labels.namespaces = "cymbal-bank"
+    $dlp.metadata.log_type = "CHROME_MANAGEMENT"
+    $dlp.metadata.product_event_type = "sensitiveDataEvent"
+    $dlp.security_result.action_details = "EVENT_RESULT_BLOCKED"
+    $dlp.security_result.about.labels.value = $method
+    $dlp.target.file.size = $content_size
+    $dlp.target.url = $target_url
+    $dlp.target.url != /dlptest\.com/
+    $dlp.extracted.fields["profile_user"] = $userid
+
+  outcome:
+    $risk_score = max(
+      if($dlp.principal.user.user_display_name = "", 15, 0) +
+      if($method = "", 10) +
+      if($method = "FILE_DOWNLOAD", 25) +
+      if($method = "PAGE_PRINT", 30) +
+      if($method = "FILE_UPLOAD", 35) +
+      if($method = "WEB_CONTENT_UPLOAD", 40)
+    )
+    $dlp_user = array_distinct($userid)
+    $dlp_url = array_distinct($target_url)
+    $dlp_local_user = array_distinct($dlp.principal.user.user_display_name)
+    $principal_hostname = array_distinct($dlp.principal.hostname)
+    $principal_ip = array_distinct($dlp.principal.ip)
+    $dlp_method = array_distinct($method)
+    $dlp_bytes = max($content_size)
+    $dlp_sha256hash = array_distinct($dlp.target.file.sha256)
+
+  condition:
+    $dlp
+}

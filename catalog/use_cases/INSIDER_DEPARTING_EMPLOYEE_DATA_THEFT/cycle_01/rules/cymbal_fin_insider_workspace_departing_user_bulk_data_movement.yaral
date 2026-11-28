@@ -1,0 +1,39 @@
+rule cymbal_fin_insider_workspace_departing_user_bulk_data_movement {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a user who submits a resignation in Workday and then downloads 50 or more Google Drive files within 45 minutes."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0009"
+    technique = "T1530, T1119"
+    mitre_attack_tactic = "Collection"
+    mitre_attack_technique = "T1530, T1119"
+    soar_environment = "Cymbal Fintech"
+    siem_namespace = "cymbal-fintech"
+
+  events:
+    $resign.metadata.base_labels.namespaces = "cymbal-fintech"
+    $resign.metadata.log_type = "WORKDAY_USER_ACTIVITY"
+    $resign.metadata.product_event_type = "WRITE"
+    $resign.target.resource.name = "Submit Resignation"
+    $resign.principal.user.userid = $user
+
+    $dl.metadata.base_labels.namespaces = "cymbal-fintech"
+    $dl.metadata.log_type = "WORKSPACE_ACTIVITY"
+    $dl.metadata.product_name = "drive"
+    $dl.metadata.product_event_type = "download"
+    $dl.principal.user.email_addresses = $user
+    $resign.metadata.event_timestamp.seconds <= $dl.metadata.event_timestamp.seconds
+
+  match:
+    $user over 45m
+
+  outcome:
+    $risk_score = max(75)
+    $files_downloaded = count_distinct($dl.target.resource.product_object_id)
+    $sample_files = array_distinct($dl.target.resource.name)
+    $source_addresses = array_distinct($dl.principal.ip)
+
+  condition:
+    $resign and #dl >= 50
+}

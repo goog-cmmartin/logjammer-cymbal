@@ -1,0 +1,41 @@
+{
+  "use_case": "RAT",
+  "cycle": "cycle_01",
+  "salt": "2D5B43",
+  "business_unit": "cymbal-hq",
+  "soar_environment": "Cymbal Group HQ",
+  "siem_namespace": "cymbal-hq",
+  "ad_domain": "corp.cymbalgroup.com",
+  "netbios_domain": "CYMBAL",
+  "gcp_project_id": "cymbal-hq-corp",
+  "ammyy_delivery_actor": {
+    "uid": "hao.j",
+    "email": "hao.j@cymbalgroup.com",
+    "workstation": "CYM-HQ-ADM-004",
+    "fqdn": "cym-hq-adm-004.corp.cymbalgroup.com",
+    "ip": "10.100.10.18"
+  },
+  "rmm_operator_actor": {
+    "uid": "ira.k",
+    "email": "ira.k@cymbalgroup.com",
+    "ad_sid": "S-1-5-21-3104829101-1940281102-884120501-1109",
+    "workstation": "CYM-HQ-ADM-005",
+    "fqdn": "cym-hq-adm-005.corp.cymbalgroup.com",
+    "ip": "10.100.10.19"
+  },
+  "target_tier0_dc": {
+    "hostname": "CYM-HQ-DC01",
+    "fqdn": "cym-hq-dc01.corp.cymbalgroup.com",
+    "ip": "10.100.20.10"
+  },
+  "sanctioned_jump_host": {
+    "hostname": "CYM-IT-JUMP01",
+    "fqdn": "cym-it-jump01.corp.cymbalgroup.com",
+    "ip": "10.100.99.10"
+  },
+  "salted_binaries": [
+    "2D5B43\\\\AA_v3.exe",
+    "LogMeInRescueTechnicianConsoleApp_2D5B43.msi",
+    "2D5B43\\\\Rubeus.exe"
+  ]
+}

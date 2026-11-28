@@ -1,0 +1,40 @@
+rule cymbal_hq_saas_slack_bulk_file_download_after_new_ip_login {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects 25 or more Slack file downloads by a user from an address that started an Okta session for the same user through an anonymising network within the last 45 minutes."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0009"
+    technique = "T1213, T1530"
+    mitre_attack_tactic = "Collection"
+    mitre_attack_technique = "T1213, T1530"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $okta.metadata.base_labels.namespaces = "cymbal-hq"
+    $okta.metadata.log_type = "OKTA"
+    $okta.metadata.product_event_type = "user.session.start"
+    $okta.security_result.action = "ALLOW"
+    $okta.network.proxy_info.anonymous = true
+    $okta.principal.user.email_addresses = $user
+    $okta.principal.ip = $ip
+
+    $download.metadata.base_labels.namespaces = "cymbal-hq"
+    $download.metadata.log_type = "SLACK_AUDIT"
+    $download.metadata.product_event_type = "file_downloaded"
+    $download.principal.user.email_addresses = $user
+    $download.principal.ip = $ip
+    $okta.metadata.event_timestamp.seconds <= $download.metadata.event_timestamp.seconds
+
+  match:
+    $user, $ip over 45m
+
+  outcome:
+    $risk_score = max(85)
+    $files_downloaded = count_distinct($download.target.resource.name)
+    $sample_files = array_distinct($download.target.resource.name)
+
+  condition:
+    $okta and $download and $files_downloaded >= 25
+}

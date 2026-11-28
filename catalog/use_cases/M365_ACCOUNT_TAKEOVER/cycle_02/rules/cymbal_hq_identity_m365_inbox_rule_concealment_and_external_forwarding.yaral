@@ -1,0 +1,42 @@
+rule cymbal_hq_identity_m365_inbox_rule_concealment_and_external_forwarding {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects a mailbox that gains both a concealment inbox rule, which moves or deletes mail, and an inbox rule that forwards mail outside Cymbal Group within 30 minutes. Attackers pair these after an account takeover to hide warnings and siphon mail."
+    severity = "High"
+    priority = "High"
+    tactic = "TA0005, TA0009"
+    technique = "T1564.008, T1114.003"
+    mitre_attack_tactic = "Stealth, Collection"
+    mitre_attack_technique = "T1564.008, T1114.003"
+    soar_environment = "Cymbal Group HQ"
+    siem_namespace = "cymbal-hq"
+
+  events:
+    $hide.metadata.base_labels.namespaces = "cymbal-hq"
+    $hide.metadata.log_type = "OFFICE_365"
+    $hide.metadata.product_event_type = /^(New|Set)-InboxRule$/
+    (
+      $hide.security_result.rule_labels["MoveToFolder"] = /^(RSS|Conversation History|Archive|Junk|Deleted)/ nocase or
+      $hide.security_result.rule_labels["DeleteMessage"] = "True"
+    )
+    $hide.principal.user.userid = $mailbox_user
+
+    $fwd.metadata.base_labels.namespaces = "cymbal-hq"
+    $fwd.metadata.log_type = "OFFICE_365"
+    $fwd.metadata.product_event_type = /^(New|Set)-InboxRule$/
+    re.regex(strings.coalesce($fwd.security_result.rule_labels["ForwardTo"], $fwd.security_result.rule_labels["RedirectTo"], $fwd.security_result.rule_labels["ForwardAsAttachmentTo"], $fwd.security_result.rule_labels["ForwardingSmtpAddress"]), `@`)
+    not re.regex(strings.coalesce($fwd.security_result.rule_labels["ForwardTo"], $fwd.security_result.rule_labels["RedirectTo"], $fwd.security_result.rule_labels["ForwardAsAttachmentTo"], $fwd.security_result.rule_labels["ForwardingSmtpAddress"]), `(?i)@(cymbalgroup\.com|cymbal\.dev)`)
+    $fwd.principal.user.userid = $mailbox_user
+
+  match:
+    $mailbox_user over 30m
+
+  outcome:
+    $risk_score = max(80)
+    $forwarding_target = array_distinct(strings.coalesce($fwd.security_result.rule_labels["ForwardTo"], $fwd.security_result.rule_labels["RedirectTo"], $fwd.security_result.rule_labels["ForwardAsAttachmentTo"], $fwd.security_result.rule_labels["ForwardingSmtpAddress"]))
+    $hiding_folder = array_distinct($hide.security_result.rule_labels["MoveToFolder"])
+    $source_ips = array_distinct($fwd.principal.ip)
+
+  condition:
+    $hide and $fwd
+}

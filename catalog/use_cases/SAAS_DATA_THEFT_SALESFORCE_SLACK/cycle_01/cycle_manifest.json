@@ -1,0 +1,49 @@
+{
+  "use_case": "SAAS_DATA_THEFT_SALESFORCE_SLACK",
+  "cycle": "cycle_01",
+  "salt": "69252D",
+  "business_unit": "cymbal-hq",
+  "soar_environment": "Cymbal Group HQ",
+  "siem_namespace": "cymbal-hq",
+  "scenario_start_utc": "2026-11-13T10:00:00Z",
+  "victim": {
+    "uid": "lucian.v",
+    "email": "lucian.v@cymbalgroup.com",
+    "title": "Account Director",
+    "okta_id": "00u6a87ae6e52e8d95b1",
+    "salesforce_user_id": "0055f00000013A07F4",
+    "slack_user_id": "U00AAA92870",
+    "usual_address": "198.51.100.42"
+  },
+  "attacker_address": {
+    "ip": "185.220.101.52",
+    "country": "Iran",
+    "note": "Tor exit address"
+  },
+  "connected_app": {
+    "name": "Data Loader Sync 692",
+    "id": "0H45f000004E95B807"
+  },
+  "salesforce_objects_exported": [
+    "Account",
+    "Contact",
+    "Opportunity",
+    "Case",
+    "Lead"
+  ],
+  "salesforce_rows_exported": 117290,
+  "slack_files_downloaded": 70,
+  "benign_lookalikes": [
+    "sanctioned nightly integration with high API volume",
+    "travelling user signing in from a hotel network",
+    "manager exporting one report",
+    "new joiner added to a dozen channels"
+  ],
+  "counts": {
+    "OKTA": 68,
+    "SALESFORCE": 222,
+    "SLACK_AUDIT": 152,
+    "WINDOWS_AD": 10,
+    "rules": 3
+  }
+}

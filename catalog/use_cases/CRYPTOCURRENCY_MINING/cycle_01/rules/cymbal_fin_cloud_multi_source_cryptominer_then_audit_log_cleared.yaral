@@ -1,0 +1,55 @@
+rule cymbal_fin_cloud_multi_source_cryptominer_then_audit_log_cleared {
+  meta:
+    author = "Google Cloud Security (Cymbal Fintech Remap)"
+    description = "Multi-stage composite detection correlating Windows Sysmon cryptominer execution, Windows Event Log clearing (EventID 104 / 1102), and Google Cloud Security Command Center VMTD cryptocurrency mining alerts on the same Cymbal Fintech GCE instance."
+    type = "alert"
+    data_source = "Microsoft Windows Sysmon, Windows Event Log, GCP Security Command Center"
+    tactic = "TA0040, TA0112, TA0005"
+    technique = "T1496, T1685.005, T1070"
+    mitre_attack_tactic = "Impact, Defense Impairment, Stealth"
+    mitre_attack_technique = "T1496, T1685.005, T1070, T1070.001"
+    mitre_attack_url = "https://attack.mitre.org/techniques/T1070/001/"
+    mitre_attack_version = "v15.1"
+    severity = "Critical"
+    priority = "High"
+    siem_namespace = "cymbal-fintech"
+    soar_environment = "Cymbal Fintech"
+
+  events:
+    $miner.metadata.base_labels.namespaces = "cymbal-fintech"
+    $miner.metadata.log_type = "WINDOWS_SYSMON"
+    $miner.metadata.event_type = "PROCESS_LAUNCH"
+    $miner.principal.hostname = $hostname
+    (
+      $miner.target.process.file.sha256 = "a605570555620cea6d6be211520525fc95a30961661780da4cc4bafe9864f394" or
+      re.regex($miner.target.process.command_line, `(?i)(xmrig|stratum\+tcp|--donate-level)`)
+    )
+
+    $wipe.metadata.base_labels.namespaces = "cymbal-fintech"
+    $wipe.metadata.log_type = "WINEVTLOG"
+    (
+      $wipe.metadata.product_event_type = "104" or
+      $wipe.metadata.product_event_type = "1102"
+    )
+    $wipe.principal.hostname = $hostname
+
+    $scc.metadata.base_labels.namespaces = "cymbal-fintech"
+    $scc.metadata.log_type = "GCP_SECURITYCENTER_THREAT"
+    $scc.metadata.product_event_type = "Execution: Cryptocurrency Mining YARA Rule"
+    $scc.principal.asset.product_object_id = $hostname
+
+    $hostname in %cymbal_asset_criticality.hostname
+
+  match:
+    $hostname over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $compromised_user = array_distinct($wipe.principal.user.userid)
+    $miner_cmd = array_distinct($miner.target.process.command_line)
+    $cleared_event_ids = array_distinct($wipe.metadata.product_event_type)
+    $scc_resource = array_distinct($scc.target.resource.name)
+
+  condition:
+    $miner and $wipe and $scc
+}

@@ -1,0 +1,52 @@
+rule cymbal_bank_edge_paloalto_vpn_pool_internal_sweep_and_c2 {
+  meta:
+    author = "Google Cloud Security (Cymbal Group Prototype)"
+    description = "Detects an address in the Cymbal Bank VPN pool touching 15 or more internal hosts on SMB, RDP, or SQL ports through the Palo Alto firewall, reaching one of them, and that host then raising a high or critical threat alert, all within 45 minutes."
+    severity = "Critical"
+    priority = "Critical"
+    tactic = "TA0007, TA0008, TA0011"
+    technique = "T1046, T1021.001, T1071.001"
+    mitre_attack_tactic = "Discovery, Lateral Movement, Command and Control"
+    mitre_attack_technique = "T1046, T1021.001, T1071.001"
+    soar_environment = "Cymbal Bank"
+    siem_namespace = "cymbal-bank"
+
+  events:
+    $sweep.metadata.base_labels.namespaces = "cymbal-bank"
+    $sweep.metadata.log_type = "PAN_FIREWALL"
+    $sweep.metadata.product_event_type = /^TRAFFIC/
+    $sweep.intermediary.hostname = /^CYM-BNK-PA-/
+    net.ip_in_range_cidr($sweep.principal.ip, "10.110.250.0/24")
+    ($sweep.target.port = 445 or $sweep.target.port = 3389 or $sweep.target.port = 1433)
+    $sweep.principal.ip = $vpn_address
+
+    $pivot.metadata.base_labels.namespaces = "cymbal-bank"
+    $pivot.metadata.log_type = "PAN_FIREWALL"
+    $pivot.metadata.product_event_type = /^TRAFFIC/
+    $pivot.intermediary.hostname = /^CYM-BNK-PA-/
+    $pivot.security_result.action = "ALLOW"
+    ($pivot.target.port = 445 or $pivot.target.port = 3389 or $pivot.target.port = 1433)
+    $pivot.principal.ip = $vpn_address
+    $pivot.target.ip = $server
+
+    $c2.metadata.base_labels.namespaces = "cymbal-bank"
+    $c2.metadata.log_type = "PAN_FIREWALL"
+    $c2.metadata.product_event_type = /^THREAT/
+    $c2.intermediary.hostname = /^CYM-BNK-PA-/
+    ($c2.security_result.severity = "CRITICAL" or $c2.security_result.severity = "HIGH")
+    $c2.principal.ip = $server
+    $pivot.metadata.event_timestamp.seconds <= $c2.metadata.event_timestamp.seconds
+
+  match:
+    $vpn_address over 45m
+
+  outcome:
+    $risk_score = max(95)
+    $internal_hosts_touched = count_distinct($sweep.target.ip)
+    $pivot_servers = array_distinct($pivot.target.ip)
+    $threat_names = array_distinct($c2.security_result.threat_name)
+    $c2_destinations = array_distinct($c2.target.ip)
+
+  condition:
+    $sweep and $pivot and $c2 and $internal_hosts_touched >= 15
+}

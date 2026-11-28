@@ -1,0 +1,34 @@
+{
+  "8": {
+    "displayName": "Cymbal Group HQ",
+    "slug": "cymbal_hq_logo",
+    "png_path": "./cymbal_hq_logo.png",
+    "png_bytes": 11906,
+    "base64_len": 15600,
+    "aliasesJson": "[\"cymbal-hq\"]"
+  },
+  "9": {
+    "displayName": "Cymbal Bank",
+    "slug": "cymbal_bank_logo",
+    "png_path": "./cymbal_bank_logo.png",
+    "png_bytes": 14660,
+    "base64_len": 19268,
+    "aliasesJson": "[\"cymbal-bank\"]"
+  },
+  "10": {
+    "displayName": "Cymbal Fintech",
+    "slug": "cymbal_fintech_logo",
+    "png_path": "./cymbal_fintech_logo.png",
+    "png_bytes": 15690,
+    "base64_len": 20684,
+    "aliasesJson": "[\"cymbal-fintech\"]"
+  },
+  "11": {
+    "displayName": "Cymbal Labs",
+    "slug": "cymbal_labs_logo",
+    "png_path": "./cymbal_labs_logo.png",
+    "png_bytes": 13570,
+    "base64_len": 17836,
+    "aliasesJson": "[\"cymbal-labs\"]"
+  }
+}

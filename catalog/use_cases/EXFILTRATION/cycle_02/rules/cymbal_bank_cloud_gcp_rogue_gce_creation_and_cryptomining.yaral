@@ -1,0 +1,37 @@
+rule cymbal_bank_cloud_gcp_rogue_gce_creation_and_cryptomining {
+  meta:
+    author = "Google Cloud Security (Demoverse)"
+    description = "Detects unauthorized GCE virtual machine provisioning via a compromised service account followed by Security Command Center Malware: Cryptomining Bad Domain DNS detections in Cymbal Bank."
+    severity = "HIGH"
+    priority = "HIGH"
+    tactic = "TA0112, TA0040"
+    technique = "T1578.002, T1496"
+    mitre_attack_tactic = "Defense Impairment, Impact"
+    mitre_attack_technique = "T1578.002, T1496"
+    scenario = "EXFILTRATION"
+    business_unit = "cymbal-bank"
+    siem_namespace = "cymbal-bank"
+    soar_environment = "Cymbal Bank"
+
+  events:
+    $vm_create.metadata.base_labels.namespaces = $ns
+    $ns = "cymbal-bank"
+    $vm_create.metadata.log_type = "GCP_CLOUDAUDIT"
+    $vm_create.metadata.product_event_type = "v1.compute.instances.insert"
+
+    $miner_dns.metadata.base_labels.namespaces = $ns
+    $miner_dns.metadata.log_type = "GCP_SECURITYCENTER_THREAT"
+    $miner_dns.metadata.product_event_type = "Malware: Cryptomining Bad Domain"
+
+  match:
+    $ns over 2h
+
+  outcome:
+    $risk_score = max(80)
+    $created_instances = array_distinct($vm_create.target.resource.name)
+    $mining_domains = array_distinct($miner_dns.network.dns.questions.name)
+    $scc_target_vms = array_distinct($miner_dns.target.resource.name)
+
+  condition:
+    #vm_create >= 3 and $miner_dns
+}

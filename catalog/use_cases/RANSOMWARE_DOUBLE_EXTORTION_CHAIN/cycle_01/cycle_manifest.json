@@ -1,0 +1,45 @@
+{
+  "use_case": "RANSOMWARE_DOUBLE_EXTORTION_CHAIN",
+  "cycle": "cycle_01",
+  "salt": "89BFD8",
+  "business_unit": "cymbal-labs",
+  "soar_environment": "Cymbal Labs",
+  "siem_namespace": "cymbal-labs",
+  "scenario_start_utc": "2026-11-12T15:00:00Z",
+  "patient_zero": {
+    "uid": "sasha.h",
+    "workstation": "CYM-LAB-OTWS-005",
+    "ip": "10.130.10.14"
+  },
+  "file_server": {
+    "hostname": "CYM-LAB-FS01",
+    "fqdn": "cym-lab-fs01.ot.labs.cymbalgroup.com",
+    "ip": "10.130.20.10",
+    "role": "Research and batch record file server"
+  },
+  "backup_server": {
+    "hostname": "CYM-LAB-BKP01",
+    "fqdn": "cym-lab-bkp01.ot.labs.cymbalgroup.com",
+    "ip": "10.130.20.12",
+    "role": "Backup and patch management server"
+  },
+  "stolen_service_account": "svc-lab-backup",
+  "remote_access_tool_path": "C:\\Users\\sasha.h\\Downloads\\Vendor_Support_Session_89BFD8.exe",
+  "relay_ip": "193.142.148.51",
+  "encryptor_path": "C:\\ProgramData\\89bfd8.exe",
+  "encrypted_extension": ".x89bf",
+  "ransom_note": "RESTORE_FILES_89BFD8.txt",
+  "encrypted_file_count": 160,
+  "benign_lookalikes": [
+    "sanctioned remote support client installed from the software share",
+    "backup job pruning the oldest shadow copy",
+    "patch deployment with PsExec from the tools folder",
+    "engineer archiving a data set and uploading to the approved bucket"
+  ],
+  "counts": {
+    "WINDOWS_SYSMON": 424,
+    "WINEVTLOG": 28,
+    "WINDOWS_AD": 16,
+    "rules": 3
+  }
+}
