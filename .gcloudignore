@@ -1,0 +1,12 @@
+.git/
+catalog/
+config/env
+docs/
+generators/
+queries/
+scripts/
+soar/
+services/case_lifecycle/
+services/systemd/
+*.pyc
+__pycache__/

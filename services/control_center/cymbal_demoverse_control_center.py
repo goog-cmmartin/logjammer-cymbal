@@ -1659,7 +1659,7 @@ class ControlCenterHandler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
 
-        if path == "/healthz":
+        if path in ("/healthz", "/api/health"):
             self._send_json({"status": "ok", "project_id": PROJECT_ID, "bucket": BUCKET_URI})
             return
 
@@ -1797,12 +1797,11 @@ class ControlCenterHandler(BaseHTTPRequestHandler):
 
         if self.path == "/api/cron/daily-replay":
             sched = load_schedule_config()
-            if not sched.get("enabled", True):
-                self._send_json({"status": "SKIPPED", "reason": "schedule disabled"})
+            if not sched.get("daily_use_case_replay_enabled", True):
+                self._send_json({"status": "SKIPPED", "reason": "daily replay disabled"})
                 return
-            enabled_ucs = [
-                uc for uc, ucfg in sched.get("use_cases", {}).items() if ucfg.get("enabled", True)
-            ]
+            enabled_map = sched.get("enabled_use_cases", {})
+            enabled_ucs = [uc for uc, is_on in enabled_map.items() if bool(is_on)]
             if not enabled_ucs:
                 self._send_json({"status": "SKIPPED", "reason": "no enabled use cases"})
                 return

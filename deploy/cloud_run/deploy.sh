@@ -34,10 +34,13 @@ fi
 echo "=== 2. Granting least-privilege roles (Chronicle + GCS + Cloud Run Invoker) ==="
 gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
   --member="serviceAccount:${SA_EMAIL}" \
-  --role="roles/chronicle.editor" >/dev/null
+  --role="roles/chronicle.editor" \
+  --condition=None \
+  --quiet >/dev/null
 gcloud storage buckets add-iam-policy-binding "gs://${BUCKET_NAME}" \
   --member="serviceAccount:${SA_EMAIL}" \
-  --role="roles/storage.objectAdmin" >/dev/null
+  --role="roles/storage.objectAdmin" \
+  --quiet >/dev/null
 
 echo "=== 3. Building container image ${IMAGE} ==="
 gcloud builds submit "${REPO_ROOT}" \
@@ -78,24 +81,29 @@ upsert_job() {
   local schedule="$2"
   local uri="$3"
   local body="$4"
+  local deadline="${5:-180s}"
   if gcloud scheduler jobs describe "${job_name}" --project="${PROJECT_ID}" --location="${RUN_REGION}" >/dev/null 2>&1; then
     gcloud scheduler jobs update http "${job_name}" \
       --project="${PROJECT_ID}" --location="${RUN_REGION}" \
       --schedule="${schedule}" --time-zone="Etc/UTC" \
+      --attempt-deadline="${deadline}" \
       --uri="${uri}" --http-method="POST" \
       --headers="Content-Type=application/json" --message-body="${body}" \
-      --oidc-service-account-email="${SA_EMAIL}" --oidc-token-audience="${SERVICE_URL}"
+      --oidc-service-account-email="${SA_EMAIL}" --oidc-token-audience="${SERVICE_URL}" \
+      --quiet
   else
     gcloud scheduler jobs create http "${job_name}" \
       --project="${PROJECT_ID}" --location="${RUN_REGION}" \
       --schedule="${schedule}" --time-zone="Etc/UTC" \
+      --attempt-deadline="${deadline}" \
       --uri="${uri}" --http-method="POST" \
       --headers="Content-Type=application/json" --message-body="${body}" \
-      --oidc-service-account-email="${SA_EMAIL}" --oidc-token-audience="${SERVICE_URL}"
+      --oidc-service-account-email="${SA_EMAIL}" --oidc-token-audience="${SERVICE_URL}" \
+      --quiet
   fi
 }
 
-upsert_job "cymbal-daily-replay" "0 6 * * *" "${SERVICE_URL}/api/cron/daily-replay" '{}'
-upsert_job "cymbal-noise-tick" "*/5 * * * *" "${SERVICE_URL}/api/noise/tick" '{}'
+upsert_job "cymbal-daily-replay" "0 6 * * *" "${SERVICE_URL}/api/cron/daily-replay" '{}' "600s"
+upsert_job "cymbal-noise-tick" "*/5 * * * *" "${SERVICE_URL}/api/noise/tick" '{}' "180s"
 
 echo "=== Done! Control Center deployed at ${SERVICE_URL} ==="
