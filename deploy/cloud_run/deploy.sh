@@ -43,15 +43,18 @@ gcloud storage buckets add-iam-policy-binding "gs://${BUCKET_NAME}" \
   --quiet >/dev/null
 
 echo "=== 3. Building container image ${IMAGE} ==="
-gcloud builds submit "${REPO_ROOT}" \
-  --project="${PROJECT_ID}" \
-  --config=/dev/stdin <<EOF
+CLOUDBUILD_CFG="$(mktemp /tmp/cymbal_cloudbuild.XXXXXX.yaml)"
+trap 'rm -f "${CLOUDBUILD_CFG}"' EXIT
+cat > "${CLOUDBUILD_CFG}" <<EOF
 steps:
   - name: 'gcr.io/cloud-builders/docker'
     args: ['build', '-f', 'deploy/cloud_run/Dockerfile', '-t', '${IMAGE}', '.']
 images:
   - '${IMAGE}'
 EOF
+gcloud builds submit "${REPO_ROOT}" \
+  --project="${PROJECT_ID}" \
+  --config="${CLOUDBUILD_CFG}"
 
 echo "=== 4. Deploying Cloud Run service ${SERVICE_NAME} (${RUN_REGION}) ==="
 gcloud run deploy "${SERVICE_NAME}" \
