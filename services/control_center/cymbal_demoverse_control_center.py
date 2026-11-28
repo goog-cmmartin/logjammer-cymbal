@@ -25,10 +25,12 @@ import urllib.request
 import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _NOISE_DIR = os.path.normpath(os.path.join(_HERE, "..", "noise_engine"))
-for _p in (_HERE, _NOISE_DIR):
+_LIFECYCLE_DIR = os.path.normpath(os.path.join(_HERE, "..", "case_lifecycle"))
+for _p in (_HERE, _NOISE_DIR, _LIFECYCLE_DIR):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import case_lifecycle_cron as lifecycle_lib
 import cymbal_noise_engine as noise_eng
 import replay_2026_gaps_to_secops as replay_lib
 
@@ -1813,6 +1815,16 @@ class ControlCenterHandler(BaseHTTPRequestHandler):
                 mode=mode,
                 compress_idle_gaps=True,
                 trigger_source="cloud_scheduler",
+            )
+            self._send_json(res)
+            return
+
+        if self.path == "/api/cron/case-lifecycle":
+            res = lifecycle_lib.run_case_lifecycle(
+                apply=bool(body.get("apply", True)),
+                direct_close=bool(body.get("direct_close", False)),
+                bucket=str(body.get("bucket", "all")),
+                verbose=False,
             )
             self._send_json(res)
             return

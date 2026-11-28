@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY config/cymbal_registry_v1.json /app/config/cymbal_registry_v1.json
 COPY services/control_center/ /app/services/control_center/
 COPY services/noise_engine/ /app/services/noise_engine/
+COPY services/case_lifecycle/ /app/services/case_lifecycle/
 
 RUN useradd --create-home --shell /usr/sbin/nologin appuser \
     && mkdir -p /tmp/cymbal_state \

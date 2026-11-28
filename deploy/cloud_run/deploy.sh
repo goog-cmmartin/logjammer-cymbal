@@ -11,6 +11,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROJECT_ID="${CYMBAL_PROJECT_ID:?Set CYMBAL_PROJECT_ID}"
+PROJECT_NUMBER="${CYMBAL_PROJECT_NUMBER:?Set CYMBAL_PROJECT_NUMBER}"
 CUSTOMER_ID="${CYMBAL_CUSTOMER_ID:?Set CYMBAL_CUSTOMER_ID}"
 SECOPS_REGION="${CYMBAL_REGION:-us}"
 RUN_REGION="${CYMBAL_CLOUD_RUN_REGION:-us-central1}"
@@ -67,7 +68,7 @@ gcloud run deploy "${SERVICE_NAME}" \
   --cpu="1" \
   --timeout="600" \
   --concurrency="10" \
-  --set-env-vars="CYMBAL_PROJECT_ID=${PROJECT_ID},CYMBAL_CUSTOMER_ID=${CUSTOMER_ID},CYMBAL_REGION=${SECOPS_REGION},CYMBAL_FORWARDER_ID=${FORWARDER_ID},CYMBAL_GCS_BUCKET=${BUCKET_NAME},CYMBAL_DISABLE_INTERNAL_SCHEDULER=1"
+  --set-env-vars="CYMBAL_PROJECT_ID=${PROJECT_ID},CYMBAL_PROJECT_NUMBER=${PROJECT_NUMBER},CYMBAL_CUSTOMER_ID=${CUSTOMER_ID},CYMBAL_REGION=${SECOPS_REGION},CYMBAL_FORWARDER_ID=${FORWARDER_ID},CYMBAL_GCS_BUCKET=${BUCKET_NAME},CYMBAL_DISABLE_INTERNAL_SCHEDULER=1"
 
 SERVICE_URL="$(gcloud run services describe "${SERVICE_NAME}" --project="${PROJECT_ID}" --region="${RUN_REGION}" --format='value(status.url)')"
 echo "Service URL: ${SERVICE_URL}"
@@ -108,5 +109,6 @@ upsert_job() {
 
 upsert_job "cymbal-daily-replay" "0 6 * * *" "${SERVICE_URL}/api/cron/daily-replay" '{}' "600s"
 upsert_job "cymbal-noise-tick" "*/5 * * * *" "${SERVICE_URL}/api/noise/tick" '{}' "180s"
+upsert_job "cymbal-case-lifecycle" "0 1,5,9,13,17,21 * * *" "${SERVICE_URL}/api/cron/case-lifecycle" '{"apply":true}' "300s"
 
 echo "=== Done! Control Center deployed at ${SERVICE_URL} ==="
