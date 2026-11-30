@@ -1,34 +1,54 @@
 # Operations runbook
 
-## Daily health check (after 06:00 UTC replay)
-1. **Check local services and timer:**
+## Daily health check (Cloud Run + Cloud Scheduler)
+1. **Check Cloud Scheduler jobs (`cymbal-daily-replay`, `cymbal-case-lifecycle`, `cymbal-noise-tick`):**
    ```bash
-   systemctl --user is-active \
-     cymbal-demoverse-control-center.service \
-     cymbal-noise-engine.service \
-     cymbal-case-lifecycle.timer
-   systemctl --user list-timers cymbal-case-lifecycle.timer --no-pager
+   source config/env
+   gcloud scheduler jobs list --project="${CYMBAL_PROJECT_ID}" --location="${CYMBAL_CLOUD_RUN_REGION:-us-central1}" \
+     --format='table(name.basename(),schedule,state,lastAttemptTime,scheduleTime,status.code)'
    ```
-2. **Check SOAR playbook health (target: 0 Cymbal failures):**
+2. **Check Cloud Run request logs and errors:**
+   ```bash
+   source config/env
+   gcloud logging read \
+     'resource.type="cloud_run_revision" AND resource.labels.service_name="cymbal-demoverse-control-center" AND (httpRequest.status>=400 OR severity>=ERROR)' \
+     --project="${CYMBAL_PROJECT_ID}" --freshness=24h --limit=20
+   ```
+3. **Check SOAR playbook health (target: 0 Cymbal failures):**
    ```bash
    source config/env
    export PYTHONPATH="$PYTHONPATH:$(pwd)/soar"
-   ~/.venvs/secops_sdk/bin/python3 soar/ops/failing_playbooks.py 2
+   ~/.venvs/secops_sdk/bin/python3 soar/ops/failing_playbooks.py 14
    ```
-3. **Verify Okta once-per-case gating and conditional intake:**
+4. **Verify Okta once-per-case gating and conditional intake:**
    ```bash
    ~/.venvs/secops_sdk/bin/python3 soar/ops/check_once.py "$(date -u +%Y-%m-%d)T06:00:00Z"
    ```
-4. **Review Case Lifecycle Manager log:**
-   ```bash
-   tail -n 40 /tmp/cymbal_case_lifecycle.log
-   ```
 
-## Manual replay via Control Center API
+## Accessing the private Control Center UI and API
+The Cloud Run service deploys with `--no-allow-unauthenticated`. Open it locally via the authenticated proxy:
 ```bash
+source config/env
+gcloud run services proxy cymbal-demoverse-control-center \
+  --project="${CYMBAL_PROJECT_ID}" \
+  --region="${CYMBAL_CLOUD_RUN_REGION:-us-central1}" \
+  --port=8787
+```
+
+Trigger a single-use-case replay or dry-run wave/lifecycle check via the proxy:
+```bash
+# On-demand single use case replay
 curl -s -X POST http://localhost:8787/api/replay \
   -H 'Content-Type: application/json' \
   -d '{"use_cases": ["EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD"], "cycle": "cycle_01", "mode": "events_and_entities", "compress_idle_gaps": true}'
+
+# Dry-run current 3-hour wave
+curl -s -X POST http://localhost:8787/api/cron/wave-replay \
+  -H 'Content-Type: application/json' -d '{"dry_run": true}'
+
+# Dry-run rolling 24h ADK case lifecycle
+curl -s -X POST http://localhost:8787/api/cron/case-lifecycle \
+  -H 'Content-Type: application/json' -d '{"apply": false}'
 ```
 
 ## Running Pipe SQL queries

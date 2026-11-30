@@ -13,11 +13,13 @@ Cymbal Demoverse 2026 isolates all telemetry, detections, and SOAR automation in
 All users, workstations, infrastructure hosts, and service accounts are defined in `config/cymbal_registry_v1.json`. Every public attacker IP is deduplicated across scenarios so cross-case entity grouping stays realistic.
 
 ## End-to-end data and automation flow
-1. **Catalog & Replay (`services/control_center/`):**
+1. **Catalog & 8-Wave Staggered Replay (`services/control_center/`, `deploy/cloud_run/`):**
+   - Hosted on a private Cloud Run service (`cymbal-demoverse-control-center`, `--no-allow-unauthenticated`, dedicated least-privilege service account, accessible locally via `gcloud run services proxy`).
    - Stores two independent replay cycles (`cycle_01`, `cycle_02`) per use case in GCS (`gs://<bucket>/use_cases/<UC>/<cycle>/`).
-   - Replays all 31 use cases daily at `06:00 UTC` (with dynamic timestamp shifting and idle-gap compression) and provides on-demand single-use-case or category replays via `http://<host>:8787`.
+   - `cymbal-daily-replay` Cloud Scheduler job (`0 */3 * * *` UTC -> `POST /api/cron/wave-replay`) replays 3–4 use cases per 3-hour wave across 8 deterministic waves (`wave = utc_hour // 3`), covering all 31 use cases every 24 hours (~13,982 events/day) while keeping TINA investigation volume safely inside hourly quotas and placing Core Spine / top buyer swaps ahead of EMEA (`06:00 UTC`) and Americas (`12:00 UTC`) business hours.
+   - `POST /api/cron/daily-replay` and the Control Center UI still support full or single-use-case on-demand replays.
 2. **Continuous Background Noise (`services/noise_engine/`):**
-   - Runs every 300 seconds, ingesting realistic benign telemetry across all four namespaces so UDM searches, dashboards, and Pipe SQL queries have continuous baseline activity with 0 false positives.
+   - `cymbal-noise-tick` Cloud Scheduler job (`*/5 * * * *` UTC -> `POST /api/noise/tick`) ingests diurnal benign telemetry across 20 event log types and 5 entity context feeds across all four namespaces with 0 false positives.
 3. **SIEM Detections (`catalog/use_cases/*/cycle_01/rules/`):**
    - 97 custom YARA-L 2.0 rules, each scoped to its exact `metadata.base_labels.namespaces` value and tagged with MITRE ATT&CK tactics and techniques.
    - Paired with out-of-the-box Google SecOps Curated Detections and Chronicle Default PREBUILT parsers (no custom parser overrides required).
@@ -28,9 +30,11 @@ All users, workstations, infrastructure hosts, and service accounts are defined 
      3. **Once-per-case containment gate:** Uses case-scoped context (`Tools / Get Context Value` + `Set Context Value` / `Append to Context Value`) to ask the analyst for simulated containment approval at most once per case (or once per user on Okta account paths), suppressing repeat prompts on grouped alerts cleanly.
      4. **`Cymbal Block Close Out`:** Writes Gemini Case Summary, moves the case to NIST stage `Recover`, and tags `Cymbal Simulated Containment`.
    - **Catch-all playbook (`Cymbal General Triage Catch All`, priority 2):** Handles Curated Detections and unmapped alerts across all 4 Cymbal environments with `[Case.Stage] == Triage` stage guarding and lightweight triage (no auto-TINA), preventing legacy `SecOps Response` from attaching to Cymbal cases.
-5. **NIST Case Lifecycle & Hybrid AI Closure (`services/case_lifecycle/` + `Cymbal AI Case Closure and Classification`):**
+5. **NIST Case Lifecycle & Rolling 24-Hour ADK Closure (`services/case_lifecycle/` + `Cymbal AI Case Closure and Classification`):**
    - Aligned to NIST case stages (`Triage -> Analysis -> Contain -> Eradicate -> Recover -> Review -> Close`).
-   - A 4-hour `systemd` timer evaluates open Cymbal cases:
-     - **FP bucket** (`Review` or `Suspected FP`, `>= 4h`) and **Incident bucket** (`Contain/Eradicate/Recover/Close`, `>= 12h`): tags `Ready For Closure Review`, triggering `Cymbal AI Case Closure and Classification` (ADK MCP agent + `GoogleDecisions` Gemini Decision 1). Cases below the `0.75` confidence bar are safely held with `Needs Analyst Review`.
-     - **Stale bucket** (`Triage/Analysis`, `>= 36h`): moves stage to `Close` and bulk-closes as `MAINTENANCE / Lab test` ahead of subsequent daily replays.
+   - `cymbal-case-lifecycle` Cloud Scheduler job (`0 * * * *` UTC -> `POST /api/cron/case-lifecycle`, `max_cases_per_run=10`) drains cases oldest-first in staggered hourly batches across four tiers:
+     - **Tier 1 — Fast FP / Review (`>= 3h`):** `Review` (low/informative) or `Suspected FP` -> tags `Ready For Closure Review` -> `Cymbal AI Case Closure and Classification` (ADK MCP + Gemini Decision 1).
+     - **Tier 2 — Post-containment (`>= 4h`):** SE-worked cases in `Contain/Eradicate/Recover/Close` -> tags `Ready For Closure Review` -> AI Case Closure.
+     - **Tier 3 — Rolling pre-replay AI Closure (`>= 20h`):** Unworked `Triage/Analysis` cases (4 hours before their next wave) -> tags `Ready For Closure Review` -> AI Case Closure (closes genuine attacks as `MALICIOUS`, reinforcing positive verdict history for TINA).
+     - **Tier 4 — Safety net (`>= 23h`):** Any unpinned case still open at `23h+` (including AI-held `Needs Analyst Review` cases) -> moves stage to `Close` and closes directly as `MALICIOUS / Other` (never `MAINTENANCE / Lab test`, preventing Generative AI false-positive bias and guaranteeing zero overlap with the 24-hour wave replay).
      - **Safety valve:** Cases tagged `Do Not Auto Close` are never modified.

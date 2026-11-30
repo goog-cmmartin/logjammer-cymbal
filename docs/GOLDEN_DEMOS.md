@@ -98,7 +98,7 @@ Because SOAR groups related alerts dynamically and daily replays rotate case IDs
 
 
 - **Use the selection rule:** Open Cases on your-gcp-project-id, filter to any Cymbal environment, and pick a fresh case that has an alert showing a Cymbal Response playbook paused at approval. Use that single case for Overview, Visual Entity Graph, TINA Investigation, and Approval.
-- **Respect replay timing:** The daily 06:00 UTC replay ingests all 31 use cases. Allow up to 70 minutes after 06:00 UTC for all windowed rules to land in SOAR.
+- **Respect replay timing:** All 31 use cases replay on a rolling 8-wave schedule (3–4 use cases every 3 hours, keeping every scenario under 24 hours old while staying well inside TINA's hourly investigation quota). Core Spine (`OKTA`, `RAT`, `MODEL_ARMOR`, `CEP_GUS`) lands at `06:00 UTC` ahead of EMEA hours and modern SaaS/Cloud tracks land at `12:00 UTC` ahead of Americas hours. Allow up to 70 minutes after a wave for windowed rules to land in SOAR.
 - **Do not reuse an approved case:** Answering an approval question executes simulated containment and consumes the prompt for that case. Pick a fresh paused case for each customer call.
 - **Describe TINA accurately:** Tell customers that TINA's steps adapt to the alert type. Identity alerts run alert filter, case metadata, threat intel, related alerts, and UDM searches; endpoint alerts add command line and process tree analysis. Point out that TINA's initial alert filter often scores stealthy alerts as low risk (for example, 2.5 out of 10 on Okta vishing) while the full investigation still reaches TRUE POSITIVE at HIGH confidence.
 
@@ -111,14 +111,14 @@ Attack alerts only look credible when surrounded by normal enterprise traffic. A
 
 
 - **Continuous Background Noise Engine (cymbal-noise-tick, every 5 minutes):** Generates diurnal benign telemetry across 20 event log types and 5 entity context feeds with zero false-positive detections.
-- **Control Center, daily replay, and case lifecycle (cymbal-daily-replay at 06:**00 UTC and cymbal-case-lifecycle every 4 hours): The web console (accessible locally via gcloud run services proxy) and API orchestrate the daily replay of all 31 use cases (13,982 events per day) directly from GCS with automated timestamp shifting across all log formats, while the 4-hour lifecycle job routes aged FP and Incident cases to AI Case Closure and sweeps stale cases over 36 hours old ahead of the next replay.
+- **Control Center, 8-wave rolling replay, and hourly ADK case lifecycle (`cymbal-daily-replay` every 3 hours and `cymbal-case-lifecycle` hourly):** The web console (accessible locally via `gcloud run services proxy`) and API orchestrate 8 staggered 3-hour replay waves covering all 31 use cases every 24 hours (13,982 events per day) directly from GCS with automated timestamp shifting across all log formats. The hourly lifecycle job drains aged cases in staggered batches (up to 10/hour) via `Cymbal AI Case Closure and Classification` (`>= 3h` FP/Review, `>= 4h` SE-worked, `>= 20h` pre-replay) with a `>= 23h` `MALICIOUS / Other` safety net (never `MAINTENANCE / Lab test`), keeping MTTx realistic and preserving positive verdict history for TINA.
 
 ## 9. Current state and roadmap
 
 The core platform is live and stable for SE use today. Keep two minor caveats in mind when planning a demo, alongside the upcoming roadmap:
 
 
-**Note:** All 31 use cases are active in the Cloud Scheduler 06:00 UTC daily replay (13,982 events per cycle, 0 errors, and 0 Cymbal playbook failures as of 28 November 2026).
+**Note:** All 31 use cases are active across the 8-wave Cloud Scheduler rolling replay (`0 */3 * * *` UTC, 13,982 events per 24-hour cycle, 0 errors, and 0 Cymbal playbook failures).
 
 
 - **Known minor gaps:** One Chrome composite rule (cymbal\_bank\_dlp\_composite\_paste\_egress\_after\_upload\_declined) is silent; one CrowdStrike alert in Cymbal Bank ties at priority 1 with a legacy Marketplace Zscaler starter playbook on your-gcp-project-id (not present on clean instances).
