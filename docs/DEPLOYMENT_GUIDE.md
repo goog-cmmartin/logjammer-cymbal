@@ -55,9 +55,9 @@ Always save nested blocks **before** parent playbooks so parent playbooks resolv
 
 ### Option A: Cloud Run + Cloud Scheduler (recommended for unattended hosting)
 Deploys the interactive Control Center and all three scheduled jobs to private Cloud Run (`--no-allow-unauthenticated`) using a dedicated service account with least-privilege IAM (`roles/chronicle.editor`, `roles/storage.objectAdmin`, `roles/run.invoker`):
-- `cymbal-daily-replay` (`0 6 * * *` UTC -> `POST /api/cron/daily-replay`)
+- `cymbal-daily-replay` (`0 */3 * * *` UTC -> `POST /api/cron/wave-replay`, 8 rolling waves of 3–4 use cases)
 - `cymbal-noise-tick` (`*/5 * * * *` UTC -> `POST /api/noise/tick`)
-- `cymbal-case-lifecycle` (`0 1,5,9,13,17,21 * * *` UTC -> `POST /api/cron/case-lifecycle`)
+- `cymbal-case-lifecycle` (`0 * * * *` UTC -> `POST /api/cron/case-lifecycle`, staggered hourly ADK closure with zero `Lab test`)
 ```bash
 source config/env
 ./deploy/cloud_run/deploy.sh

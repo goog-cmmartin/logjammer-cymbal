@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Cymbal Demoverse Case Lifecycle Manager (Cloud Run endpoint + standalone CLI).
 
-Hybrid deterministic + AI Closure workflow:
-  - FP bucket       (--fp-stages "Review" or --fp-tag "Suspected FP", >= 4h):
-      Adds tag 'Ready For Closure Review' (triggers 'Cymbal AI Case Closure and Classification'
-      using GoogleDecisions / gemini-decision-1), unless --direct-close is set.
-  - Incident bucket (--incident-stages "Contain,Eradicate,Recover,Close", >= 12h):
-      Adds tag 'Ready For Closure Review' (triggers AI Closure playbook), unless --direct-close is set.
-  - Stale bucket    (--stale-stages "Triage,Analysis", >= 36h):
-      Moves Case Stage to 'Close' and closes directly as MAINTENANCE / Lab test ahead of next replay.
+Rolling 24-hour staggered ADK + deterministic closure workflow (zero 'Lab test' closures):
+  - Tier 1 (fp,            >=  3h): Review (low/informative) or Suspected FP ->
+      tags 'Ready For Closure Review' (triggers 'Cymbal AI Case Closure and Classification').
+  - Tier 2 (incident,      >=  4h): SE-worked cases in Contain/Eradicate/Recover/Close ->
+      tags 'Ready For Closure Review' (AI Closure closes as MALICIOUS with executive summary).
+  - Tier 3 (pre_replay_ai, >= 20h): Unworked Triage/Analysis cases aged 20h+ (4h before next wave) ->
+      tags 'Ready For Closure Review' (AI Closure closes genuine attacks as MALICIOUS, reinforcing
+      positive historical verdict signal for TINA / Gemini).
+  - Tier 4 (safety_net,    >= 23h): Any unpinned case still open at 23h+ (including AI-held cases) ->
+      moves stage to 'Close' and closes directly as MALICIOUS / Other (never MAINTENANCE / Lab test),
+      preventing overlap with the 24-hour rolling wave replay.
   - Safety valves:
-      * --pin-tag "Do Not Auto Close": never touched by any bucket.
-      * --hold-tag "Needs Analyst Review": skipped by AI Closure tagging so held cases do not loop.
+      * --pin-tag "Do Not Auto Close": never touched by any tier.
+      * --hold-tag "Needs Analyst Review": skipped by AI Closure re-tagging (only swept at >= 23h).
 
 Uses pure Chronicle / SecOps REST APIs with google.auth.default() (Cloud Run metadata server)
 and gcloud ADC fallback for local CLI runs.
@@ -276,14 +279,14 @@ def run_case_lifecycle(
     direct_close: bool = False,
     environments: str = DEFAULT_ENVIRONMENTS,
     lookback_days: float = 14.0,
-    max_cases_per_run: int = 200,
+    max_cases_per_run: int = 10,
     fp_stages: str = "Review",
-    fp_hours: float = 4.0,
+    fp_hours: float = 3.0,
     fp_tag: str = "Suspected FP",
     incident_stages: str = "Contain,Eradicate,Recover,Close",
-    incident_hours: float = 12.0,
-    stale_stages: str = "Triage,Analysis",
-    stale_hours: float = 36.0,
+    incident_hours: float = 4.0,
+    pre_replay_ai_hours: float = 20.0,
+    safety_net_hours: float = 23.0,
     ai_closure_tag: str = "Ready For Closure Review",
     hold_tag: str = "Needs Analyst Review",
     pin_tag: str = "Do Not Auto Close",
@@ -297,10 +300,6 @@ def run_case_lifecycle(
     envs = parse_csv(environments)
     fp_stage_set = {s.lower() for s in parse_csv(fp_stages)}
     inc_stage_set = {s.lower() for s in parse_csv(incident_stages)}
-    stale_stage_set = {s.lower() for s in parse_csv(stale_stages)}
-
-    live_defs = client.list_case_stage_definitions().get("caseStageDefinitions", [])
-    live_stages = {s["displayName"].lower(): s["displayName"] for s in live_defs if s.get("displayName")}
 
     all_open = fetch_open_cases(client)
     pinned = fetch_tagged_case_ids(client, pin_tag)
@@ -322,10 +321,18 @@ def run_case_lifecycle(
         c["_age_h"] = round(age, 1)
         scoped.append(c)
 
+    # Process oldest cases first so staggered hourly runs drain FIFO
+    scoped.sort(key=lambda x: x["_age_h"], reverse=True)
+
     stage_counts = Counter(c.get("stage", "?") for c in scoped)
     env_counts = Counter(c.get("environment", "?") for c in scoped)
 
-    buckets: Dict[str, List[Dict[str, Any]]] = {"fp": [], "incident": [], "stale": []}
+    buckets: Dict[str, List[Dict[str, Any]]] = {
+        "fp": [],
+        "incident": [],
+        "pre_replay_ai": [],
+        "safety_net": [],
+    }
     kept = 0
     for c in scoped:
         cid = c["_id"]
@@ -339,15 +346,18 @@ def run_case_lifecycle(
         is_fp = (cid in fp_tagged) or (stage_l in fp_stage_set and prio in ("PRIORITY_LOW", "PRIORITY_INFORMATIVE", ""))
         already_reviewed = (cid in held_tagged) or (cid in ai_pending)
 
-        if is_fp and age >= fp_hours and (direct_close or not already_reviewed):
+        if age >= safety_net_hours:
+            buckets["safety_net"].append(c)
+        elif is_fp and age >= fp_hours and (direct_close or not already_reviewed):
             buckets["fp"].append(c)
         elif stage_l in inc_stage_set and age >= incident_hours and (direct_close or not already_reviewed):
             buckets["incident"].append(c)
-        elif (stage_l in stale_stage_set or stage_l in fp_stage_set or stage_l not in live_stages) and age >= stale_hours:
-            buckets["stale"].append(c)
+        elif age >= pre_replay_ai_hours and (direct_close or not already_reviewed):
+            buckets["pre_replay_ai"].append(c)
         else:
             kept += 1
 
+    # Zero MAINTENANCE / Lab test anywhere: preserve TRUE POSITIVE verdict signal for TINA / Gemini.
     bucket_specs = {
         "fp": (
             "NOT_MALICIOUS",
@@ -359,15 +369,21 @@ def run_case_lifecycle(
             "Other",
             f"Auto-closed by Cymbal Case Lifecycle Manager after {incident_hours:g}h containment/recovery window.",
         ),
-        "stale": (
-            "MAINTENANCE",
-            "Lab test",
-            f"Auto-closed by Cymbal Case Lifecycle Manager after {stale_hours:g}h ahead of next Demoverse replay cycle.",
+        "pre_replay_ai": (
+            "MALICIOUS",
+            "Other",
+            f"Auto-closed by Cymbal Case Lifecycle Manager after {pre_replay_ai_hours:g}h pre-replay window.",
+        ),
+        "safety_net": (
+            "MALICIOUS",
+            "Other",
+            f"Auto-closed by Cymbal Case Lifecycle Manager at {safety_net_hours:g}h ahead of next 24h wave replay.",
         ),
     }
 
     remaining_cap = max_cases_per_run if max_cases_per_run > 0 else None
-    selected_buckets = ["fp", "incident", "stale"] if bucket == "all" else [bucket]
+    all_bucket_names = ["fp", "incident", "pre_replay_ai", "safety_net"]
+    selected_buckets = all_bucket_names if bucket == "all" else [bucket]
 
     results: Dict[str, Any] = {}
     for bname in selected_buckets:
@@ -375,11 +391,12 @@ def run_case_lifecycle(
         if remaining_cap is not None:
             items = items[:remaining_cap]
             remaining_cap = max(0, remaining_cap - len(items))
-        use_ai_tag = (bname in ("fp", "incident")) and (not direct_close) and bool(ai_closure_tag)
+        use_ai_tag = (bname in ("fp", "incident", "pre_replay_ai")) and (not direct_close) and bool(ai_closure_tag)
         reason, rc, comment = bucket_specs[bname]
         action_desc = f"TAG '{ai_closure_tag}' -> AI Closure Playbook" if use_ai_tag else f"STAGE 'Close' + CLOSE ({reason} / {rc})"
         entry: Dict[str, Any] = {
-            "count": len(items),
+            "eligible": len(buckets[bname]),
+            "selected": len(items),
             "action": action_desc,
             "sample_case_ids": [x["_id"] for x in items[:10]],
         }
@@ -393,7 +410,8 @@ def run_case_lifecycle(
 
     summary = {
         "status": "APPLIED" if apply else "DRY_RUN",
-        "mode": "DIRECT-CLOSE" if direct_close else f"HYBRID-AI ({ai_closure_tag})",
+        "mode": "DIRECT-CLOSE" if direct_close else f"ROLLING-24H-ADK ({ai_closure_tag})",
+        "max_cases_per_run": max_cases_per_run,
         "total_open": len(all_open),
         "in_scope": len(scoped),
         "outside_lookback": outside_lookback,
@@ -411,23 +429,23 @@ def run_case_lifecycle(
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Cymbal Demoverse Case Lifecycle Manager")
+    p = argparse.ArgumentParser(description="Cymbal Demoverse Case Lifecycle Manager (Rolling 24h ADK)")
     p.add_argument("--apply", action="store_true", help="Apply changes (default is dry-run)")
-    p.add_argument("--direct-close", action="store_true", help="Bypass AI Closure tag and close fp/incident buckets directly")
+    p.add_argument("--direct-close", action="store_true", help="Bypass AI Closure tag and close directly")
     p.add_argument("--environments", default=DEFAULT_ENVIRONMENTS, help="CSV of environments to process ('*' = all)")
     p.add_argument("--lookback-days", type=float, default=14.0, help="Only evaluate open cases created within N days (0 = all)")
-    p.add_argument("--max-cases-per-run", type=int, default=200, help="Max total cases to process per run (0 = unlimited)")
-    p.add_argument("--fp-stages", default="Review", help="CSV of stages treated as FP review (requires PRIORITY_LOW or --fp-tag)")
-    p.add_argument("--fp-hours", type=float, default=4.0, help="Hours before reviewing/closing FP cases")
+    p.add_argument("--max-cases-per-run", type=int, default=10, help="Max total cases to process per hourly tick (0 = unlimited)")
+    p.add_argument("--fp-stages", default="Review", help="CSV of stages treated as FP review")
+    p.add_argument("--fp-hours", type=float, default=3.0, help="Hours before AI Closure review of FP cases")
     p.add_argument("--fp-tag", default="Suspected FP", help="Tag marking a case as a suspected false positive")
-    p.add_argument("--incident-stages", default="Contain,Eradicate,Recover,Close", help="CSV of contained/recovered stages")
-    p.add_argument("--incident-hours", type=float, default=12.0, help="Hours before reviewing/closing contained/recovered cases")
-    p.add_argument("--stale-stages", default="Triage,Analysis", help="CSV of open triage/analysis stages for pre-replay sweep")
-    p.add_argument("--stale-hours", type=float, default=36.0, help="Hours before closing stale cases ahead of next replay")
+    p.add_argument("--incident-stages", default="Contain,Eradicate,Recover,Close", help="CSV of SE-worked stages")
+    p.add_argument("--incident-hours", type=float, default=4.0, help="Hours before AI Closure review of worked cases")
+    p.add_argument("--pre-replay-ai-hours", type=float, default=20.0, help="Hours before AI Closure review of unworked cases")
+    p.add_argument("--safety-net-hours", type=float, default=23.0, help="Hours before deterministic MALICIOUS safety-net close")
     p.add_argument("--ai-closure-tag", default="Ready For Closure Review", help="Reaction-trigger tag for AI Closure playbook")
     p.add_argument("--hold-tag", default="Needs Analyst Review", help="Tag on AI-held cases (skipped by AI Closure re-tagging)")
     p.add_argument("--pin-tag", default="Do Not Auto Close", help="Skip cases carrying this tag")
-    p.add_argument("--bucket", choices=["all", "fp", "incident", "stale"], default="all", help="Bucket to process")
+    p.add_argument("--bucket", choices=["all", "fp", "incident", "pre_replay_ai", "safety_net"], default="all")
     return p.parse_args()
 
 
@@ -444,8 +462,8 @@ def main() -> None:
         fp_tag=args.fp_tag,
         incident_stages=args.incident_stages,
         incident_hours=args.incident_hours,
-        stale_stages=args.stale_stages,
-        stale_hours=args.stale_hours,
+        pre_replay_ai_hours=args.pre_replay_ai_hours,
+        safety_net_hours=args.safety_net_hours,
         ai_closure_tag=args.ai_closure_tag,
         hold_tag=args.hold_tag,
         pin_tag=args.pin_tag,

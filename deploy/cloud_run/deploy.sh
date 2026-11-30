@@ -112,8 +112,9 @@ upsert_job() {
   fi
 }
 
-upsert_job "cymbal-daily-replay" "0 6 * * *" "${SERVICE_URL}/api/cron/daily-replay" '{}' "600s"
+upsert_job "cymbal-daily-replay" "0 */3 * * *" "${SERVICE_URL}/api/cron/wave-replay" '{}' "300s"
 upsert_job "cymbal-noise-tick" "*/5 * * * *" "${SERVICE_URL}/api/noise/tick" '{}' "180s"
-upsert_job "cymbal-case-lifecycle" "0 1,5,9,13,17,21 * * *" "${SERVICE_URL}/api/cron/case-lifecycle" '{"apply":true}' "300s"
+upsert_job "cymbal-case-lifecycle" "0 * * * *" "${SERVICE_URL}/api/cron/case-lifecycle" '{"apply":true,"max_cases_per_run":10}' "300s"
+gcloud scheduler jobs resume cymbal-case-lifecycle --project="${PROJECT_ID}" --location="${RUN_REGION}" --quiet >/dev/null 2>&1 || true
 
 echo "=== Done! Control Center deployed at ${SERVICE_URL} ==="

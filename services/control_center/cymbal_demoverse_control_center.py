@@ -57,6 +57,19 @@ REG_DIR = os.path.join(ASSETS_DIR, "registry")
 REPLAY_LOCK = threading.Lock()
 ACTIVE_JOBS: dict[str, dict] = {}
 
+# 8-wave rolling 24h replay schedule (every 3h UTC, 3-4 use cases/wave = 31 total).
+# Keeps every use case <24h old while staying well inside TINA's per-hour investigation quota.
+WAVE_SCHEDULE: dict[int, list[str]] = {
+    0: ["GCP", "AWS", "GITHUB", "CRYPTOCURRENCY_MINING"],
+    1: ["LINUX", "EDR_DETECTION", "MANDIANT_FRONTLINE", "CDIR"],
+    2: ["OKTA", "RAT", "MODEL_ARMOR", "CEP_GUS"],
+    3: ["EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD", "OT_LATERAL_MOVEMENT", "RANSOMWARE_RECOVERY_DENIAL", "AI_AGENT_IDENTITY_HIJACK"],
+    4: ["OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE", "M365_ACCOUNT_TAKEOVER", "EDGE_APPLIANCE_FOOTHOLD_REENTRY", "PROMPTFLUX"],
+    5: ["EDGE_DEVICE_ZERO_DAY_INTRUSION", "RANSOMWARE_DOUBLE_EXTORTION_CHAIN", "SAAS_DATA_THEFT_SALESFORCE_SLACK", "INSIDER_DEPARTING_EMPLOYEE_DATA_THEFT"],
+    6: ["AOF_AGENTIC_IDENTITY_PROBING", "AZURE_ADMIN_COMPROMISE", "IMPOSSIBLE_TRAVEL", "EXFILTRATION"],
+    7: ["SUSPECTED_COMPROMISED_USER", "WORKSPACE", "CEP_STREAM"],
+}
+
 
 # ==============================================================================
 # 1. GCS REST API HELPERS
@@ -1819,10 +1832,45 @@ class ControlCenterHandler(BaseHTTPRequestHandler):
             self._send_json(res)
             return
 
+        if self.path == "/api/cron/wave-replay":
+            sched = load_schedule_config()
+            if not sched.get("daily_use_case_replay_enabled", True):
+                self._send_json({"status": "SKIPPED", "reason": "replay disabled"})
+                return
+            wave_idx = int(body["wave"]) if "wave" in body else (datetime.now(timezone.utc).hour // 3)
+            wave_idx = wave_idx % 8
+            enabled_map = sched.get("enabled_use_cases", {})
+            wave_ucs = [uc for uc in WAVE_SCHEDULE.get(wave_idx, []) if bool(enabled_map.get(uc, True))]
+            cycle = body.get("cycle") or sched.get("active_rotation_cycle", "cycle_01")
+            mode = body.get("mode", "events_and_entities")
+            if body.get("dry_run", False):
+                self._send_json({
+                    "status": "DRY_RUN",
+                    "wave": wave_idx,
+                    "cycle": cycle,
+                    "use_cases": wave_ucs,
+                    "total_waves": len(WAVE_SCHEDULE),
+                })
+                return
+            if not wave_ucs:
+                self._send_json({"status": "SKIPPED", "wave": wave_idx, "reason": "no enabled use cases in wave"})
+                return
+            res = replay_use_cases_from_gcs(
+                wave_ucs,
+                cycle=cycle,
+                mode=mode,
+                compress_idle_gaps=True,
+                trigger_source=f"cloud_scheduler_wave_{wave_idx}",
+            )
+            res["wave"] = wave_idx
+            self._send_json(res)
+            return
+
         if self.path == "/api/cron/case-lifecycle":
             res = lifecycle_lib.run_case_lifecycle(
                 apply=bool(body.get("apply", True)),
                 direct_close=bool(body.get("direct_close", False)),
+                max_cases_per_run=int(body.get("max_cases_per_run", 10)),
                 bucket=str(body.get("bucket", "all")),
                 verbose=False,
             )
