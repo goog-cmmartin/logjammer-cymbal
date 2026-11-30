@@ -1675,7 +1675,12 @@ class ControlCenterHandler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(parsed.query)
 
         if path in ("/healthz", "/api/health"):
-            self._send_json({"status": "ok", "project_id": PROJECT_ID, "bucket": BUCKET_URI})
+            self._send_json({
+                "status": "ok",
+                "project_id": PROJECT_ID,
+                "bucket": BUCKET_URI,
+                "demo_ingestion_labels_enabled": replay_lib.ENABLE_DEMO_INGESTION_LABELS,
+            })
             return
 
         if path in ("/", "/index.html"):

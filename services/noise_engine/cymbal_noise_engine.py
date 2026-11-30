@@ -34,6 +34,11 @@ PROJECT_ID = os.environ.get("CYMBAL_PROJECT_ID", "your-gcp-project-id")
 CUSTOMER_ID = os.environ.get("CYMBAL_CUSTOMER_ID", "00000000-0000-0000-0000-000000000000")
 REGION = os.environ.get("CYMBAL_REGION", "us")
 FORWARDER_ID = os.environ.get("CYMBAL_FORWARDER_ID", "00000000-0000-0000-0000-000000000000")
+ENABLE_DEMO_INGESTION_LABELS = os.environ.get("CYMBAL_ENABLE_DEMO_INGESTION_LABELS", "false").lower() in (
+    "1",
+    "true",
+    "yes",
+)
 
 BASE_URL = f"https://{REGION}-chronicle.googleapis.com/v1alpha/projects/{PROJECT_ID}/locations/{REGION}/instances/{CUSTOMER_ID}"
 FORWARDER_RESOURCE = f"projects/{PROJECT_ID}/locations/{REGION}/instances/{CUSTOMER_ID}/forwarders/{FORWARDER_ID}"
@@ -994,22 +999,24 @@ def import_batches(
         chunk_size = 200
         for i in range(0, len(entries), chunk_size):
             chunk = entries[i : i + chunk_size]
+            logs_payload = []
+            for item in chunk:
+                entry = {
+                    "data": base64.b64encode(item["raw"].encode("utf-8")).decode("ascii"),
+                    "log_entry_time": item["log_entry_time"],
+                    "environment_namespace": item["namespace"],
+                }
+                if ENABLE_DEMO_INGESTION_LABELS:
+                    entry["labels"] = {
+                        "replayedFrom": {"value": "CymbalNoiseEngine"},
+                        "sourceUsecase": {"value": "BACKGROUND_NOISE"},
+                        "sourceFolder": {"value": "CymbalGroup"},
+                    }
+                logs_payload.append(entry)
             payload = {
                 "inline_source": {
                     "forwarder": FORWARDER_RESOURCE,
-                    "logs": [
-                        {
-                            "data": base64.b64encode(item["raw"].encode("utf-8")).decode("ascii"),
-                            "log_entry_time": item["log_entry_time"],
-                            "environment_namespace": item["namespace"],
-                            "labels": {
-                                "replayedFrom": {"value": "CymbalNoiseEngine"},
-                                "sourceUsecase": {"value": "BACKGROUND_NOISE"},
-                                "sourceFolder": {"value": "CymbalGroup"},
-                            },
-                        }
-                        for item in chunk
-                    ],
+                    "logs": logs_payload,
                 }
             }
             api_request("POST", url, headers, payload, timeout=60)
