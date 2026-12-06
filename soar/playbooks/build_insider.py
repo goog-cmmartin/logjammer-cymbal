@@ -24,7 +24,7 @@ b1 = pb.block("Intake and triage", intake)
 i1 = pb.action("Workspace enrich user", "GSuite", "Enrich Entities", {}, mock="True", scope="All users", description=SIM,
     mock_json=[{"Entity": "ariel.e@cymbal.dev", "EntityResult": {"primaryEmail": "ariel.e@cymbal.dev", "name": {"fullName": "Ariel E."}, "orgUnitPath": "/Cymbal Fintech/Applied AI & Agent Platform", "suspended": False, "isEnrolledIn2Sv": True,
                                                                      "relations": [{"type": "manager", "value": "taylor.j@cymbal.dev"}], "organizations": [{"title": "Staff ML & GenAI Engineer", "department": "Applied AI & Agent Platform"}]}}])
-q = pb.question("Approve containment", "Approve containment of the departing user? Workspace sessions will be revoked and the manager notified. Product steps are simulated.")
+q = pb.question("Approve containment", "Approve containment of the departing user? Workspace sessions will be revoked and the manager notified. Product steps are simulated.", scope="All users")
 b2 = pb.block("Identity containment", ident)
 mail = defaults("EmailV2", "Send Email"); print("EmailV2 Send Email params:", list(mail))
 mail.update({"Recipients": "taylor.j@cymbal.dev", "Subject": "Security notice: data movement by a departing team member", "Content": "The security team has contained an account in your team after data movement during a notice period. Please contact the security operations centre before discussing this with the employee."})

@@ -76,6 +76,7 @@ i_gs = pb.action(
             ],
         }
     ],
+           scope="All users",
 )
 
 http_get_params = defaults("HTTPV2", "Execute HTTP Request")
@@ -114,6 +115,7 @@ q = pb.question(
         "Developer SSO sessions will be revoked (Okta/Workspace), external IP 198.51.100.142 blocked on Palo Alto NGFW, "
         "and fine-grained PATs / rogue SSH deploy keys revoked via GitHub Enterprise API. Product steps are simulated."
     ),
+        scope="All users",
 )
 
 b_ident = pb.block("Identity containment (developer SSO)", ident)

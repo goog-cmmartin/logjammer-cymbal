@@ -23,10 +23,10 @@ pb = c.Playbook(PLAYBOOK, "Cymbal Demoverse 2026. Response to automated probing 
 t = pb.action("Tag case", "Siemplify", "Case Tag", {"Tag": "Cymbal Agentic Probing", "Delimiter": ""}, skip_on_failure=True)
 b1 = pb.block("Intake and triage", intake)
 lu = defaults("Okta", "List Users"); print("Okta List Users params:", lu)
-i1 = pb.action("Okta check targeted accounts for a successful sign-in", "Okta", "List Users", lu, mock="True", description=SIM,
+i1 = pb.action("Okta check targeted accounts for a successful sign-in", "Okta", "List Users", lu, mock="True", scope="All users", description=SIM,
     mock_json=[{"finding": "No targeted account has a successful sign-in from the source addresses", "source_addresses_checked": ["104.194.150.21", "144.172.64.60", "144.172.64.99", "144.172.64.128", "167.88.172.97"],
                 "accounts_targeted": 64, "failed_sign_ins": 2400, "successful_sign_ins_from_source_addresses": 0, "accounts_locked_out": 0}])
-q = pb.question("Approve containment", "Approve containment? The source addresses will be blocked on the firewall and, for a password spray, Okta sessions of the targeted accounts will be cleared as a precaution. Product steps are simulated.")
+q = pb.question("Approve containment", "Approve containment? The source addresses will be blocked on the firewall and, for a password spray, Okta sessions of the targeted accounts will be cleared as a precaution. Product steps are simulated.", scope="All IP addresses")
 b_net = pb.block("Network block", net)
 cond, dflt = pb.condition("Did the alert include a password spray", [("Password spray", [(RG, 1, "spray"), (RG, 1, "same_source")], True)])
 o1 = pb.action("Okta clear sessions of targeted accounts", "Okta", "Clear Okta User Session", {"User IDs Or Logins": "", "Also Run On Scope": "true"}, mock="True", scope="All users", description=SIM)

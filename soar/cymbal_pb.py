@@ -80,8 +80,10 @@ class Playbook:
         out.append({"LogicalOperator": 0, "Conditions": [], "Order": len(branches) + 1, "IsDefaultBranch": True, "Name": "Otherwise"})
         self._set(s, "Branches", json.dumps(out)); return s["identifier"], str(len(branches) + 1)
 
-    def question(self, title, question, answers=("Yes", "No")):
-        s = self._base(T_QUESTION, title); self._set(s, "Question", question); self._set(s, "Answers", json.dumps({str(i): a for i, a in enumerate(answers, 1)})); return s["identifier"]
+    def question(self, title, question, answers=("Yes", "No"), scope=None):
+        s = self._base(T_QUESTION, title); self._set(s, "Question", question); self._set(s, "Answers", json.dumps({str(i): a for i, a in enumerate(answers, 1)}))
+        if scope is not None: self._set(s, "SelectedScopeName", scope)
+        return s["identifier"]
 
     def block(self, title, blk):
         s = self._base(T_BLOCK, title, blk.doc.get("description")); s["name"] = blk.name

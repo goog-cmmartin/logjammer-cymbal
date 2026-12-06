@@ -97,6 +97,7 @@ i_gce = pb.action(
             },
         }
     ],
+            scope="All hostnames",
 )
 
 i_host = pb.action(
@@ -117,6 +118,7 @@ i_host = pb.action(
             },
         }
     ],
+             scope="All hostnames",
 )
 
 q = pb.question(
@@ -127,6 +129,7 @@ q = pb.question(
         "and stop the VM, Palo Alto NGFW will block mining pool IP 198.51.100.214, and SCC VMTD finding will be "
         "updated. Product steps are simulated."
     ),
+        scope="All hostnames",
 )
 
 c_iso = pb.action(
@@ -135,7 +138,7 @@ c_iso = pb.action(
     "Contain Endpoint",
     defaults("CrowdStrikeFalcon", "Contain Endpoint"),
     mock="True",
-    scope="All entities",
+    scope="All hostnames",
     description=SIM,
 )
 
@@ -146,6 +149,7 @@ c_extip = pb.action(
     defaults("GoogleCloudCompute", "Remove External IP Addresses"),
     mock="True",
     description=SIM,
+              scope="All hostnames",
 )
 
 c_stop = pb.action(
@@ -155,6 +159,7 @@ c_stop = pb.action(
     defaults("GoogleCloudCompute", "Stop Instance"),
     mock="True",
     description=SIM,
+             scope="All hostnames",
 )
 
 b_net = pb.block("Network block (mining pool IP)", net)

@@ -31,9 +31,9 @@ cond, dflt = pb.condition("Is this a password spray", [("Password spray", [(RG, 
 
 # ---- spray path: no account is known to be compromised, so block the source and clear sessions as a precaution
 lu = defaults("Okta", "List Users"); print("Okta List Users params:", lu)
-s1 = pb.action("Okta check targeted accounts for a successful sign-in", "Okta", "List Users", lu, mock="True", description=SIM,
+s1 = pb.action("Okta check targeted accounts for a successful sign-in", "Okta", "List Users", lu, mock="True", scope="All users", description=SIM,
                mock_json=[{"finding": "No targeted account has a successful sign-in from the source address", "successful_sign_ins_from_source_address": 0, "accounts_locked_out": 0}])
-sq = pb.question("Approve source block", "Approve containment? The source address will be blocked on the firewall and Okta sessions of the targeted accounts will be cleared as a precaution. Product steps are simulated.")
+sq = pb.question("Approve source block", "Approve containment? The source address will be blocked on the firewall and Okta sessions of the targeted accounts will be cleared as a precaution. Product steps are simulated.", scope="All IP addresses")
 s_net = pb.block("Network block", net)
 s2 = pb.action("Okta clear sessions of targeted accounts", "Okta", "Clear Okta User Session", {"User IDs Or Logins": "", "Also Run On Scope": "true"}, mock="True", scope="All users", description=SIM)
 s3 = pb.action("Record spray containment", "Siemplify", "Add General Insight", {"Title": "Simulated containment: Okta password spray", "Message": "The source address was blocked and Okta sessions were cleared for the targeted accounts as a precaution. No sign-in from the source address succeeded. These steps were simulated. Follow up: confirm the targeted accounts have MFA enrolled and watch for the same pattern from a new address.", "Triggered By": BY}, skip_on_failure=True)
@@ -41,7 +41,7 @@ s3 = pb.action("Record spray containment", "Siemplify", "Add General Insight", {
 # ---- account path: push fatigue, session cookie hijack, help desk vishing. One account is treated as compromised
 k1 = pb.action("Okta get user", "Okta", "Get User", {}, mock="True", scope="All users", description=SIM,
                mock_json=[{"finding": "Account is active. Recent session and factor changes need review", "status": "ACTIVE"}])
-kq = pb.question("Approve account containment", "Approve containment of the affected account? Okta sessions will be cleared and the password reset. Product steps are simulated.")
+kq = pb.question("Approve account containment", "Approve containment of the affected account? Okta sessions will be cleared and the password reset. Product steps are simulated.", scope="All users")
 k2 = pb.action("Okta clear user sessions", "Okta", "Clear Okta User Session", {"User IDs Or Logins": "", "Also Run On Scope": "true"}, mock="True", scope="All users", description=SIM)
 k3 = pb.action("Okta reset password", "Okta", "Reset Password", {"User IDs Or Logins": "", "Send Email": "false", "Also Run On Scope": "true"}, mock="True", scope="All users", description=SIM)
 k4 = pb.action("Record account containment", "Siemplify", "Add General Insight", {"Title": "Simulated containment: Okta account", "Message": "Okta sessions were cleared and the password reset for the affected account. These steps were simulated. Manual tasks for the Okta administrators, which have no marketplace action: revoke any API token created during the activity, remove MFA factors enrolled during the activity, and confirm any help desk reset with the user through a known contact.", "Triggered By": BY}, skip_on_failure=True)

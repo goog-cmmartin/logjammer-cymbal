@@ -100,6 +100,7 @@ i2 = pb.action(
             ],
         }
     ],
+         scope="All hostnames",
 )
 
 ot_ctx = pb.action(
@@ -127,6 +128,7 @@ q = pb.question(
         "account nur.d will be disabled in Active Directory, and the pivot IP will be blocked on Palo Alto NGFW. "
         "Level 1 PLCs will NOT be touched. Product steps are simulated."
     ),
+        scope="All hostnames",
 )
 
 b_ep = pb.block("Endpoint containment (jump host)", ep)

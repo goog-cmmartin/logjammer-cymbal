@@ -59,6 +59,7 @@ i_ep = pb.action(
     mock="True",
     description=SIM,
     mock_json=[{"Entity": "CYM-BNK-WS-014", "EntityResult": [{"accountName": "dana.h", "logonTypes": "Interactive", "isDomainAdmin": False}]}],
+           scope="All hostnames",
 )
 i_id = pb.action(
     "Workspace enrich user",
@@ -74,6 +75,7 @@ i_id = pb.action(
 q = pb.question(
     "Approve containment",
     "Approve containment? Affected user accounts will be contained in Entra ID or Workspace, and endpoint alerts will trigger simulated host isolation and network blocking. Product steps are simulated.",
+        scope="All users",
 )
 b_id = pb.block("Identity containment", ident)
 cond_ep, dflt_ep = pb.condition(

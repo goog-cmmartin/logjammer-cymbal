@@ -78,6 +78,7 @@ i_host = pb.action(
             },
         }
     ],
+             scope="All hostnames",
 )
 
 i_vuln = pb.action(
@@ -95,6 +96,7 @@ i_vuln = pb.action(
             ],
         }
     ],
+             scope="All hostnames",
 )
 
 q = pb.question(
@@ -104,6 +106,7 @@ q = pb.question(
         "CrowdStrike Falcon will network-contain the endpoint, upload the C2 IOC (manygoodnews.com), "
         "and Palo Alto NGFW will block external C2 traffic. Product steps are simulated."
     ),
+        scope="All hostnames",
 )
 
 c_iso = pb.action(
@@ -112,7 +115,7 @@ c_iso = pb.action(
     "Contain Endpoint",
     defaults("CrowdStrikeFalcon", "Contain Endpoint"),
     mock="True",
-    scope="All entities",
+    scope="All hostnames",
     description=SIM,
 )
 
@@ -123,6 +126,7 @@ c_ioc = pb.action(
     defaults("CrowdStrikeFalcon", "Upload IOCs"),
     mock="True",
     description=SIM,
+            scope="All IP addresses",
 )
 
 b_net = pb.block("Network block (C2 domain/IP)", net)

@@ -82,6 +82,7 @@ i_host = pb.action(
             },
         }
     ],
+             scope="All hostnames",
 )
 
 i_iam = pb.action(
@@ -119,6 +120,7 @@ q = pb.question(
         "globally blocking generativelanguage.googleapis.com, and Google Cloud IAM will disable/rotate "
         "sa-fintech-portal. Product steps are simulated."
     ),
+        scope="All hostnames",
 )
 
 c_iso = pb.action(
@@ -127,7 +129,7 @@ c_iso = pb.action(
     "Contain Endpoint",
     defaults("CrowdStrikeFalcon", "Contain Endpoint"),
     mock="True",
-    scope="All entities",
+    scope="All hostnames",
     description=SIM,
 )
 
@@ -138,6 +140,7 @@ c_ioc = pb.action(
     defaults("CrowdStrikeFalcon", "Upload IOCs"),
     mock="True",
     description=SIM,
+            scope="All file hashes",
 )
 
 b_net = pb.block("Network block (staging domain/IPs only)", net)

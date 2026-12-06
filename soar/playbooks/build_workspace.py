@@ -78,6 +78,7 @@ i_priv = pb.action(
             },
         }
     ],
+             scope="All users",
 )
 
 i_act = pb.action(
@@ -104,6 +105,7 @@ i_act = pb.action(
             ],
         }
     ],
+            scope="All users",
 )
 
 q = pb.question(
@@ -114,6 +116,7 @@ q = pb.question(
         "and a Workspace Admin/DLP recovery checklist logged for external shares and domain trust rollback. "
         "Product steps are simulated."
     ),
+        scope="All users",
 )
 
 c_rev = pb.action(
@@ -123,6 +126,7 @@ c_rev = pb.action(
     defaults("GSuite", "Revoke User Session"),
     mock="True",
     description=SIM,
+            scope="All users",
 )
 
 b_ident = pb.block("Identity containment (Workspace and Okta)", ident)

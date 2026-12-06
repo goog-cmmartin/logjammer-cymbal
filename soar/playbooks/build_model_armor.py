@@ -95,6 +95,7 @@ i_gs = pb.action(
             ],
         }
     ],
+           scope="All users",
 )
 
 cond, dflt = pb.condition(

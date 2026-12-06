@@ -31,11 +31,11 @@ i_fw = pb.action("FortiGate list address groups", "Fortigate", "List Address Gro
                {"name": "SSLVPN_TUNNEL_ADDR1", "type": "default", "category": "default", "member": [{"name": "SSLVPN_TUNNEL_POOL"}], "comment": "SSL-VPN client pool 10.110.250.0/24"}])
 i_app = pb.action("Get policy of appliance service account", "GoogleCloudIAM", "Get Service Account IAM Policy", {}, mock="True", description=SIM,
     mock_json=[{"Entity": "918273645011-compute@developer.gserviceaccount.com", "EntityResult": {"bindings": [{"role": "roles/iam.serviceAccountKeyAdmin", "members": ["user:mahan.a@bank.cymbalgroup.com"]}]}}])
-q = pb.question("Approve containment", "Approve containment? External addresses will be blocked on the firewalls. Product steps are simulated.")
+q = pb.question("Approve containment", "Approve containment? External addresses will be blocked on the firewalls. Product steps are simulated.", scope="All IP addresses")
 cond2, dflt2 = pb.condition("Which containment applies", [("Edge appliance", APPLIANCE, True)])
 b_cloud = pb.block("Cloud identity containment", cloud)
 tags = defaults("GoogleCloudCompute", "Add Network Tags"); tags["Network Tags"] = "soar-quarantine"
-quarantine = pb.action("Quarantine appliance instance", "GoogleCloudCompute", "Add Network Tags", tags, mock="True", description=SIM)
+quarantine = pb.action("Quarantine appliance instance", "GoogleCloudCompute", "Add Network Tags", tags, mock="True", scope="All hostnames", description=SIM)
 follow = pb.action("Record firewall follow up", "Siemplify", "Add General Insight", {"Title": "Follow up needed on the edge firewall", "Message": "Remove the administrator and VPN accounts created during the intrusion and review the firewall configuration. No marketplace action exists for this, so it is a manual task for the firewall owner.", "Triggered By": "Cymbal Demoverse playbook"}, skip_on_failure=True)
 b_net = pb.block("Network block", net)
 b_close = pb.block("Close out", close)

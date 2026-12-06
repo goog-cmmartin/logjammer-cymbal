@@ -67,10 +67,12 @@ i2 = pb.action(
     mock_json=[
         {"Entity": "CYM-HQ-ADM-005", "EntityResult": [{"accountName": "ira.k", "logonTypes": "Interactive", "isDomainAdmin": False}, {"accountName": "hao.j", "logonTypes": "Network", "isDomainAdmin": True}]}
     ],
+         scope="All hostnames",
 )
 q = pb.question(
     "Approve containment",
     "Approve containment? Affected workstations will be isolated in Defender, compromised Active Directory accounts disabled, and external addresses blocked. Tier-0 Domain Controller CYM-HQ-DC01 requires manual containment review. Product steps are simulated.",
+        scope="All hostnames",
 )
 b2 = pb.block("Endpoint containment", ep)
 d1 = pb.action("Active Directory disable account", "ActiveDirectory", "Disable account", {}, mock="True", scope="All users", description=SIM)

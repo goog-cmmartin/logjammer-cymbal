@@ -69,6 +69,7 @@ i1 = pb.action(
 q = pb.question(
     "Approve containment",
     "Approve containment? Affected user Workspace sessions will be revoked and Chrome Enterprise follow-up recorded for unsanctioned extension removal and DLP review. Product steps are simulated.",
+        scope="All users",
 )
 b2 = pb.block("Identity containment", ident)
 f1 = pb.action(

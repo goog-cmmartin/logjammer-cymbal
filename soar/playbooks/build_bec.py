@@ -24,7 +24,7 @@ b1 = pb.block("Intake and triage", intake)
 i1 = pb.action("Workspace enrich user", "GSuite", "Enrich Entities", {}, mock="True", scope="All users", description=SIM,
     mock_json=[{"Entity": "bola.e@bank.cymbalgroup.com", "EntityResult": {"primaryEmail": "bola.e@bank.cymbalgroup.com", "name": {"fullName": "Bola E."}, "orgUnitPath": "/Cymbal Bank/Wealth & Treasury Operations", "suspended": False, "isEnrolledIn2Sv": True,
                                                                               "relations": [{"type": "manager", "value": "amal.c@bank.cymbalgroup.com"}], "organizations": [{"title": "Senior Treasury Analyst", "department": "Wealth & Treasury Operations"}]}}])
-q = pb.question("Approve containment and payment hold", "Approve containment of the affected mailbox and a payment hold request to treasury? Product steps are simulated.")
+q = pb.question("Approve containment and payment hold", "Approve containment of the affected mailbox and a payment hold request to treasury? Product steps are simulated.", scope="All users")
 b2 = pb.block("Identity containment", ident)
 mail = defaults("EmailV2", "Send Email")
 mail.update({"Recipients": "amal.c@bank.cymbalgroup.com", "Subject": "Urgent: hold the wire settlement pending security review", "Content": "The security team has found signs of executive impersonation and an unauthorised change to a wire settlement record. Please hold the settlement and call the security operations centre to confirm before release. Do not reply to the original email thread."})

@@ -23,7 +23,7 @@ ident = c.Playbook("Cymbal Block Identity Containment", "Cymbal Demoverse 2026 s
 cond, dflt = ident.condition("Which identity platform", [("Microsoft 365", [(RG, 1, "m365"), (RG, 1, "azure")], True), ("Okta and SaaS", [(RG, 1, "saas"), (RG, 1, "okta")], True)])
 e1 = ident.action("Entra ID revoke user sessions", "AzureActiveDirectory", "Revoke User Session", {}, mock="True", scope="All users", description=SIM)
 e2 = ident.action("Entra ID disable account", "AzureActiveDirectory", "Disable Account", {}, mock="True", scope="All users", description=SIM)
-e3 = ident.action("Remove malicious inbox rules", "MicrosoftGraphMail", "Delete Inbox Rules", {"Mailboxes": "Default Mailbox", "Rule Name": ".", "How many mailboxes to process in a single batch": "25"}, mock="True", description=SIM)
+e3 = ident.action("Remove malicious inbox rules", "MicrosoftGraphMail", "Delete Inbox Rules", {"Mailboxes": "Default Mailbox", "Rule Name": ".", "How many mailboxes to process in a single batch": "25"}, mock="True", scope="All users", description=SIM)
 e4 = ident.action("Record Entra ID containment", "Siemplify", "Add General Insight", {"Title": "Simulated containment: Microsoft 365", "Message": "Sessions revoked and account disabled in Microsoft Entra ID. Inbox rules removed from the mailbox. These steps were simulated.", "Triggered By": "Cymbal Demoverse playbook"}, skip_on_failure=True)
 o1 = ident.action("Okta clear user sessions", "Okta", "Clear Okta User Session", {"User IDs Or Logins": "", "Also Run On Scope": "true"}, mock="True", scope="All users", description=SIM)
 o2 = ident.action("Okta reset password", "Okta", "Reset Password", {"User IDs Or Logins": "", "Send Email": "false", "Also Run On Scope": "true"}, mock="True", scope="All users", description=SIM)
@@ -51,12 +51,12 @@ def build_playbook(live):
     cond, dflt = pb.condition("Which platform to investigate", [("Microsoft 365", [(RG, 1, "m365")], True)])
     m1 = pb.action("Entra ID enrich user", "AzureActiveDirectory", "Enrich User", {}, mock="True", scope="All users", description=SIM,
                    mock_json=[{"Entity": "raha.d@cymbalgroup.com", "EntityResult": {"displayName": "Raha D.", "accountEnabled": True, "department": "People & Legal", "jobTitle": "Director, People & Legal", "lastPasswordChangeDateTime": "2026-09-02T08:14:11Z", "country": "US"}}])
-    m2 = pb.action("List mailbox inbox rules", "MicrosoftGraphMail", "List Rules", {"Mailboxes": "Default Mailbox", "Rule Name": "", "Limit": "20"}, mock="True", description=SIM,
+    m2 = pb.action("List mailbox inbox rules", "MicrosoftGraphMail", "List Rules", {"Mailboxes": "Default Mailbox", "Rule Name": "", "Limit": "20"}, mock="True", scope="All users", description=SIM,
                    mock_json=[{"mailbox": "raha.d@cymbalgroup.com", "rules": [{"displayName": ".", "isEnabled": True, "actions": {"moveToFolder": "RSS Feeds", "markAsRead": True}},
                                                                                 {"displayName": "..", "isEnabled": True, "actions": {"forwardTo": [{"emailAddress": {"address": "baklavainthebalkans@gmail.com"}}]}}]}])
     k1 = pb.action("Okta get user", "Okta", "Get User", {}, mock="True", scope="All users", description=SIM,
                    mock_json=[{"Entity": "lucian.v@cymbalgroup.com", "EntityResult": {"status": "ACTIVE", "profile": {"login": "lucian.v@cymbalgroup.com", "title": "Account Director"}, "lastLogin": "2026-11-16T20:41:07Z"}}])
-    q = pb.question("Approve containment", "Approve containment of the affected account? Sessions will be revoked and the account locked. Product steps are simulated.")
+    q = pb.question("Approve containment", "Approve containment of the affected account? Sessions will be revoked and the account locked. Product steps are simulated.", scope="All users")
     b2 = pb.block("Identity containment", ident)
     b3 = pb.block("Close out", close)
     no = pb.action("Record containment declined", "Siemplify", "Case Comment", {"Comment": "Containment was declined by the analyst. No containment step ran."}, skip_on_failure=True)
