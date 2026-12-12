@@ -2610,6 +2610,9 @@
         "Custom SOAR Playbooks"
       ],
       "curated_detections": [
+        "ur_CC945D23-5BA5-4F0F-9F33-BA86DAA110DA",
+        "ur_2df5dda7-1470-40ce-bc8f-245d3d133512",
+        "ur_d9142a83-6b7c-4e2f-9a18-3c56f1b724e9",
         "ur_ddff753a-1253-4a4d-9532-a05abe6f44f6",
         "ur_535d19ac-44b2-4a72-9d20-a37131c4df53"
       ],
@@ -2623,10 +2626,10 @@
         "GCP_CLOUDAUDIT": 2,
         "GCP_LOADBALANCING": 125,
         "IIS": 125,
-        "WINDOWS_SYSMON": 5,
+        "WINDOWS_SYSMON": 8,
         "WINEVTLOG": 1
       },
-      "total_events_per_cycle": 258,
+      "total_events_per_cycle": 261,
       "entity_log_types": {
         "UDM_ENTITY_CONTEXT": 2
       },
