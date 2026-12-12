@@ -2589,6 +2589,134 @@
       "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/AOF_AGENTIC_IDENTITY_PROBING/cycle_02"
     },
     {
+      "use_case_id": "NEMESIIS_IIS_RCE",
+      "tier": "2026 LogJammer Gap",
+      "category_id": "EDGE_WEB_EXPLOITATION",
+      "category": "Edge & Web Exploitation",
+      "business_unit": "Cymbal Fintech",
+      "siem_namespace": "cymbal-fintech",
+      "soar_environment": "Cymbal Fintech",
+      "risk_2026": "2026 risks: 1, 5",
+      "top_10_risk_ids": [
+        "RISK_01",
+        "RISK_05"
+      ],
+      "related_risk_ids": [],
+      "headline": "NemesIIS (CVE-2026-142748) pre-auth IIS + ASP.NET RCE, w3wp.exe VB.NET compilation, IMDS token theft, and Secret Manager probe",
+      "description": "External attacker exploits Microsoft IIS + ASP.NET Framework CVE-2026-142748 (NemesIIS) against Cymbal Fintech IIS merchant portal servers (CYM-FIN-WEB01/02) using cookieless path rewriting, multi-dot legacy path traversal to WinSxS default.aspx, and Unicode VB.NET #ExternalSource pragma injection. Triggers ASP.NET Event 1309, w3wp.exe spawning vbc.exe, whoami.exe, and powershell.exe Invoke-WebRequest against the GCE metadata server (169.254.169.254), followed by external Secret Manager access attempts using the portal GCE service account.",
+      "demo_tracks": [
+        "MITRE ATT&CK Matrix",
+        "UEBA & Gemini Triage",
+        "Custom SOAR Playbooks"
+      ],
+      "curated_detections": [
+        "ur_ddff753a-1253-4a4d-9532-a05abe6f44f6",
+        "ur_535d19ac-44b2-4a72-9d20-a37131c4df53"
+      ],
+      "active_cycle": "cycle_01",
+      "available_cycles": [
+        "cycle_01",
+        "cycle_02"
+      ],
+      "scheduled_daily_replay": true,
+      "event_log_types": {
+        "GCP_CLOUDAUDIT": 2,
+        "GCP_LOADBALANCING": 125,
+        "IIS": 125,
+        "WINDOWS_SYSMON": 5,
+        "WINEVTLOG": 1
+      },
+      "total_events_per_cycle": 258,
+      "entity_log_types": {
+        "UDM_ENTITY_CONTEXT": 2
+      },
+      "total_entities_per_cycle": 2,
+      "custom_rules_count": 3,
+      "custom_rules": [
+        {
+          "rule_name": "cymbal_fin_web_iis_nemesiis_cookieless_rce_exploit",
+          "rule_id": "ru_022b1aec-c084-44e8-8e46-335a0df241b5",
+          "tactics": [
+            "TA0001",
+            "TA0002"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Execution"
+          ],
+          "techniques": [
+            "T1190",
+            "T1059"
+          ],
+          "technique_names": [
+            "Exploit Public-Facing Application",
+            "Command and Scripting Interpreter"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_endpoint_sysmon_iis_vbc_compiler_and_shell_spawn",
+          "rule_id": "ru_4e9dac36-0be9-484f-bca2-e9fe56b594f2",
+          "tactics": [
+            "TA0002",
+            "TA0003"
+          ],
+          "tactic_names": [
+            "Execution",
+            "Persistence"
+          ],
+          "techniques": [
+            "T1190",
+            "T1059.001",
+            "T1505.003"
+          ],
+          "technique_names": [
+            "Exploit Public-Facing Application",
+            "PowerShell",
+            "Web Shell"
+          ]
+        },
+        {
+          "rule_name": "cymbal_fin_web_multi_source_nemesiis_rce_and_post_exploit",
+          "rule_id": "ru_64a0c40a-4f1f-4335-bae4-b45897f6f80d",
+          "tactics": [
+            "TA0001",
+            "TA0002",
+            "TA0006"
+          ],
+          "tactic_names": [
+            "Initial Access",
+            "Execution",
+            "Credential Access"
+          ],
+          "techniques": [
+            "T1190",
+            "T1059.001",
+            "T1552.005"
+          ],
+          "technique_names": [
+            "Exploit Public-Facing Application",
+            "PowerShell",
+            "Cloud Instance Metadata API"
+          ]
+        }
+      ],
+      "mitre_tactics": [
+        "TA0001",
+        "TA0002",
+        "TA0003",
+        "TA0006"
+      ],
+      "mitre_techniques": [
+        "T1190",
+        "T1059",
+        "T1059.001",
+        "T1505.003",
+        "T1552.005"
+      ],
+      "gcs_cycle_01_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/NEMESIIS_IIS_RCE/cycle_01",
+      "gcs_cycle_02_prefix": "gs://your-cymbal-demoverse-2026-bucket/use_cases/NEMESIIS_IIS_RCE/cycle_02"
+    },
+    {
       "use_case_id": "EXECUTIVE_BEC_FINANCIAL_WIRE_FRAUD",
       "tier": "2026 LogJammer Gap",
       "category_id": "EXECUTIVE_BEC_FRAUD",

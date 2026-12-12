@@ -1,0 +1,27 @@
+{
+  "use_case": "NEMESIIS_IIS_RCE",
+  "cycle": "cycle_02",
+  "business_unit": "cymbal-fintech",
+  "soar_environment": "Cymbal Fintech",
+  "cve": "CVE-2026-142748",
+  "target_host": "CYM-FIN-WEB02",
+  "target_ip": "10.120.20.27",
+  "portal_domain": "portal.fintech.cymbalgroup.com",
+  "attacker_ip": "198.51.100.212",
+  "event_counts": {
+    "GCP_LOADBALANCING": 125,
+    "IIS": 125,
+    "WINDOWS_SYSMON": 5,
+    "WINEVTLOG": 1,
+    "GCP_CLOUDAUDIT": 2
+  },
+  "rules": [
+    "cymbal_fin_endpoint_sysmon_iis_vbc_compiler_and_shell_spawn",
+    "cymbal_fin_web_iis_nemesiis_cookieless_rce_exploit",
+    "cymbal_fin_web_multi_source_nemesiis_rce_and_post_exploit"
+  ],
+  "curated_rules_exercised": [
+    "ur_ddff753a-1253-4a4d-9532-a05abe6f44f6",
+    "ur_535d19ac-44b2-4a72-9d20-a37131c4df53"
+  ]
+}

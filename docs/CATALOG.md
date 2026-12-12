@@ -1,6 +1,6 @@
 # Cymbal Demoverse 2026 catalog
 
-Auto-generated from `catalog/use_cases/*/cycle_01/`: **31 use cases**, **97 custom YARA-L 2.0 rules**, **13,982 `cycle_01` events**, **18 MITRE ATT&CK tactics**, and **117 techniques**.
+Auto-generated from `catalog/use_cases/*/cycle_01/`: **32 use cases**, **100 custom YARA-L 2.0 rules**, **14,240 `cycle_01` events**, **18 MITRE ATT&CK tactics**, and **117 techniques**.
 
 ## Use case summary
 
@@ -27,6 +27,7 @@ Auto-generated from `catalog/use_cases/*/cycle_01/`: **31 use cases**, **97 cust
 | `M365_ACCOUNT_TAKEOVER` | `cymbal-hq` | Cymbal Group HQ | 374 | 3 | `AZURE_AD` (47), `AZURE_AD_AUDIT` (13), `MICROSOFT_DEFENDER_ENDPOINT` (19), `OFFICE_365` (258), `OFFICE_365_MESSAGETRACE` (37) |
 | `MANDIANT_FRONTLINE` | `cymbal-hq` | Cymbal Group HQ | 33 | 3 | `WINDOWS_SYSMON` (33) |
 | `MODEL_ARMOR` | `cymbal-fintech` | Cymbal Fintech | 548 | 2 | `GCP_CLOUDAUDIT` (548) |
+| `NEMESIIS_IIS_RCE` | `cymbal-fintech` | Cymbal Fintech | 258 | 3 | `GCP_CLOUDAUDIT` (2), `GCP_LOADBALANCING` (125), `IIS` (125), `WINDOWS_SYSMON` (5), `WINEVTLOG` (1) |
 | `OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE` | `cymbal-fintech` | Cymbal Fintech | 421 | 3 | `GCP_CLOUDAUDIT` (120), `GCP_SECURITYCENTER_THREAT` (1), `GITHUB` (160), `WORKSPACE_ACTIVITY` (140) |
 | `OKTA` | `cymbal-hq` | Cymbal Group HQ | 72 | 4 | `OKTA` (72) |
 | `OT_LATERAL_MOVEMENT` | `cymbal-labs` | Cymbal Labs | 294 | 3 | `NOZOMI_GUARDIAN` (281), `WINEVTLOG` (13) |

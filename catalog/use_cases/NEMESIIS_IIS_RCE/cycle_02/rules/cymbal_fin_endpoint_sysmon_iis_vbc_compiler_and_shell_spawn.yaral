@@ -1,0 +1,37 @@
+rule cymbal_fin_endpoint_sysmon_iis_vbc_compiler_and_shell_spawn {
+  meta:
+    author = "Cymbal Security Engineering"
+    description = "HIGH SEVERITY: Detects IIS worker process (w3wp.exe) invoking the VB.NET compiler (vbc.exe) followed by w3wp.exe spawning a command shell or discovery utility (cmd.exe, powershell.exe, whoami.exe) on the same Cymbal Fintech host within 10 minutes, consistent with CVE-2026-142748 (NemesIIS) VB.NET pragma code injection."
+    tactic = "TA0002, TA0003"
+    technique = "T1190, T1059.001, T1505.003"
+    mitre_attack_tactic = "Execution, Persistence"
+    mitre_attack_technique = "T1190, T1059.001, T1505.003"
+    severity = "HIGH"
+    siem_namespace = "cymbal-fintech"
+    soar_environment = "Cymbal Fintech"
+
+  events:
+    $vbc.metadata.base_labels.namespaces = "cymbal-fintech"
+    $vbc.metadata.event_type = "PROCESS_LAUNCH"
+    $vbc.principal.process.file.full_path = /\\w3wp\.exe$/ nocase
+    $vbc.target.process.file.full_path = /\\vbc\.exe$/ nocase
+    $hostname = $vbc.principal.hostname
+
+    $shell.metadata.base_labels.namespaces = "cymbal-fintech"
+    $shell.metadata.event_type = "PROCESS_LAUNCH"
+    $shell.principal.process.file.full_path = /\\w3wp\.exe$/ nocase
+    $shell.target.process.file.full_path = /\\(cmd|powershell|pwsh|whoami)\.exe$/ nocase
+    $shell.principal.hostname = $hostname
+
+  match:
+    $hostname over 10m
+
+  outcome:
+    $risk_score = max(90)
+    $vbc_cmd = array_distinct($vbc.target.process.command_line)
+    $child_processes = array_distinct($shell.target.process.file.full_path)
+    $child_commands = array_distinct($shell.target.process.command_line)
+
+  condition:
+    $vbc and $shell
+}

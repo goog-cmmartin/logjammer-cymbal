@@ -57,7 +57,7 @@ REG_DIR = os.path.join(ASSETS_DIR, "registry")
 REPLAY_LOCK = threading.Lock()
 ACTIVE_JOBS: dict[str, dict] = {}
 
-# 8-wave rolling 24h replay schedule (every 3h UTC, 3-4 use cases/wave = 31 total).
+# 8-wave rolling 24h replay schedule (every 3h UTC, 4 use cases/wave = 32 total).
 # Keeps every use case <24h old while staying well inside TINA's per-hour investigation quota.
 WAVE_SCHEDULE: dict[int, list[str]] = {
     0: ["GCP", "AWS", "GITHUB", "CRYPTOCURRENCY_MINING"],
@@ -67,7 +67,7 @@ WAVE_SCHEDULE: dict[int, list[str]] = {
     4: ["OAUTH_SUPPLY_CHAIN_TOKEN_ABUSE", "M365_ACCOUNT_TAKEOVER", "EDGE_APPLIANCE_FOOTHOLD_REENTRY", "PROMPTFLUX"],
     5: ["EDGE_DEVICE_ZERO_DAY_INTRUSION", "RANSOMWARE_DOUBLE_EXTORTION_CHAIN", "SAAS_DATA_THEFT_SALESFORCE_SLACK", "INSIDER_DEPARTING_EMPLOYEE_DATA_THEFT"],
     6: ["AOF_AGENTIC_IDENTITY_PROBING", "AZURE_ADMIN_COMPROMISE", "IMPOSSIBLE_TRAVEL", "EXFILTRATION"],
-    7: ["SUSPECTED_COMPROMISED_USER", "WORKSPACE", "CEP_STREAM"],
+    7: ["SUSPECTED_COMPROMISED_USER", "WORKSPACE", "CEP_STREAM", "NEMESIIS_IIS_RCE"],
 }
 
 
